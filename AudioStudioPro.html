@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#7c3aed">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Audio Studio Pro</title>
+<script src="https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/mp4-muxer@4.2.0/build/mp4-muxer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/browser-id3-writer@6.0.0/dist/browser-id3-writer.min.js"></script>
+<style>
+:root {
+  --bg: #f1f5f9; --bg-grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --card: #ffffff; --card-2: #f8fafc; --border: #e2e8f0;
+  --text: #0f172a; --text-2: #64748b; --accent: #7c3aed; --accent-2: #4f46e5;
+  --success: #10b981; --error: #ef4444; --warn: #f59e0b;
+  --shadow: 0 20px 60px rgba(0,0,0,0.15); --radius: 16px;
+  --focus: 0 0 0 3px rgba(124,58,237,0.4);
+}
+body.dark {
+  --bg: #0f172a; --bg-grad: linear-gradient(135deg, #1e1b4b 0%, #3b0764 100%);
+  --card: #1e293b; --card-2: #0f172a; --border: #334155;
+  --text: #f1f5f9; --text-2: #94a3b8;
+  --shadow: 0 20px 60px rgba(0,0,0,0.6);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+*:focus-visible { outline: none; box-shadow: var(--focus); border-radius: 6px; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+  background: var(--bg-grad); min-height: 100vh; padding: 20px;
+  color: var(--text); transition: background 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.app { max-width: 1100px; margin: 0 auto; }
+.panel {
+  background: var(--card); border-radius: var(--radius); box-shadow: var(--shadow);
+  overflow: hidden; transition: background 0.3s;
+}
+header {
+  background: linear-gradient(135deg, var(--accent-2), var(--accent));
+  color: white; padding: 20px 25px; display: flex; align-items: center; gap: 12px;
+}
+header h1 { font-size: 1.3em; flex: 1; }
+.header-btn {
+  background: rgba(255,255,255,0.2); border: none; color: white;
+  width: 40px; height: 40px; border-radius: 50%; font-size: 1.1em;
+  cursor: pointer; transition: all 0.2s; display: inline-flex;
+  align-items: center; justify-content: center;
+}
+.header-btn:hover { background: rgba(255,255,255,0.35); }
+.header-btn.active { background: rgba(255,255,255,0.5); }
+.lang-select {
+  background: rgba(255,255,255,0.2); border: none; color: white;
+  padding: 8px 12px; border-radius: 20px; font-size: 0.9em;
+  cursor: pointer; font-family: inherit;
+}
+.lang-select option { color: var(--text); }
+.content { padding: 25px; }
+
+/* Drop Zone */
+.drop-zone {
+  border: 3px dashed var(--border); border-radius: var(--radius); padding: 35px 20px;
+  text-align: center; cursor: pointer; transition: all 0.25s;
+  background: var(--card-2); position: relative;
+}
+.drop-zone:hover, .drop-zone.drag {
+  border-color: var(--accent); background: rgba(124,58,237,0.05);
+}
+.drop-zone .icon { font-size: 2.5em; }
+.drop-zone .title { font-weight: 700; margin: 8px 0 4px; color: var(--text); }
+.drop-zone .sub { font-size: 0.9em; color: var(--text-2); }
+.drop-zone strong { color: var(--accent); }
+.url-input-row {
+  display: flex; gap: 8px; margin-top: 15px;
+}
+.url-input-row input {
+  flex: 1; padding: 10px 14px; border: 2px solid var(--border); border-radius: 10px;
+  font-size: 0.9em; background: var(--card); color: var(--text); font-family: inherit;
+  min-width: 0;
+}
+
+/* Settings */
+.settings {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px; margin-top: 20px;
+}
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field label { font-weight: 600; font-size: 0.85em; color: var(--text-2); }
+.field select, .field input[type=number], .field input[type=text] {
+  padding: 10px 12px; border: 2px solid var(--border); border-radius: 10px;
+  font-size: 0.95em; background: var(--card); color: var(--text);
+  font-family: inherit; transition: border 0.2s; min-width: 0;
+}
+.field select:focus, .field input:focus { outline: none; border-color: var(--accent); }
+.toggle { display: flex; align-items: center; gap: 8px; cursor: pointer; user-select: none; }
+.toggle input { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+.toggle span { font-weight: 600; font-size: 0.9em; }
+
+/* Files */
+.files-list { margin-top: 20px; display: flex; flex-direction: column; gap: 12px; }
+.file-card {
+  background: var(--card-2); border: 2px solid var(--border); border-radius: 14px;
+  padding: 14px; transition: all 0.2s; position: relative;
+}
+.file-card.done { border-color: var(--success); background: rgba(16,185,129,0.05); }
+.file-card.error { border-color: var(--error); background: rgba(239,68,68,0.05); }
+.file-card.encoding { border-color: var(--warn); }
+.file-card.selected { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(124,58,237,0.2); }
+.file-header { display: flex; align-items: center; gap: 12px; }
+.file-icon { font-size: 1.6em; }
+.file-info { flex: 1; min-width: 0; }
+.file-name {
+  font-weight: 700; color: var(--text); overflow: hidden;
+  text-overflow: ellipsis; white-space: nowrap; font-size: 0.95em;
+}
+.file-meta { font-size: 0.8em; color: var(--text-2); margin-top: 2px; }
+.btn-icon {
+  background: transparent; border: 1px solid var(--border); width: 34px; height: 34px;
+  border-radius: 8px; cursor: pointer; font-size: 0.9em; color: var(--text);
+  transition: all 0.2s; display: inline-flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.btn-icon:hover { background: var(--card); border-color: var(--accent); color: var(--accent); }
+.btn-icon.active { background: var(--accent); color: white; border-color: var(--accent); }
+.file-status { font-size: 0.85em; color: var(--accent); margin-top: 8px; font-weight: 500; }
+.file-card.done .file-status { color: var(--success); }
+.file-card.error .file-status { color: var(--error); }
+.file-progress { height: 5px; background: var(--border); border-radius: 3px; margin-top: 8px; overflow: hidden; }
+.file-progress-bar {
+  height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transition: width 0.15s; width: 0%;
+}
+
+/* Waveform editor */
+.waveform-panel { margin-top: 10px; display: none; }
+.waveform-panel.open { display: block; }
+.waveform-canvas-wrap {
+  position: relative; background: var(--card); border-radius: 10px;
+  overflow: hidden; border: 1px solid var(--border); height: 80px;
+  touch-action: none; user-select: none;
+}
+.waveform-canvas { width: 100%; height: 100%; display: block; }
+.waveform-handles { position: absolute; inset: 0; pointer-events: none; }
+.waveform-handle {
+  position: absolute; top: 0; bottom: 0; width: 3px; background: var(--accent);
+  pointer-events: auto; cursor: ew-resize; touch-action: none;
+}
+.waveform-handle::before {
+  content: ''; position: absolute; top: 50%; transform: translateY(-50%);
+  width: 14px; height: 14px; background: var(--accent); border-radius: 50%;
+  left: 50%; margin-left: -7px; box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+}
+.waveform-selection {
+  position: absolute; top: 0; bottom: 0; background: rgba(124,58,237,0.15);
+  pointer-events: none; border-top: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+}
+.waveform-info {
+  display: flex; justify-content: space-between; margin-top: 6px;
+  font-size: 0.8em; color: var(--text-2);
+}
+
+/* Trim panel */
+.trim-panel { margin-top: 8px; }
+.trim-panel summary {
+  font-size: 0.85em; color: var(--text-2); cursor: pointer;
+  font-weight: 600; padding: 4px 0; list-style: none;
+}
+.trim-panel summary::-webkit-details-marker { display: none; }
+.trim-panel summary::before { content: '▸ '; }
+.trim-panel[open] summary::before { content: '▾ '; }
+.trim-inputs {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 8px;
+}
+.trim-inputs label { font-size: 0.8em; color: var(--text-2); display: flex; flex-direction: column; gap: 4px; }
+.trim-inputs input {
+  padding: 6px 10px; border: 2px solid var(--border); border-radius: 8px;
+  font-size: 0.9em; background: var(--card); color: var(--text); font-family: inherit;
+}
+
+/* File result */
+.file-result {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border);
+  gap: 10px; flex-wrap: wrap;
+}
+.result-info { font-size: 0.85em; color: var(--text-2); font-weight: 600; }
+
+/* Buttons */
+.btn {
+  padding: 10px 20px; border: none; border-radius: 10px;
+  font-size: 0.95em; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; font-family: inherit; display: inline-flex;
+  align-items: center; gap: 6px; justify-content: center;
+}
+.btn-sm { padding: 6px 12px; font-size: 0.8em; }
+.btn-primary { background: linear-gradient(135deg, var(--accent), var(--accent-2)); color: white; }
+.btn-primary:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(124,58,237,0.4); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+.btn-success { background: var(--success); color: white; text-decoration: none; }
+.btn-success:hover { background: #059669; }
+.btn-danger { background: var(--error); color: white; }
+.btn-danger:hover { background: #dc2626; }
+.btn-secondary { background: var(--card-2); color: var(--text); border: 2px solid var(--border); }
+.btn-secondary:hover { border-color: var(--accent); color: var(--accent); }
+.btn-secondary.active { background: var(--accent); color: white; border-color: var(--accent); }
+
+/* Progress */
+.overall-progress { margin-top: 15px; display: none; }
+.progress-track { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; }
+.progress-fill {
+  height: 100%; background: linear-gradient(90deg, var(--accent-2), var(--accent));
+  transition: width 0.3s;
+}
+.progress-label { font-size: 0.85em; color: var(--text-2); text-align: center; margin-top: 6px; }
+
+/* Actions */
+.actions {
+  display: flex; gap: 10px; margin-top: 20px; justify-content: center;
+  flex-wrap: wrap; padding-top: 20px; border-top: 1px solid var(--border);
+}
+.stats {
+  display: flex; gap: 20px; justify-content: center; margin-top: 12px;
+  font-size: 0.85em; color: var(--text-2); flex-wrap: wrap;
+}
+.stats .stat strong { color: var(--accent); font-size: 1.1em; }
+
+/* Toasts */
+.toast-container {
+  position: fixed; top: 20px; left: 50%; transform: translateX(-50%);
+  z-index: 1000; display: flex; flex-direction: column; gap: 8px;
+  max-width: 90vw;
+}
+.toast {
+  background: var(--card); color: var(--text); padding: 12px 20px;
+  border-radius: 10px; box-shadow: var(--shadow); border-right: 4px solid var(--accent);
+  animation: slideIn 0.3s; font-size: 0.9em; font-weight: 600;
+}
+.toast.success { border-right-color: var(--success); }
+.toast.error { border-right-color: var(--error); }
+@keyframes slideIn {
+  from { transform: translateY(-20px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+/* Note */
+.note {
+  background: rgba(245,158,11,0.1); border: 1px solid var(--warn); color: var(--warn);
+  padding: 10px 14px; border-radius: 10px; margin-top: 12px; font-size: 0.85em;
+}
+
+/* Modal / Dialog */
+dialog {
+  border: none; border-radius: var(--radius); padding: 0;
+  background: var(--card); color: var(--text); box-shadow: var(--shadow);
+  max-width: 500px; width: calc(100% - 40px); max-height: 90vh;
+}
+dialog::backdrop { background: rgba(0,0,0,0.6); backdrop-filter: blur(4px); }
+.dialog-header {
+  padding: 20px 25px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.dialog-header h2 { font-size: 1.2em; }
+.dialog-body { padding: 20px 25px; max-height: 60vh; overflow-y: auto; }
+.dialog-footer {
+  padding: 15px 25px; border-top: 1px solid var(--border);
+  display: flex; gap: 10px; justify-content: flex-end;
+}
+.dialog-close {
+  background: transparent; border: none; font-size: 1.5em; cursor: pointer;
+  color: var(--text-2); width: 34px; height: 34px; border-radius: 8px;
+}
+.dialog-close:hover { background: var(--card-2); color: var(--text); }
+.form-group { margin-bottom: 15px; }
+.form-group label { display: block; font-weight: 600; font-size: 0.9em; margin-bottom: 6px; color: var(--text-2); }
+.form-group input, .form-group textarea, .form-group select {
+  width: 100%; padding: 10px 12px; border: 2px solid var(--border);
+  border-radius: 10px; font-size: 0.95em; background: var(--card);
+  color: var(--text); font-family: inherit;
+}
+.form-group input:focus, .form-group textarea:focus {
+  outline: none; border-color: var(--accent);
+}
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+/* Merge overlay */
+.file-card .merge-check {
+  width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer;
+  margin-left: 4px;
+}
+
+/* Help text */
+.kbd-hint {
+  font-size: 0.75em; color: var(--text-2); margin-top: 8px; text-align: center;
+}
+kbd {
+  display: inline-block; padding: 2px 6px; font-size: 0.85em;
+  background: var(--card-2); border: 1px solid var(--border);
+  border-radius: 4px; font-family: monospace; color: var(--text);
+}
+
+/* sr-only for accessibility */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+}
+
+/* Mobile */
+@media (max-width: 640px) {
+  body { padding: 10px; }
+  .content { padding: 18px; }
+  header { padding: 15px 18px; gap: 8px; }
+  header h1 { font-size: 1.05em; }
+  .header-btn { width: 36px; height: 36px; font-size: 1em; }
+  .trim-inputs, .form-row { grid-template-columns: 1fr; }
+  .waveform-canvas-wrap { height: 60px; }
+  .settings { grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); }
+  dialog { width: calc(100% - 20px); }
+  .dialog-header, .dialog-body, .dialog-footer { padding: 15px; }
+  .btn { padding: 9px 16px; font-size: 0.9em; }
+}
+@media (min-width: 1024px) {
+  .waveform-canvas-wrap { height: 100px; }
+}
+</style>
+</head>
+<body>
+
+<div class="toast-container" id="toasts" role="status" aria-live="polite"></div>
+
+<div class="app">
+  <div class="panel">
+    <header>
+      <a class="header-btn" href="index.html" title="العودة إلى Gratool" aria-label="العودة إلى Gratool" style="text-decoration:none">⌂</a>
+      <h1 data-i18n="title">🎵 Audio Studio Pro</h1>
+      <select class="lang-select" id="langSelect" aria-label="Language">
+        <option value="ar">العربية</option>
+        <option value="en">English</option>
+        <option value="fr">Français</option>
+      </select>
+      <button class="header-btn" id="installBtn" title="Install App" aria-label="Install App" style="display:none">📲</button>
+      <button class="header-btn" id="themeBtn" title="Theme" aria-label="Toggle theme">🌙</button>
+    </header>
+
+    <div class="content">
+      <div class="drop-zone" id="dropZone" role="button" tabindex="0" aria-label="Drop audio files or click to browse">
+        <div class="icon">🎧</div>
+        <div class="title"><strong data-i18n="dropTitle">اسحب ملفاتك هنا</strong> <span data-i18n="dropOr">أو انقر للاختيار</span></div>
+        <div class="sub">MP3 · WAV · M4A · OGG · FLAC · AAC · WebM</div>
+      </div>
+      <input type="file" id="fileInput" multiple accept="audio/*,.mp3,.wav,.m4a,.ogg,.flac,.aac,.webm" hidden>
+
+      <div class="url-input-row">
+        <input type="url" id="urlInput" placeholder="https://example.com/audio.mp3" aria-label="Audio URL">
+        <button class="btn btn-secondary btn-sm" id="urlAddBtn" data-i18n="addUrl">إضافة</button>
+      </div>
+
+      <div class="settings">
+        <div class="field">
+          <label for="format" data-i18n="format">📦 الصيغة</label>
+          <select id="format" aria-describedby="format">
+            <option value="mp3">MP3</option>
+            <option value="wav">WAV</option>
+            <option value="m4a">M4A (AAC)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="bitrate" data-i18n="quality">⚡ الجودة</label>
+          <select id="bitrate">
+            <option value="64">64 kbps</option>
+            <option value="96">96 kbps</option>
+            <option value="128" selected>128 kbps</option>
+            <option value="192">192 kbps</option>
+            <option value="256">256 kbps</option>
+            <option value="320">320 kbps</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="channels" data-i18n="channels">🔊 القنوات</label>
+          <select id="channels">
+            <option value="stereo">Stereo</option>
+            <option value="mono">Mono</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="sampleRate" data-i18n="sampleRate">📊 معدل العينات</label>
+          <select id="sampleRate">
+            <option value="auto">Auto</option>
+            <option value="22050">22050 Hz</option>
+            <option value="44100">44100 Hz</option>
+            <option value="48000">48000 Hz</option>
+          </select>
+        </div>
+        <div class="field">
+          <label data-i18n="options">🎚️ خيارات</label>
+          <label class="toggle">
+            <input type="checkbox" id="normalize">
+            <span data-i18n="normalize">تطبيع الذروة</span>
+          </label>
+        </div>
+        <div class="field">
+          <label data-i18n="silence">🔇 كشف الصمت</label>
+          <label class="toggle">
+            <input type="checkbox" id="splitSilence">
+            <span data-i18n="splitSilence">تقسيم حسب الصمت</span>
+          </label>
+        </div>
+      </div>
+
+      <div class="note" id="m4aNote" style="display:none" data-i18n="m4aNote">
+        💡 M4A يُشفَّر عبر WebCodecs (سريع جداً).
+      </div>
+
+      <div class="overall-progress" id="overallProgress">
+        <div class="progress-track"><div class="progress-fill" id="overallBar"></div></div>
+        <div class="progress-label" id="overallText"></div>
+      </div>
+
+      <div class="files-list" id="fileList" role="list" aria-label="Audio files"></div>
+
+      <div class="actions" id="actions" style="display:none">
+        <button class="btn btn-primary" id="convertBtn" aria-label="Convert files">▶ <span data-i18n="convert">بدء التحويل</span></button>
+        <button class="btn btn-secondary" id="mergeBtn" style="display:none">🔗 <span data-i18n="mergeSelected">دمج المحدد</span></button>
+        <button class="btn btn-secondary" id="renameBtn" style="display:none">✏️ <span data-i18n="bulkRename">إعادة تسمية</span></button>
+        <button class="btn btn-secondary" id="id3Btn" style="display:none">🏷️ <span data-i18n="id3Tags">ID3 Tags</span></button>
+        <button class="btn btn-success" id="zipBtn" style="display:none">📦 <span data-i18n="downloadZip">تحميل ZIP</span></button>
+        <button class="btn btn-danger" id="clearBtn">🗑️ <span data-i18n="clear">حذف الكل</span></button>
+      </div>
+
+      <div class="stats" id="stats" style="display:none">
+        <div class="stat"><span data-i18n="statTotal">الملفات</span>: <strong id="statTotal">0</strong></div>
+        <div class="stat"><span data-i18n="statDone">تم</span>: <strong id="statDone">0</strong></div>
+        <div class="stat"><span data-i18n="statFailed">فشل</span>: <strong id="statFailed">0</strong></div>
+        <div class="stat"><span data-i18n="statSelected">محدد</span>: <strong id="statSelected">0</strong></div>
+      </div>
+
+      <div class="kbd-hint">
+        <kbd>Ctrl+O</kbd> <span data-i18n="hintOpen">فتح</span> ·
+        <kbd>Ctrl+Enter</kbd> <span data-i18n="hintConvert">تحويل</span> ·
+        <kbd>Esc</kbd> <span data-i18n="hintClose">إغلاق</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ID3 Dialog -->
+<dialog id="id3Dialog" aria-labelledby="id3Title">
+  <div class="dialog-header">
+    <h2 id="id3Title" data-i18n="id3Title">🏷️ تعديل ID3 Tags</h2>
+    <button class="dialog-close" id="id3Close" aria-label="Close">✕</button>
+  </div>
+  <div class="dialog-body">
+    <div class="form-group">
+      <label for="id3TitleInput" data-i18n="id3TitleLabel">العنوان</label>
+      <input type="text" id="id3TitleInput" placeholder="Title">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="id3ArtistInput" data-i18n="id3Artist">الفنان</label>
+        <input type="text" id="id3ArtistInput" placeholder="Artist">
+      </div>
+      <div class="form-group">
+        <label for="id3AlbumInput" data-i18n="id3Album">الألبوم</label>
+        <input type="text" id="id3AlbumInput" placeholder="Album">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label for="id3YearInput" data-i18n="id3Year">السنة</label>
+        <input type="text" id="id3YearInput" placeholder="2024" maxlength="4">
+      </div>
+      <div class="form-group">
+        <label for="id3GenreInput" data-i18n="id3Genre">النوع</label>
+        <input type="text" id="id3GenreInput" placeholder="Pop">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="id3CommentInput" data-i18n="id3Comment">تعليق</label>
+      <textarea id="id3CommentInput" rows="2" placeholder="Comment"></textarea>
+    </div>
+    <div class="note" data-i18n="id3Note">ℹ️ يتم تضمين ID3 فقط في ملفات MP3.</div>
+  </div>
+  <div class="dialog-footer">
+    <button class="btn btn-secondary" id="id3Cancel" data-i18n="cancel">إلغاء</button>
+    <button class="btn btn-primary" id="id3Apply" data-i18n="apply">تطبيق</button>
+  </div>
+</dialog>
+
+<!-- Bulk Rename Dialog -->
+<dialog id="renameDialog" aria-labelledby="renameTitle">
+  <div class="dialog-header">
+    <h2 id="renameTitle" data-i18n="renameTitle">✏️ إعادة تسمية جماعية</h2>
+    <button class="dialog-close" id="renameClose" aria-label="Close">✕</button>
+  </div>
+  <div class="dialog-body">
+    <div class="form-group">
+      <label for="renamePattern" data-i18n="renamePattern">القاعدة</label>
+      <input type="text" id="renamePattern" placeholder="{name}_{index}" value="{name}">
+    </div>
+    <div class="note">
+      <strong data-i18n="renameVars">المتغيرات:</strong><br>
+      <code>{name}</code> — <span data-i18n="varName">الاسم الأصلي</span><br>
+      <code>{index}</code> — <span data-i18n="varIndex">رقم متسلسل</span><br>
+      <code>{format}</code> — <span data-i18n="varFormat">الصيغة الجديدة</span><br>
+      <code>{bitrate}</code> — <span data-i18n="varBitrate">الجودة</span><br>
+      <code>{title}</code> — <span data-i18n="varTitle">عنوان ID3 (إن وجد)</span>
+    </div>
+    <div class="form-group">
+      <label data-i18n="renamePreview">معاينة</label>
+      <div id="renamePreviewList" style="font-size: 0.85em; color: var(--text-2); max-height: 120px; overflow-y: auto;"></div>
+    </div>
+  </div>
+  <div class="dialog-footer">
+    <button class="btn btn-secondary" id="renameCancel" data-i18n="cancel">إلغاء</button>
+    <button class="btn btn-primary" id="renameApply" data-i18n="apply">تطبيق</button>
+  </div>
+</dialog>
+
+<script type="text/service-worker" id="sw-code">
+const CACHE = 'audio-studio-pro-v1';
+const SCOPE = self.registration.scope;
+const CDN_URLS = [
+  'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
+  'https://cdn.jsdelivr.net/npm/mp4-muxer@4.2.0/build/mp4-muxer.min.js',
+  'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js',
+  'https://cdn.jsdelivr.net/npm/browser-id3-writer@6.0.0/dist/browser-id3-writer.min.js'
+];
+self.addEventListener('install', e => {
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    await cache.add(SCOPE).catch(() => {});
+    for (const url of CDN_URLS) {
+      try { await cache.add(url); } catch (_) {}
+    }
+    self.skipWaiting();
+  })());
+});
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)));
+    self.clients.claim();
+  })());
+});
+self.addEventListener('fetch', e => {
+  if (e.request.method !== 'GET') return;
+  e.respondWith((async () => {
+    const cached = await caches.match(e.request);
+    if (cached) return cached;
+    try {
+      const res = await fetch(e.request);
+      if (res.ok) {
+        const cache = await caches.open(CACHE);
+        cache.put(e.request, res.clone()).catch(() => {});
+      }
+      return res;
+    } catch (err) {
+      return cached || new Response('Offline', { status: 503 });
+    }
+  })());
+});
+</script>
+
+<script>
+'use strict';
+
+// ==================== i18n ====================
+const I18N = {
+  ar: {
+    title: '🎵 Audio Studio Pro',
+    dropTitle: 'اسحب ملفاتك هنا', dropOr: 'أو انقر للاختيار',
+    addUrl: 'إضافة', format: '📦 الصيغة', quality: '⚡ الجودة',
+    channels: '🔊 القنوات', sampleRate: '📊 معدل العينات',
+    options: '🎚️ خيارات', normalize: 'تطبيع الذروة',
+    silence: '🔇 كشف الصمت', splitSilence: 'تقسيم حسب الصمت',
+    convert: 'بدء التحويل', mergeSelected: 'دمج المحدد',
+    bulkRename: 'إعادة تسمية', id3Tags: 'ID3 Tags',
+    downloadZip: 'تحميل ZIP', clear: 'حذف الكل',
+    statTotal: 'الملفات', statDone: 'تم', statFailed: 'فشل', statSelected: 'محدد',
+    hintOpen: 'فتح', hintConvert: 'تحويل', hintClose: 'إغلاق',
+    id3Title: '🏷️ تعديل ID3 Tags', id3TitleLabel: 'العنوان',
+    id3Artist: 'الفنان', id3Album: 'الألبوم', id3Year: 'السنة',
+    id3Genre: 'النوع', id3Comment: 'تعليق',
+    id3Note: 'ℹ️ يتم تضمين ID3 فقط في ملفات MP3.',
+    cancel: 'إلغاء', apply: 'تطبيق',
+    renameTitle: '✏️ إعادة تسمية جماعية', renamePattern: 'القاعدة',
+    renameVars: 'المتغيرات:', varName: 'الاسم الأصلي',
+    varIndex: 'رقم متسلسل', varFormat: 'الصيغة الجديدة',
+    varBitrate: 'الجودة', varTitle: 'عنوان ID3 (إن وجد)',
+    renamePreview: 'معاينة',
+    m4aNote: '💡 M4A يُشفَّر عبر WebCodecs (سريع جداً).',
+    pending: '⏳ في الانتظار', decoding: '🔄 فك التشفير...',
+    processing: '🔄 المعالجة...', encoding: '🔄 التحويل...',
+    done: '✅ تم', error: '❌ فشل',
+    noAudio: 'لا توجد ملفات صوتية صالحة',
+    addedFiles: 'تم إضافة {n} ملف',
+    urlFailed: 'فشل جلب الرابط: ',
+    urlCors: 'فشل CORS — جرب رابطاً من نفس النطاق أو استخدم ملفاً محلياً',
+    complete: '✅ اكتمل — {n} ملف',
+    convertingFile: 'جاري المعالجة {i} / {n}',
+    zipCreated: 'تم إنشاء ملف ZIP',
+    zipFailed: 'فشل إنشاء ZIP: ',
+    cleared: 'تم حذف الكل',
+    waitDone: 'انتظر انتهاء المعالجة',
+    merged: 'تم دمج {n} ملف',
+    needTwoForMerge: 'اختر ملفين على الأقل للدمج',
+    renamed: 'تم تحديث الأسماء',
+    id3Applied: 'تم تطبيق ID3',
+    id3Mp3Only: 'ID3 يعمل فقط مع MP3',
+    trimEmpty: 'نطاق القص فارغ',
+    trimInvalid: 'نطاق القص غير صالح',
+    deleteFile: 'حذف', preview: 'معاينة', select: 'تحديد',
+    splitOutput: 'جزء {i}',
+    mergeResult: 'دمج',
+    splitSilenceHint: 'سيتم تقسيم الملف عند كل فترة صمت',
+    loadingWaveform: 'جاري تحميل الـwaveform...',
+    play: 'تشغيل', pause: 'إيقاف',
+    installHint: 'تثبيت التطبيق'
+  },
+  en: {
+    title: '🎵 Audio Studio Pro',
+    dropTitle: 'Drop your files here', dropOr: 'or click to browse',
+    addUrl: 'Add', format: '📦 Format', quality: '⚡ Quality',
+    channels: '🔊 Channels', sampleRate: '📊 Sample Rate',
+    options: '🎚️ Options', normalize: 'Peak Normalize',
+    silence: '🔇 Silence Detection', splitSilence: 'Split by Silence',
+    convert: 'Convert', mergeSelected: 'Merge Selected',
+    bulkRename: 'Bulk Rename', id3Tags: 'ID3 Tags',
+    downloadZip: 'Download ZIP', clear: 'Clear All',
+    statTotal: 'Files', statDone: 'Done', statFailed: 'Failed', statSelected: 'Selected',
+    hintOpen: 'Open', hintConvert: 'Convert', hintClose: 'Close',
+    id3Title: '🏷️ Edit ID3 Tags', id3TitleLabel: 'Title',
+    id3Artist: 'Artist', id3Album: 'Album', id3Year: 'Year',
+    id3Genre: 'Genre', id3Comment: 'Comment',
+    id3Note: 'ℹ️ ID3 tags are embedded only in MP3 files.',
+    cancel: 'Cancel', apply: 'Apply',
+    renameTitle: '✏️ Bulk Rename', renamePattern: 'Pattern',
+    renameVars: 'Variables:', varName: 'Original name',
+    varIndex: 'Sequence number', varFormat: 'New format',
+    varBitrate: 'Bitrate', varTitle: 'ID3 title (if any)',
+    renamePreview: 'Preview',
+    m4aNote: '💡 M4A is encoded via WebCodecs (very fast).',
+    pending: '⏳ Pending', decoding: '🔄 Decoding...',
+    processing: '🔄 Processing...', encoding: '🔄 Encoding...',
+    done: '✅ Done', error: '❌ Failed',
+    noAudio: 'No valid audio files',
+    addedFiles: 'Added {n} file(s)',
+    urlFailed: 'Failed to fetch URL: ',
+    urlCors: 'CORS failed — try a same-origin URL or use local files',
+    complete: '✅ Complete — {n} file(s)',
+    convertingFile: 'Processing {i} / {n}',
+    zipCreated: 'ZIP created',
+    zipFailed: 'ZIP failed: ',
+    cleared: 'Cleared all',
+    waitDone: 'Wait for processing to finish',
+    merged: 'Merged {n} file(s)',
+    needTwoForMerge: 'Select at least 2 files to merge',
+    renamed: 'Names updated',
+    id3Applied: 'ID3 applied',
+    id3Mp3Only: 'ID3 only works with MP3',
+    trimEmpty: 'Trim range is empty',
+    trimInvalid: 'Invalid trim range',
+    deleteFile: 'Delete', preview: 'Preview', select: 'Select',
+    splitOutput: 'part {i}',
+    mergeResult: 'merged',
+    splitSilenceHint: 'File will be split at each silence',
+    loadingWaveform: 'Loading waveform...',
+    play: 'Play', pause: 'Pause',
+    installHint: 'Install app'
+  },
+  fr: {
+    title: '🎵 Audio Studio Pro',
+    dropTitle: 'Déposez vos fichiers ici', dropOr: 'ou cliquez pour parcourir',
+    addUrl: 'Ajouter', format: '📦 Format', quality: '⚡ Qualité',
+    channels: '🔊 Canaux', sampleRate: '📊 Fréquence',
+    options: '🎚️ Options', normalize: 'Normaliser',
+    silence: '🔇 Détection silence', splitSilence: 'Diviser par silence',
+    convert: 'Convertir', mergeSelected: 'Fusionner',
+    bulkRename: 'Renommer', id3Tags: 'Tags ID3',
+    downloadZip: 'Télécharger ZIP', clear: 'Tout effacer',
+    statTotal: 'Fichiers', statDone: 'Terminé', statFailed: 'Échoué', statSelected: 'Sélectionné',
+    hintOpen: 'Ouvrir', hintConvert: 'Convertir', hintClose: 'Fermer',
+    id3Title: '🏷️ Modifier Tags ID3', id3TitleLabel: 'Titre',
+    id3Artist: 'Artiste', id3Album: 'Album', id3Year: 'Année',
+    id3Genre: 'Genre', id3Comment: 'Commentaire',
+    id3Note: 'ℹ️ Les tags ID3 ne sont intégrés que dans les fichiers MP3.',
+    cancel: 'Annuler', apply: 'Appliquer',
+    renameTitle: '✏️ Renommage en masse', renamePattern: 'Modèle',
+    renameVars: 'Variables:', varName: 'Nom original',
+    varIndex: 'Numéro séquentiel', varFormat: 'Nouveau format',
+    varBitrate: 'Débit', varTitle: 'Titre ID3 (si présent)',
+    renamePreview: 'Aperçu',
+    m4aNote: '💡 M4A encodé via WebCodecs (très rapide).',
+    pending: '⏳ En attente', decoding: '🔄 Décodage...',
+    processing: '🔄 Traitement...', encoding: '🔄 Encodage...',
+    done: '✅ Terminé', error: '❌ Échoué',
+    noAudio: 'Aucun fichier audio valide',
+    addedFiles: '{n} fichier(s) ajouté(s)',
+    urlFailed: 'Échec du chargement : ',
+    urlCors: 'Échec CORS — essayez une URL du même domaine ou des fichiers locaux',
+    complete: '✅ Terminé — {n} fichier(s)',
+    convertingFile: 'Traitement {i} / {n}',
+    zipCreated: 'ZIP créé',
+    zipFailed: 'Échec ZIP : ',
+    cleared: 'Tout effacé',
+    waitDone: 'Attendez la fin du traitement',
+    merged: '{n} fichier(s) fusionné(s)',
+    needTwoForMerge: 'Sélectionnez au moins 2 fichiers',
+    renamed: 'Noms mis à jour',
+    id3Applied: 'ID3 appliqué',
+    id3Mp3Only: 'ID3 fonctionne uniquement avec MP3',
+    trimEmpty: 'Plage de coupe vide',
+    trimInvalid: 'Plage de coupe invalide',
+    deleteFile: 'Supprimer', preview: 'Aperçu', select: 'Sélectionner',
+    splitOutput: 'partie {i}',
+    mergeResult: 'fusion',
+    splitSilenceHint: 'Le fichier sera divisé à chaque silence',
+    loadingWaveform: 'Chargement de la forme d\'onde...',
+    play: 'Lecture', pause: 'Pause',
+    installHint: 'Installer l\'application'
+  }
+};
+
+let lang = localStorage.getItem('as_lang') || 'ar';
+function t(key, vars) {
+  let s = I18N[lang]?.[key] || I18N.en[key] || key;
+  if (vars) for (const k in vars) s = s.replace(`{${k}}`, vars[k]);
+  return s;
+}
+function applyI18n() {
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    el.textContent = t(el.dataset.i18n);
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    el.placeholder = t(el.dataset.i18nPlaceholder);
+  });
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('langSelect').value = lang;
+}
+document.getElementById('langSelect').addEventListener('change', e => {
+  lang = e.target.value;
+  localStorage.setItem('as_lang', lang);
+  applyI18n();
+});
+
+// ==================== CONFIG / STATE ====================
+const CONFIG = { CONCURRENCY: 3, MP3_WORKERS: 2, TARGET_PEAK: 0.95 };
+const SILENCE_THRESHOLD = 0.015;
+const SILENCE_MIN_DURATION = 0.6;
+
+let files = [];
+let isProcessing = false;
+let previewAudio = null;
+let previewId = null;
+let id3TargetId = null;
+
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+// ==================== DOM ====================
+const $ = id => document.getElementById(id);
+const dropZone = $('dropZone');
+const fileInput = $('fileInput');
+const fileListEl = $('fileList');
+const formatSel = $('format');
+const bitrateSel = $('bitrate');
+const channelsSel = $('channels');
+const sampleRateSel = $('sampleRate');
+const normalizeChk = $('normalize');
+const splitSilenceChk = $('splitSilence');
+const convertBtn = $('convertBtn');
+const mergeBtn = $('mergeBtn');
+const renameBtn = $('renameBtn');
+const id3Btn = $('id3Btn');
+const zipBtn = $('zipBtn');
+const clearBtn = $('clearBtn');
+const actionsEl = $('actions');
+const statsEl = $('stats');
+const overallProgress = $('overallProgress');
+const overallBar = $('overallBar');
+const overallText = $('overallText');
+const m4aNote = $('m4aNote');
+const themeBtn = $('themeBtn');
+const toasts = $('toasts');
+const urlInput = $('urlInput');
+const urlAddBtn = $('urlAddBtn');
+
+// ==================== UTILS ====================
+const escapeHtml = s => { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; };
+const formatDuration = sec => {
+  if (!isFinite(sec)) return '—';
+  const m = Math.floor(sec / 60);
+  const s = Math.floor(sec % 60);
+  return `${m}:${s.toString().padStart(2, '0')}`;
+};
+const formatSize = b => b < 1024 ? `${b} B` : b < 1048576 ? `${(b/1024).toFixed(1)} KB` : `${(b/1048576).toFixed(2)} MB`;
+
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast ${type}`;
+  el.textContent = msg;
+  toasts.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; setTimeout(() => el.remove(), 300); }, 3000);
+}
+
+// ==================== MP3 WORKER ====================
+const MP3_WORKER_CODE = `
+self.importScripts('https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js');
+self.onmessage = function(e) {
+  const { id, channels, sampleRate, bitrate } = e.data;
+  try {
+    const numCh = channels.length;
+    const encoder = new lamejs.Mp3Encoder(numCh, sampleRate, bitrate);
+    const left = float32ToInt16(channels[0]);
+    const right = numCh > 1 ? float32ToInt16(channels[1]) : null;
+    const blockSize = 1152;
+    const chunks = [];
+    const totalBlocks = Math.ceil(left.length / blockSize);
+    let lastProgress = 0;
+    for (let i = 0, idx = 0; i < left.length; i += blockSize, idx++) {
+      const l = left.subarray(i, Math.min(i + blockSize, left.length));
+      const r = right ? right.subarray(i, Math.min(i + blockSize, right.length)) : null;
+      const buf = r ? encoder.encodeBuffer(l, r) : encoder.encodeBuffer(l);
+      if (buf.length > 0) chunks.push(new Int8Array(buf));
+      const progress = idx / totalBlocks;
+      if (progress - lastProgress > 0.02) {
+        self.postMessage({ id, type: 'progress', progress });
+        lastProgress = progress;
+      }
+    }
+    const tail = encoder.flush();
+    if (tail.length > 0) chunks.push(new Int8Array(tail));
+    let total = 0;
+    for (const c of chunks) total += c.length;
+    const result = new Int8Array(total);
+    let off = 0;
+    for (const c of chunks) { result.set(c, off); off += c.length; }
+    self.postMessage({ id, type: 'done', data: result.buffer }, [result.buffer]);
+  } catch (err) {
+    self.postMessage({ id, type: 'error', error: err.message });
+  }
+};
+function float32ToInt16(samples) {
+  const out = new Int16Array(samples.length);
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    out[i] = s < 0 ? s * 0x8000 : s * 0x7FFF;
+  }
+  return out;
+}
+`;
+
+class Mp3WorkerPool {
+  constructor(size) {
+    this.workers = [];
+    this.jobs = new Map();
+    this.queue = [];
+    const blob = new Blob([MP3_WORKER_CODE], { type: 'application/javascript' });
+    this.url = URL.createObjectURL(blob);
+    for (let i = 0; i < size; i++) {
+      const w = new Worker(this.url);
+      w.busy = false;
+      w.currentJobId = null;
+      w.onmessage = e => this._onMessage(w, e);
+      w.onerror = e => this._onError(w, e);
+      this.workers.push(w);
+    }
+  }
+  encode({ channels, sampleRate, bitrate, onProgress }) {
+    return new Promise((resolve, reject) => {
+      const id = 'job_' + Math.random().toString(36).slice(2, 10);
+      this.jobs.set(id, { resolve, reject, onProgress });
+      this.queue.push({ id, channels, sampleRate, bitrate });
+      this._dispatch();
+    });
+  }
+  _dispatch() {
+    while (this.queue.length > 0) {
+      const worker = this.workers.find(w => !w.busy);
+      if (!worker) return;
+      const job = this.queue.shift();
+      worker.busy = true;
+      worker.currentJobId = job.id;
+      const transfers = job.channels.map(c => c.buffer);
+      worker.postMessage({ id: job.id, channels: job.channels, sampleRate: job.sampleRate, bitrate: job.bitrate }, transfers);
+    }
+  }
+  _onMessage(worker, e) {
+    const { id, type } = e.data;
+    const job = this.jobs.get(id);
+    if (!job) return;
+    if (type === 'progress') { job.onProgress?.(e.data.progress); return; }
+    this.jobs.delete(id);
+    worker.busy = false;
+    worker.currentJobId = null;
+    if (type === 'done') job.resolve(e.data.data);
+    else job.reject(new Error(e.data.error || 'Unknown'));
+    this._dispatch();
+  }
+  _onError(worker, e) {
+    const id = worker.currentJobId;
+    if (id) { const j = this.jobs.get(id); this.jobs.delete(id); j?.reject(new Error(e.message)); }
+    worker.busy = false;
+    worker.currentJobId = null;
+    this._dispatch();
+  }
+}
+
+const mp3Pool = new Mp3WorkerPool(CONFIG.MP3_WORKERS);
+
+// ==================== AUDIO PROCESSING ====================
+function trimAudio(audioBuffer, startSec, endSec) {
+  const sr = audioBuffer.sampleRate;
+  const startSample = Math.max(0, Math.floor(startSec * sr));
+  const endSample = Math.min(audioBuffer.length, Math.floor(endSec * sr));
+  const length = endSample - startSample;
+  if (length <= 0) throw new Error(t('trimEmpty'));
+  const newBuffer = new AudioBuffer({
+    numberOfChannels: audioBuffer.numberOfChannels, length, sampleRate: sr
+  });
+  for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+    newBuffer.copyToChannel(audioBuffer.getChannelData(ch).subarray(startSample, endSample), ch);
+  }
+  return newBuffer;
+}
+
+function normalizeAudio(audioBuffer, targetPeak = CONFIG.TARGET_PEAK) {
+  let peak = 0;
+  for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+    const data = audioBuffer.getChannelData(ch);
+    for (let i = 0; i < data.length; i++) { const a = Math.abs(data[i]); if (a > peak) peak = a; }
+  }
+  if (peak === 0) return;
+  const gain = targetPeak / peak;
+  for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+    const data = audioBuffer.getChannelData(ch);
+    for (let i = 0; i < data.length; i++) data[i] *= gain;
+  }
+}
+
+function convertChannels(audioBuffer, targetChannels) {
+  if (audioBuffer.numberOfChannels === targetChannels) return audioBuffer;
+  const newBuffer = new AudioBuffer({
+    numberOfChannels: targetChannels, length: audioBuffer.length, sampleRate: audioBuffer.sampleRate
+  });
+  if (targetChannels === 1) {
+    const out = new Float32Array(audioBuffer.length);
+    const numSrc = audioBuffer.numberOfChannels;
+    for (let ch = 0; ch < numSrc; ch++) {
+      const data = audioBuffer.getChannelData(ch);
+      for (let i = 0; i < data.length; i++) out[i] += data[i] / numSrc;
+    }
+    newBuffer.copyToChannel(out, 0);
+  } else {
+    for (let ch = 0; ch < targetChannels; ch++) {
+      const srcCh = Math.min(ch, audioBuffer.numberOfChannels - 1);
+      newBuffer.copyToChannel(audioBuffer.getChannelData(srcCh), ch);
+    }
+  }
+  return newBuffer;
+}
+
+async function resampleAudio(audioBuffer, targetRate) {
+  if (audioBuffer.sampleRate === targetRate) return audioBuffer;
+  const offline = new OfflineAudioContext(
+    audioBuffer.numberOfChannels, Math.ceil(audioBuffer.duration * targetRate), targetRate
+  );
+  const source = offline.createBufferSource();
+  source.buffer = audioBuffer;
+  source.connect(offline.destination);
+  source.start();
+  return await offline.startRendering();
+}
+
+function detectSilence(audioBuffer, threshold = SILENCE_THRESHOLD, minDuration = SILENCE_MIN_DURATION) {
+  const sr = audioBuffer.sampleRate;
+  const ch = audioBuffer.getChannelData(0);
+  const windowSize = Math.floor(sr * 0.05);
+  const ranges = [];
+  let silentStart = null;
+  for (let i = 0; i < ch.length; i += windowSize) {
+    let sum = 0;
+    const end = Math.min(i + windowSize, ch.length);
+    for (let j = i; j < end; j++) sum += ch[j] * ch[j];
+    const rms = Math.sqrt(sum / (end - i));
+    if (rms < threshold) {
+      if (silentStart === null) silentStart = i / sr;
+    } else {
+      if (silentStart !== null) {
+        if (i / sr - silentStart >= minDuration) ranges.push({ start: silentStart, end: i / sr });
+        silentStart = null;
+      }
+    }
+  }
+  if (silentStart !== null && ch.length / sr - silentStart >= minDuration) {
+    ranges.push({ start: silentStart, end: ch.length / sr });
+  }
+  return ranges;
+}
+
+function splitBySilence(audioBuffer) {
+  const silences = detectSilence(audioBuffer);
+  if (silences.length === 0) return [audioBuffer];
+  const sr = audioBuffer.sampleRate;
+  const splitPoints = [0];
+  for (const r of silences) {
+    const mid = (r.start + r.end) / 2;
+    if (mid * sr > 1000 && mid < audioBuffer.duration - 0.5) splitPoints.push(mid);
+  }
+  splitPoints.push(audioBuffer.duration);
+  const segments = [];
+  for (let i = 0; i < splitPoints.length - 1; i++) {
+    const start = splitPoints[i];
+    const end = splitPoints[i + 1];
+    if (end - start < 0.2) continue;
+    const seg = new AudioBuffer({
+      numberOfChannels: audioBuffer.numberOfChannels,
+      length: Math.floor((end - start) * sr),
+      sampleRate: sr
+    });
+    const startSample = Math.floor(start * sr);
+    for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) {
+      seg.copyToChannel(
+        audioBuffer.getChannelData(ch).subarray(startSample, startSample + seg.length), ch
+      );
+    }
+    segments.push(seg);
+  }
+  return segments.length > 0 ? segments : [audioBuffer];
+}
+
+function mergeAudioBuffers(buffers) {
+  if (buffers.length === 0) return null;
+  const sr = Math.max(...buffers.map(b => b.sampleRate));
+  const channels = Math.max(...buffers.map(b => b.numberOfChannels));
+  let totalLength = 0;
+  for (const b of buffers) {
+    totalLength += Math.ceil(b.length * sr / b.sampleRate);
+  }
+  const merged = new AudioBuffer({ numberOfChannels: channels, length: totalLength, sampleRate: sr });
+  let offset = 0;
+  for (const b of buffers) {
+    const ratio = sr / b.sampleRate;
+    const len = Math.ceil(b.length * ratio);
+    for (let ch = 0; ch < channels; ch++) {
+      const srcCh = Math.min(ch, b.numberOfChannels - 1);
+      const srcData = b.getChannelData(srcCh);
+      const destData = merged.getChannelData(ch);
+      for (let i = 0; i < len; i++) {
+        const srcIdx = i / ratio;
+        const i0 = Math.floor(srcIdx);
+        const i1 = Math.min(i0 + 1, srcData.length - 1);
+        const frac = srcIdx - i0;
+        destData[offset + i] = srcData[i0] * (1 - frac) + srcData[i1] * frac;
+      }
+    }
+    offset += len;
+  }
+  return merged;
+}
+
+// ==================== ENCODERS ====================
+function encodeWAV(audioBuffer) {
+  const numCh = Math.min(audioBuffer.numberOfChannels, 2);
+  const sr = audioBuffer.sampleRate;
+  const length = audioBuffer.length;
+  const blockAlign = numCh * 2;
+  const byteRate = sr * blockAlign;
+  const dataSize = length * blockAlign;
+  const buffer = new ArrayBuffer(44 + dataSize);
+  const view = new DataView(buffer);
+  const writeStr = (off, s) => { for (let i = 0; i < s.length; i++) view.setUint8(off + i, s.charCodeAt(i)); };
+  writeStr(0, 'RIFF'); view.setUint32(4, 36 + dataSize, true); writeStr(8, 'WAVE');
+  writeStr(12, 'fmt '); view.setUint32(16, 16, true); view.setUint16(20, 1, true);
+  view.setUint16(22, numCh, true); view.setUint32(24, sr, true);
+  view.setUint32(28, byteRate, true); view.setUint16(32, blockAlign, true);
+  view.setUint16(34, 16, true); writeStr(36, 'data'); view.setUint32(40, dataSize, true);
+  const channels = [];
+  for (let ch = 0; ch < numCh; ch++) channels.push(audioBuffer.getChannelData(ch));
+  let offset = 44;
+  for (let i = 0; i < length; i++) {
+    for (let ch = 0; ch < numCh; ch++) {
+      const s = Math.max(-1, Math.min(1, channels[ch][i]));
+      view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7FFF, true);
+      offset += 2;
+    }
+  }
+  return buffer;
+}
+
+async function encodeM4A(audioBuffer, bitrate) {
+  if (typeof AudioEncoder !== 'undefined' && typeof Mp4Muxer !== 'undefined') {
+    try {
+      const numCh = Math.min(audioBuffer.numberOfChannels, 2);
+      const config = {
+        codec: 'mp4a.40.2', sampleRate: audioBuffer.sampleRate,
+        numberOfChannels: numCh, bitrate: bitrate * 1000
+      };
+      const support = await AudioEncoder.isConfigSupported(config);
+      if (support.supported) return await encodeM4AWebCodecs(audioBuffer, config);
+    } catch (e) { console.warn('WebCodecs M4A failed:', e); }
+  }
+  return await encodeM4AMediaRecorder(audioBuffer, bitrate);
+}
+
+async function encodeM4AWebCodecs(audioBuffer, config) {
+  const numCh = config.numberOfChannels;
+  const sr = audioBuffer.sampleRate;
+  const muxer = new Mp4Muxer.Muxer({
+    target: new Mp4Muxer.ArrayBufferTarget(),
+    audio: { codec: 'aac', sampleRate: sr, numberOfChannels: numCh },
+    fastStart: 'in-memory'
+  });
+  let encoderError = null;
+  const encoder = new AudioEncoder({
+    output: (chunk, meta) => { try { muxer.addAudioChunk(chunk, meta); } catch (e) { encoderError = e; } },
+    error: e => { encoderError = e; }
+  });
+  encoder.configure(config);
+  const chunkFrames = 48000;
+  const totalFrames = audioBuffer.length;
+  const chData = [];
+  for (let ch = 0; ch < numCh; ch++) chData.push(audioBuffer.getChannelData(ch));
+  for (let i = 0; i < totalFrames; i += chunkFrames) {
+    const frameCount = Math.min(chunkFrames, totalFrames - i);
+    const data = new Float32Array(frameCount * numCh);
+    for (let ch = 0; ch < numCh; ch++) data.set(chData[ch].subarray(i, i + frameCount), ch * frameCount);
+    const audioData = new AudioData({
+      format: 'f32-planar', sampleRate: sr, numberOfFrames: frameCount,
+      numberOfChannels: numCh, timestamp: Math.round((i / sr) * 1_000_000), data
+    });
+    encoder.encode(audioData);
+    audioData.close();
+  }
+  await encoder.flush();
+  encoder.close();
+  if (encoderError) throw encoderError;
+  muxer.finalize();
+  return { blob: new Blob([muxer.target.buffer], { type: 'audio/mp4' }), ext: 'm4a' };
+}
+
+async function encodeM4AMediaRecorder(audioBuffer, bitrate) {
+  const candidates = ['audio/mp4;codecs=mp4a.40.2', 'audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'];
+  const mimeType = candidates.find(t => MediaRecorder.isTypeSupported(t));
+  if (!mimeType) throw new Error('M4A not supported');
+  const ctx = new AudioContext({ sampleRate: audioBuffer.sampleRate });
+  await ctx.resume();
+  const source = ctx.createBufferSource();
+  source.buffer = audioBuffer;
+  const dest = ctx.createMediaStreamDestination();
+  source.connect(dest);
+  const recorder = new MediaRecorder(dest.stream, { mimeType, audioBitsPerSecond: bitrate * 1000 });
+  const chunks = [];
+  recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+  return await new Promise((resolve, reject) => {
+    let stopped = false;
+    const stop = () => { if (!stopped) { stopped = true; if (recorder.state !== 'inactive') recorder.stop(); } };
+    recorder.onstop = () => {
+      ctx.close().catch(() => {});
+      const blob = new Blob(chunks, { type: mimeType });
+      resolve({ blob, ext: mimeType.includes('mp4') ? 'm4a' : 'webm' });
+    };
+    recorder.onerror = e => { ctx.close().catch(() => {}); reject(new Error('Encode failed')); };
+    recorder.start(100);
+    source.start();
+    source.onended = () => setTimeout(stop, 200);
+    setTimeout(stop, audioBuffer.duration * 1000 + 1500);
+  });
+}
+
+// ==================== ID3 TAGS ====================
+function applyID3ToBlob(mp3Blob, tags) {
+  return new Promise(async (resolve, reject) => {
+    try {
+      if (typeof ID3Writer === 'undefined') { reject(new Error('ID3 library not loaded')); return; }
+      const arrayBuffer = await mp3Blob.arrayBuffer();
+      const writer = new ID3Writer(arrayBuffer);
+      if (tags.title) writer.setFrame('TIT2', tags.title);
+      if (tags.artist) writer.setFrame('TPE1', [tags.artist]);
+      if (tags.album) writer.setFrame('TALB', tags.album);
+      if (tags.year) writer.setFrame('TYER', tags.year);
+      if (tags.genre) writer.setFrame('TCON', [tags.genre]);
+      if (tags.comment) writer.setFrame('COMM', { description: '', text: tags.comment });
+      writer.addTag();
+      resolve(new Blob([writer.arrayBuffer], { type: 'audio/mpeg' }));
+    } catch (err) { reject(err); }
+  });
+}
+
+// ==================== FILE MANAGEMENT ====================
+function addFiles(fileListObj) {
+  const audioFiles = Array.from(fileListObj).filter(f =>
+    f.type.startsWith('audio/') || /\.(mp3|wav|m4a|ogg|flac|aac|webm)$/i.test(f.name)
+  );
+  if (audioFiles.length === 0) { toast(t('noAudio'), 'error'); return; }
+  audioFiles.forEach(f => {
+    files.push({
+      id: Math.random().toString(36).slice(2, 11),
+      file: f, status: 'pending', progress: 0, duration: null,
+      trimStart: 0, trimEnd: null,
+      resultUrl: null, resultName: null, resultSize: 0,
+      error: null, selected: false, waveformOpen: false, waveformData: null,
+      audioBuffer: null, id3: null
+    });
+  });
+  renderFileList();
+  updateUI();
+  toast(t('addedFiles', { n: audioFiles.length }), 'success');
+}
+
+async function addFromUrl(url) {
+  if (!url) return;
+  urlInput.disabled = true;
+  urlAddBtn.disabled = true;
+  urlAddBtn.textContent = '...';
+  try {
+    const response = await fetch(url, { mode: 'cors' });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const blob = await response.blob();
+    if (!blob.type.startsWith('audio/') && !/\.(mp3|wav|m4a|ogg|flac|aac|webm)$/i.test(url)) {
+      throw new Error(t('noAudio'));
+    }
+    const name = decodeURIComponent(url.split('/').pop().split('?')[0] || 'audio.mp3');
+    const file = new File([blob], name, { type: blob.type || 'audio/mpeg' });
+    addFiles([file]);
+    urlInput.value = '';
+  } catch (err) {
+    if (err.name === 'TypeError') toast(t('urlCors'), 'error');
+    else toast(t('urlFailed') + err.message, 'error');
+  }
+  urlInput.disabled = false;
+  urlAddBtn.disabled = false;
+  urlAddBtn.textContent = t('addUrl');
+}
+
+dropZone.addEventListener('click', () => fileInput.click());
+dropZone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fileInput.click(); } });
+dropZone.addEventListener('dragover', e => { e.preventDefault(); dropZone.classList.add('drag'); });
+dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag'));
+dropZone.addEventListener('drop', e => { e.preventDefault(); dropZone.classList.remove('drag'); addFiles(e.dataTransfer.files); });
+fileInput.addEventListener('change', e => { addFiles(e.target.files); fileInput.value = ''; });
+urlAddBtn.addEventListener('click', () => addFromUrl(urlInput.value.trim()));
+urlInput.addEventListener('keydown', e => { if (e.key === 'Enter') addFromUrl(urlInput.value.trim()); });
+
+// ==================== WAVEFORM ====================
+async function openWaveform(entry) {
+  if (!entry.waveformData) {
+    try {
+      entry.waveformData = 'loading';
+      renderFileList();
+      const arrayBuffer = await entry.file.arrayBuffer();
+      const audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+      entry.audioBuffer = audioBuffer;
+      entry.duration = audioBuffer.duration;
+      const ch = audioBuffer.getChannelData(0);
+      const samples = 400;
+      const blockSize = Math.floor(ch.length / samples);
+      const waveform = new Float32Array(samples);
+      for (let i = 0; i < samples; i++) {
+        let max = 0;
+        const start = i * blockSize;
+        const end = Math.min(start + blockSize, ch.length);
+        for (let j = start; j < end; j++) { const a = Math.abs(ch[j]); if (a > max) max = a; }
+        waveform[i] = max;
+      }
+      entry.waveformData = waveform;
+      if (entry.trimEnd === null) entry.trimEnd = audioBuffer.duration;
+    } catch (err) {
+      console.error('Waveform load error:', err);
+      entry.waveformData = null;
+      entry.waveformOpen = false;
+      renderFileList();
+      return;
+    }
+  }
+  entry.waveformOpen = true;
+  renderFileList();
+  requestAnimationFrame(() => drawWaveform(entry));
+}
+
+function drawWaveform(entry) {
+  const card = fileListEl.querySelector(`[data-file-id="${entry.id}"]`);
+  if (!card) return;
+  const canvas = card.querySelector('.waveform-canvas');
+  if (!canvas || !entry.waveformData || entry.waveformData === 'loading') return;
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  const ctx = canvas.getContext('2d');
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+  ctx.clearRect(0, 0, w, h);
+  const data = entry.waveformData;
+  const maxVal = Math.max(...data) || 1;
+  const barWidth = w / data.length;
+  const duration = entry.duration || 1;
+  const startFrac = (entry.trimStart || 0) / duration;
+  const endFrac = (entry.trimEnd != null ? entry.trimEnd : duration) / duration;
+  for (let i = 0; i < data.length; i++) {
+    const frac = i / data.length;
+    const inSelection = frac >= startFrac && frac <= endFrac;
+    ctx.fillStyle = inSelection
+      ? getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#7c3aed'
+      : (document.body.classList.contains('dark') ? '#475569' : '#cbd5e1');
+    const bh = Math.max(1, (data[i] / maxVal) * h * 0.9);
+    ctx.fillRect(i * barWidth, (h - bh) / 2, Math.max(1, barWidth - 0.5), bh);
+  }
+}
+
+function setupWaveformInteraction(entry, card) {
+  const wrap = card.querySelector('.waveform-canvas-wrap');
+  if (!wrap) return;
+  const leftHandle = wrap.querySelector('.handle-left');
+  const rightHandle = wrap.querySelector('.handle-right');
+  const selection = wrap.querySelector('.waveform-selection');
+  const duration = entry.duration || 1;
+  const updateHandles = () => {
+    const lf = (entry.trimStart || 0) / duration;
+    const rf = (entry.trimEnd != null ? entry.trimEnd : duration) / duration;
+    leftHandle.style.left = `${lf * 100}%`;
+    rightHandle.style.left = `${rf * 100}%`;
+    selection.style.left = `${lf * 100}%`;
+    selection.style.width = `${(rf - lf) * 100}%`;
+  };
+  updateHandles();
+  let dragging = null;
+  const onMove = (clientX) => {
+    const rect = wrap.getBoundingClientRect();
+    const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+    const time = frac * duration;
+    if (dragging === 'left') {
+      entry.trimStart = Math.min(time, (entry.trimEnd != null ? entry.trimEnd : duration) - 0.1);
+      entry.trimStart = Math.max(0, entry.trimStart);
+    } else if (dragging === 'right') {
+      entry.trimEnd = Math.max(time, (entry.trimStart || 0) + 0.1);
+      entry.trimEnd = Math.min(duration, entry.trimEnd);
+    }
+    updateHandles();
+    drawWaveform(entry);
+    const startInput = card.querySelector('[data-trim-start]');
+    const endInput = card.querySelector('[data-trim-end]');
+    if (startInput) startInput.value = (entry.trimStart || 0).toFixed(1);
+    if (endInput && entry.trimEnd != null) endInput.value = entry.trimEnd.toFixed(1);
+  };
+  const onUp = () => { dragging = null; };
+  const onDown = (which) => (e) => {
+    e.preventDefault();
+    dragging = which;
+  };
+  leftHandle.addEventListener('pointerdown', onDown('left'));
+  rightHandle.addEventListener('pointerdown', onDown('right'));
+  wrap.addEventListener('pointermove', e => { if (dragging) onMove(e.clientX); });
+  document.addEventListener('pointerup', onUp);
+  wrap._onMove = onMove;
+  wrap._updateHandles = updateHandles;
+}
+
+// ==================== RENDERING ====================
+function getStatusText(entry) {
+  switch (entry.status) {
+    case 'pending': return t('pending');
+    case 'decoding': return t('decoding');
+    case 'processing': return t('processing');
+    case 'encoding': return `${t('encoding')} ${Math.round(entry.progress * 100)}%`;
+    case 'done': return `${t('done')} — ${formatSize(entry.resultSize)}`;
+    case 'error': return `${t('error')} — ${entry.error || ''}`;
+    default: return '';
+  }
+}
+
+function renderFileList() {
+  const prevOpenWaveforms = new Set();
+  fileListEl.querySelectorAll('.file-card').forEach(c => {
+    const wp = c.querySelector('.waveform-panel');
+    if (wp && wp.classList.contains('open')) prevOpenWaveforms.add(c.dataset.fileId);
+  });
+  fileListEl.innerHTML = '';
+  files.forEach(entry => {
+    const card = document.createElement('div');
+    card.className = 'file-card';
+    if (entry.status === 'done') card.classList.add('done');
+    if (entry.status === 'error') card.classList.add('error');
+    if (entry.status === 'encoding') card.classList.add('encoding');
+    if (entry.selected) card.classList.add('selected');
+    card.dataset.fileId = entry.id;
+    card.setAttribute('role', 'listitem');
+    const sizeMB = formatSize(entry.file.size);
+    const duration = entry.duration ? ` • ⏱ ${formatDuration(entry.duration)}` : '';
+    const isEncoding = entry.status === 'encoding' && entry.progress > 0;
+    const playing = previewId === entry.id && previewAudio && !previewAudio.paused;
+    const isMp3 = /\.mp3$/i.test(entry.file.name) || entry.file.type === 'audio/mpeg';
+
+    card.innerHTML = `
+      <div class="file-header">
+        <input type="checkbox" class="merge-check" data-select="${entry.id}" 
+               ${entry.selected ? 'checked' : ''} aria-label="${t('select')} ${escapeHtml(entry.file.name)}">
+        <div class="file-icon" aria-hidden="true">🎵</div>
+        <div class="file-info">
+          <div class="file-name">${escapeHtml(entry.file.name)}</div>
+          <div class="file-meta">${sizeMB}${duration}</div>
+        </div>
+        <button class="btn-icon ${playing ? 'active' : ''}" data-preview="${entry.id}" 
+                title="${playing ? t('pause') : t('play')}" aria-label="${playing ? t('pause') : t('play')}">
+          ${playing ? '⏸' : '▶'}
+        </button>
+        <button class="btn-icon ${entry.waveformOpen ? 'active' : ''}" data-waveform="${entry.id}" 
+                title="Waveform" aria-label="Waveform" ${entry.waveformData === 'loading' ? 'disabled' : ''}>
+          ${entry.waveformData === 'loading' ? '⏳' : '〰️'}
+        </button>
+        <button class="btn-icon" data-remove="${entry.id}" title="${t('deleteFile')}" aria-label="${t('deleteFile')}">✕</button>
+      </div>
+      <div class="file-status" data-status>${getStatusText(entry)}</div>
+      ${isEncoding ? `<div class="file-progress"><div class="file-progress-bar" style="width:${entry.progress * 100}%"></div></div>` : ''}
+      <div class="waveform-panel ${entry.waveformOpen ? 'open' : ''}">
+        ${entry.waveformOpen && entry.waveformData && entry.waveformData !== 'loading' ? `
+          <div class="waveform-canvas-wrap" data-waveform-wrap="${entry.id}">
+            <canvas class="waveform-canvas"></canvas>
+            <div class="waveform-handles">
+              <div class="waveform-selection"></div>
+              <div class="waveform-handle handle-left" role="slider" tabindex="0" aria-label="Trim start"></div>
+              <div class="waveform-handle handle-right" role="slider" tabindex="0" aria-label="Trim end"></div>
+            </div>
+          </div>
+          <div class="waveform-info">
+            <span data-trim-display="start">${formatDuration(entry.trimStart || 0)}</span>
+            <span data-trim-display="end">${formatDuration(entry.trimEnd != null ? entry.trimEnd : entry.duration || 0)}</span>
+          </div>
+        ` : entry.waveformOpen ? `<div class="note">${t('loadingWaveform')}</div>` : ''}
+      </div>
+      <details class="trim-panel" ${entry.trimStart > 0 || entry.trimEnd != null ? 'open' : ''}>
+        <summary>✂️ ${lang === 'ar' ? 'قص الملف' : lang === 'fr' ? 'Couper' : 'Trim'}</summary>
+        <div class="trim-inputs">
+          <label>${lang === 'ar' ? 'من (ثانية)' : lang === 'fr' ? 'De (s)' : 'From (s)'}
+            <input type="number" step="0.1" min="0" data-trim-start="${entry.id}" 
+                   value="${entry.trimStart || ''}" placeholder="0">
+          </label>
+          <label>${lang === 'ar' ? 'إلى (ثانية)' : lang === 'fr' ? 'À (s)' : 'To (s)'}
+            <input type="number" step="0.1" min="0" data-trim-end="${entry.id}" 
+                   value="${entry.trimEnd != null ? entry.trimEnd : ''}" 
+                   placeholder="${entry.duration ? formatDuration(entry.duration) : ''}">
+          </label>
+        </div>
+      </details>
+      ${entry.status === 'done' ? `
+        <div class="file-result">
+          <span class="result-info">${escapeHtml(entry.resultName)}</span>
+          <a class="btn btn-success btn-sm" href="${entry.resultUrl}" download="${escapeHtml(entry.resultName)}">⬇ ${lang === 'ar' ? 'تحميل' : lang === 'fr' ? 'Télécharger' : 'Download'}</a>
+        </div>
+      ` : ''}
+    `;
+    fileListEl.appendChild(card);
+    if (entry.waveformOpen && entry.waveformData && entry.waveformData !== 'loading') {
+      requestAnimationFrame(() => {
+        drawWaveform(entry);
+        setupWaveformInteraction(entry, card);
+      });
+    }
+  });
+}
+
+fileListEl.addEventListener('click', e => {
+  const removeBtn = e.target.closest('[data-remove]');
+  if (removeBtn) { removeFile(removeBtn.dataset.remove); return; }
+  const previewBtn = e.target.closest('[data-preview]');
+  if (previewBtn) { togglePreview(previewBtn.dataset.preview); return; }
+  const waveformBtn = e.target.closest('[data-waveform]');
+  if (waveformBtn) {
+    const entry = files.find(f => f.id === waveformBtn.dataset.waveform);
+    if (!entry || entry.waveformData === 'loading') return;
+    if (entry.waveformOpen) { entry.waveformOpen = false; renderFileList(); }
+    else openWaveform(entry);
+  }
+});
+
+fileListEl.addEventListener('change', e => {
+  const selectInput = e.target.closest('[data-select]');
+  if (selectInput) {
+    const entry = files.find(f => f.id === selectInput.dataset.select);
+    if (entry) { entry.selected = selectInput.checked; updateUI(); }
+    return;
+  }
+  const startInput = e.target.closest('[data-trim-start]');
+  if (startInput) {
+    const entry = files.find(f => f.id === startInput.dataset.trimStart);
+    if (entry) { entry.trimStart = parseFloat(startInput.value) || 0; drawWaveform(entry); }
+    return;
+  }
+  const endInput = e.target.closest('[data-trim-end]');
+  if (endInput) {
+    const entry = files.find(f => f.id === endInput.dataset.trimEnd);
+    if (entry) {
+      const v = parseFloat(endInput.value);
+      entry.trimEnd = isNaN(v) ? null : v;
+      drawWaveform(entry);
+    }
+  }
+});
+
+function removeFile(id) {
+  const entry = files.find(f => f.id === id);
+  if (!entry) return;
+  if (entry.resultUrl) URL.revokeObjectURL(entry.resultUrl);
+  if (previewId === id && previewAudio) { previewAudio.pause(); previewAudio = null; previewId = null; }
+  files = files.filter(f => f.id !== id);
+  renderFileList();
+  updateUI();
+}
+
+function togglePreview(id) {
+  const entry = files.find(f => f.id === id);
+  if (!entry) return;
+  if (previewId === id && previewAudio) {
+    if (previewAudio.paused) previewAudio.play(); else previewAudio.pause();
+    renderFileList();
+    return;
+  }
+  if (previewAudio) { previewAudio.pause(); URL.revokeObjectURL(previewAudio.src); }
+  previewAudio = new Audio(URL.createObjectURL(entry.file));
+  previewId = id;
+  previewAudio.play();
+  previewAudio.onended = () => renderFileList();
+  previewAudio.onpause = () => renderFileList();
+  renderFileList();
+}
+
+function updateUI() {
+  const hasFiles = files.length > 0;
+  actionsEl.style.display = hasFiles ? 'flex' : 'none';
+  statsEl.style.display = hasFiles ? 'flex' : 'none';
+  const pending = files.filter(f => f.status === 'pending').length;
+  const done = files.filter(f => f.status === 'done').length;
+  const failed = files.filter(f => f.status === 'error').length;
+  const selected = files.filter(f => f.selected).length;
+  convertBtn.disabled = isProcessing || (pending === 0 && failed === 0);
+  convertBtn.innerHTML = isProcessing ? `⏳ ${t('processing')}` : `▶ ${t('convert')}`;
+  mergeBtn.style.display = selected >= 2 && !isProcessing ? 'inline-flex' : 'none';
+  renameBtn.style.display = done > 0 && !isProcessing ? 'inline-flex' : 'none';
+  const mp3Done = files.filter(f => f.status === 'done' && /\.mp3$/i.test(f.resultName || '')).length;
+  id3Btn.style.display = mp3Done > 0 && !isProcessing ? 'inline-flex' : 'none';
+  zipBtn.style.display = done > 0 && !isProcessing ? 'inline-flex' : 'none';
+  $('statTotal').textContent = files.length;
+  $('statDone').textContent = done;
+  $('statFailed').textContent = failed;
+  $('statSelected').textContent = selected;
+}
+
+// ==================== CONVERSION ====================
+function getSettings() {
+  return {
+    format: formatSel.value,
+    bitrate: parseInt(bitrateSel.value),
+    channels: channelsSel.value,
+    sampleRate: sampleRateSel.value,
+    normalize: normalizeChk.checked,
+    splitSilence: splitSilenceChk.checked
+  };
+}
+
+async function encodeBuffer(audioBuffer, settings, onProgress) {
+  const baseName = 'file';
+  if (settings.format === 'wav') {
+    const buf = encodeWAV(audioBuffer);
+    onProgress?.(1);
+    return { blob: new Blob([buf], { type: 'audio/wav' }), ext: 'wav' };
+  }
+  if (settings.format === 'mp3') {
+    const channels = [];
+    for (let ch = 0; ch < audioBuffer.numberOfChannels; ch++) channels.push(audioBuffer.getChannelData(ch).slice());
+    const mp3Buffer = await mp3Pool.encode({
+      channels, sampleRate: audioBuffer.sampleRate, bitrate: settings.bitrate,
+      onProgress: p => onProgress?.(p)
+    });
+    return { blob: new Blob([mp3Buffer], { type: 'audio/mpeg' }), ext: 'mp3' };
+  }
+  if (settings.format === 'm4a') {
+    const result = await encodeM4A(audioBuffer, settings.bitrate);
+    onProgress?.(1);
+    return result;
+  }
+  throw new Error('Unknown format');
+}
+
+async function processFile(entry, settings) {
+  try {
+    entry.status = 'decoding';
+    entry.progress = 0;
+    renderFileList();
+    const arrayBuffer = await entry.file.arrayBuffer();
+    let audioBuffer = await audioCtx.decodeAudioData(arrayBuffer);
+    entry.duration = audioBuffer.duration;
+
+    // Trim
+    const trimStart = entry.trimStart || 0;
+    const trimEnd = entry.trimEnd != null ? Math.min(entry.trimEnd, audioBuffer.duration) : audioBuffer.duration;
+    if (trimStart > 0 || trimEnd < audioBuffer.duration) {
+      if (trimEnd <= trimStart) throw new Error(t('trimInvalid'));
+      audioBuffer = trimAudio(audioBuffer, trimStart, trimEnd);
+    }
+
+    if (settings.normalize) normalizeAudio(audioBuffer);
+    const targetCh = settings.channels === 'mono' ? 1 : 2;
+    audioBuffer = convertChannels(audioBuffer, targetCh);
+    const targetRate = settings.sampleRate === 'auto' ? audioBuffer.sampleRate : parseInt(settings.sampleRate);
+    audioBuffer = await resampleAudio(audioBuffer, targetRate);
+
+    // Split by silence?
+    let segments = [audioBuffer];
+    if (settings.splitSilence) segments = splitBySilence(audioBuffer);
+
+    entry.status = 'encoding';
+    entry.progress = 0;
+    renderFileList();
+
+    const baseName = entry.file.name.replace(/\.[^.]+$/, '');
+    const parts = [];
+    for (let i = 0; i < segments.length; i++) {
+      const result = await encodeBuffer(segments[i], settings, p => {
+        entry.progress = (i + p) / segments.length;
+        updateCardProgress(entry);
+      });
+      const suffix = segments.length > 1 ? `_${t('splitOutput', { i: i + 1 })}` : '';
+      const resultName = `${baseName}${suffix}.${result.ext}`;
+      parts.push({ blob: result.blob, name: resultName, ext: result.ext });
+    }
+
+    // Apply ID3 if MP3 and tags exist
+    if (entry.id3 && settings.format === 'mp3') {
+      try {
+        parts[0].blob = await applyID3ToBlob(parts[0].blob, entry.id3);
+      } catch (e) { console.warn('ID3 failed:', e); }
+    }
+
+    // If single part → standard entry; if multiple → replace with multiple
+    if (parts.length === 1) {
+      entry.resultUrl = URL.createObjectURL(parts[0].blob);
+      entry.resultName = parts[0].name;
+      entry.resultSize = parts[0].blob.size;
+      entry.status = 'done';
+      entry.progress = 1;
+    } else {
+      // Create additional entries for extra parts
+      entry.resultUrl = URL.createObjectURL(parts[0].blob);
+      entry.resultName = parts[0].name;
+      entry.resultSize = parts[0].blob.size;
+      entry.status = 'done';
+      entry.progress = 1;
+      for (let i = 1; i < parts.length; i++) {
+        const newFile = new File([parts[i].blob], parts[i].name, { type: parts[i].blob.type });
+        const newEntry = {
+          id: Math.random().toString(36).slice(2, 11),
+          file: newFile, status: 'done', progress: 1, duration: segments[i].duration,
+          trimStart: 0, trimEnd: null,
+          resultUrl: URL.createObjectURL(parts[i].blob),
+          resultName: parts[i].name,
+          resultSize: parts[i].blob.size,
+          error: null, selected: false, waveformOpen: false,
+          waveformData: null, audioBuffer: null, id3: entry.id3
+        };
+        files.push(newEntry);
+      }
+    }
+  } catch (err) {
+    console.error('Process failed:', entry.file.name, err);
+    entry.status = 'error';
+    entry.error = err.message || 'Error';
+  }
+  renderFileList();
+  updateUI();
+}
+
+function updateCardProgress(entry) {
+  const card = fileListEl.querySelector(`[data-file-id="${entry.id}"]`);
+  if (!card) return;
+  let bar = card.querySelector('.file-progress-bar');
+  if (!bar) {
+    const track = document.createElement('div');
+    track.className = 'file-progress';
+    track.innerHTML = '<div class="file-progress-bar"></div>';
+    card.querySelector('.file-status').after(track);
+    bar = track.querySelector('.file-progress-bar');
+  }
+  bar.style.width = `${entry.progress * 100}%`;
+  const statusEl = card.querySelector('[data-status]');
+  if (statusEl) statusEl.textContent = getStatusText(entry);
+}
+
+async function runConversion() {
+  if (isProcessing) return;
+  isProcessing = true;
+  updateUI();
+  overallProgress.style.display = 'block';
+  overallBar.style.width = '0%';
+  try { await audioCtx.resume(); } catch (_) {}
+  const settings = getSettings();
+  const queue = files.filter(f => f.status === 'pending' || f.status === 'error');
+  if (queue.length === 0) { isProcessing = false; updateUI(); return; }
+  queue.forEach(f => {
+    f.status = 'pending'; f.progress = 0; f.error = null;
+    if (f.resultUrl) { URL.revokeObjectURL(f.resultUrl); f.resultUrl = null; }
+  });
+  renderFileList();
+  let completed = 0;
+  const total = queue.length;
+  const worker = async () => {
+    while (queue.length > 0) {
+      const entry = queue.shift();
+      overallText.textContent = t('convertingFile', { i: completed + 1, n: total }) + ` — ${entry.file.name}`;
+      await processFile(entry, settings);
+      completed++;
+      overallBar.style.width = `${(completed / total) * 100}%`;
+    }
+  };
+  const workers = [];
+  for (let i = 0; i < Math.min(CONFIG.CONCURRENCY, total); i++) workers.push(worker());
+  await Promise.all(workers);
+  overallText.textContent = t('complete', { n: completed });
+  toast(t('complete', { n: completed }), 'success');
+  isProcessing = false;
+  updateUI();
+}
+
+convertBtn.addEventListener('click', runConversion);
+
+// ==================== MERGE ====================
+mergeBtn.addEventListener('click', async () => {
+  if (isProcessing) return;
+  const selected = files.filter(f => f.selected);
+  if (selected.length < 2) { toast(t('needTwoForMerge'), 'error'); return; }
+  isProcessing = true;
+  updateUI();
+  toast(t('processing'), 'info');
+  try {
+    const buffers = [];
+    for (const entry of selected) {
+      let ab;
+      if (entry.audioBuffer) ab = entry.audioBuffer;
+      else {
+        const arrBuf = await entry.file.arrayBuffer();
+        ab = await audioCtx.decodeAudioData(arrBuf);
+      }
+      buffers.push(ab);
+    }
+    const merged = mergeAudioBuffers(buffers);
+    if (!merged) throw new Error('merge failed');
+    const wavBuf = encodeWAV(merged);
+    const blob = new Blob([wavBuf], { type: 'audio/wav' });
+    const newEntry = {
+      id: Math.random().toString(36).slice(2, 11),
+      file: new File([blob], `merged_${Date.now()}.wav`, { type: 'audio/wav' }),
+      status: 'done', progress: 1, duration: merged.duration,
+      trimStart: 0, trimEnd: null,
+      resultUrl: URL.createObjectURL(blob),
+      resultName: `merged_${Date.now()}.wav`,
+      resultSize: blob.size,
+      error: null, selected: false, waveformOpen: false,
+      waveformData: null, audioBuffer: merged, id3: null
+    };
+    files.forEach(f => f.selected = false);
+    files.push(newEntry);
+    toast(t('merged', { n: selected.length }), 'success');
+  } catch (err) { toast(t('error') + ': ' + err.message, 'error'); }
+  isProcessing = false;
+  renderFileList();
+  updateUI();
+});
+
+// ==================== BULK RENAME ====================
+const renameDialog = $('renameDialog');
+const renamePattern = $('renamePattern');
+const renamePreviewList = $('renamePreviewList');
+
+function applyPattern(pattern, entry, index, format, bitrate) {
+  const base = entry.file.name.replace(/\.[^.]+$/, '');
+  const ext = entry.resultName ? entry.resultName.split('.').pop() : entry.file.name.split('.').pop();
+  return pattern
+    .replace(/\{name\}/g, base)
+    .replace(/\{index\}/g, index + 1)
+    .replace(/\{format\}/g, format || ext)
+    .replace(/\{bitrate\}/g, bitrate || '')
+    .replace(/\{title\}/g, entry.id3?.title || base)
+    + '.' + ext;
+}
+
+function updateRenamePreview() {
+  const pattern = renamePattern.value || '{name}';
+  const settings = getSettings();
+  renamePreviewList.innerHTML = files.slice(0, 10).map((f, i) => {
+    return `<div>${escapeHtml(applyPattern(pattern, f, i, settings.format, settings.bitrate))}</div>`;
+  }).join('');
+}
+
+renameBtn.addEventListener('click', () => {
+  renamePattern.value = localStorage.getItem('as_rename_pattern') || '{name}';
+  updateRenamePreview();
+  renameDialog.showModal();
+});
+renamePattern.addEventListener('input', updateRenamePreview);
+$('renameClose').addEventListener('click', () => renameDialog.close());
+$('renameCancel').addEventListener('click', () => renameDialog.close());
+$('renameApply').addEventListener('click', () => {
+  const pattern = renamePattern.value || '{name}';
+  localStorage.setItem('as_rename_pattern', pattern);
+  const settings = getSettings();
+  files.forEach((entry, i) => {
+    const newName = applyPattern(pattern, entry, i, settings.format, settings.bitrate);
+    if (entry.status === 'done' && entry.resultUrl) {
+      entry.resultName = newName;
+    } else {
+      entry.pendingRename = newName;
+    }
+  });
+  renameDialog.close();
+  renderFileList();
+  updateUI();
+  toast(t('renamed'), 'success');
+});
+
+// ==================== ID3 ====================
+const id3Dialog = $('id3Dialog');
+id3Btn.addEventListener('click', () => {
+  const doneMp3 = files.find(f => f.status === 'done' && /\.mp3$/i.test(f.resultName || ''));
+  if (!doneMp3) { toast(t('id3Mp3Only'), 'error'); return; }
+  id3TargetId = doneMp3.id;
+  const tags = doneMp3.id3 || {};
+  $('id3TitleInput').value = tags.title || '';
+  $('id3ArtistInput').value = tags.artist || '';
+  $('id3AlbumInput').value = tags.album || '';
+  $('id3YearInput').value = tags.year || '';
+  $('id3GenreInput').value = tags.genre || '';
+  $('id3CommentInput').value = tags.comment || '';
+  id3Dialog.showModal();
+});
+$('id3Close').addEventListener('click', () => id3Dialog.close());
+$('id3Cancel').addEventListener('click', () => id3Dialog.close());
+$('id3Apply').addEventListener('click', async () => {
+  const tags = {
+    title: $('id3TitleInput').value.trim(),
+    artist: $('id3ArtistInput').value.trim(),
+    album: $('id3AlbumInput').value.trim(),
+    year: $('id3YearInput').value.trim(),
+    genre: $('id3GenreInput').value.trim(),
+    comment: $('id3CommentInput').value.trim()
+  };
+  const entry = files.find(f => f.id === id3TargetId);
+  if (!entry) { id3Dialog.close(); return; }
+  entry.id3 = tags;
+  // Apply to existing result
+  if (entry.status === 'done' && entry.resultUrl && /\.mp3$/i.test(entry.resultName || '')) {
+    try {
+      const response = await fetch(entry.resultUrl);
+      const blob = await response.blob();
+      const taggedBlob = await applyID3ToBlob(blob, tags);
+      URL.revokeObjectURL(entry.resultUrl);
+      entry.resultUrl = URL.createObjectURL(taggedBlob);
+      entry.resultSize = taggedBlob.size;
+      toast(t('id3Applied'), 'success');
+    } catch (err) { toast(t('error') + ': ' + err.message, 'error'); }
+  } else {
+    toast(t('id3Applied') + ' (' + t('pending') + ')', 'info');
+  }
+  id3Dialog.close();
+  renderFileList();
+});
+
+// ==================== ZIP ====================
+zipBtn.addEventListener('click', async () => {
+  const doneFiles = files.filter(f => f.status === 'done' && f.resultUrl);
+  if (doneFiles.length === 0) return;
+  zipBtn.disabled = true;
+  zipBtn.textContent = '...';
+  try {
+    const zip = new JSZip();
+    for (const entry of doneFiles) {
+      const response = await fetch(entry.resultUrl);
+      const blob = await response.blob();
+      zip.file(entry.resultName, blob);
+    }
+    const zipBlob = await zip.generateAsync({ type: 'blob' });
+    const url = URL.createObjectURL(zipBlob);
+    const a = document.createElement('a');
+    a.href = url; a.download = `audio-studio-${Date.now()}.zip`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+    toast(t('zipCreated'), 'success');
+  } catch (err) { toast(t('zipFailed') + err.message, 'error'); }
+  zipBtn.disabled = false;
+  zipBtn.innerHTML = `📦 ${t('downloadZip')}`;
+});
+
+// ==================== CLEAR ====================
+clearBtn.addEventListener('click', () => {
+  if (isProcessing) { toast(t('waitDone'), 'error'); return; }
+  files.forEach(f => { if (f.resultUrl) URL.revokeObjectURL(f.resultUrl); });
+  if (previewAudio) { previewAudio.pause(); previewAudio = null; previewId = null; }
+  files = [];
+  renderFileList();
+  updateUI();
+  overallProgress.style.display = 'none';
+  toast(t('cleared'), 'success');
+});
+
+// ==================== SETTINGS SAVE ====================
+formatSel.addEventListener('change', () => {
+  m4aNote.style.display = formatSel.value === 'm4a' ? 'block' : 'none';
+  saveSettings();
+});
+[bitrateSel, channelsSel, sampleRateSel].forEach(el => el.addEventListener('change', saveSettings));
+normalizeChk.addEventListener('change', saveSettings);
+splitSilenceChk.addEventListener('change', saveSettings);
+
+function saveSettings() {
+  try {
+    localStorage.setItem('as_settings', JSON.stringify({
+      format: formatSel.value, bitrate: bitrateSel.value, channels: channelsSel.value,
+      sampleRate: sampleRateSel.value, normalize: normalizeChk.checked,
+      splitSilence: splitSilenceChk.checked, dark: document.body.classList.contains('dark')
+    }));
+  } catch (_) {}
+}
+
+function loadSettings() {
+  try {
+    const s = JSON.parse(localStorage.getItem('as_settings') || '{}');
+    if (s.format) formatSel.value = s.format;
+    if (s.bitrate) bitrateSel.value = s.bitrate;
+    if (s.channels) channelsSel.value = s.channels;
+    if (s.sampleRate) sampleRateSel.value = s.sampleRate;
+    if (s.normalize !== undefined) normalizeChk.checked = s.normalize;
+    if (s.splitSilence !== undefined) splitSilenceChk.checked = s.splitSilence;
+    if (s.dark) { document.body.classList.add('dark'); themeBtn.textContent = '☀️'; }
+    m4aNote.style.display = formatSel.value === 'm4a' ? 'block' : 'none';
+  } catch (_) {}
+}
+
+// ==================== THEME ====================
+themeBtn.addEventListener('click', () => {
+  document.body.classList.toggle('dark');
+  themeBtn.textContent = document.body.classList.contains('dark') ? '☀️' : '🌙';
+  saveSettings();
+});
+
+// ==================== KEYBOARD SHORTCUTS ====================
+document.addEventListener('keydown', e => {
+  const isMod = e.ctrlKey || e.metaKey;
+  if (isMod && e.key === 'o') { e.preventDefault(); fileInput.click(); return; }
+  if (isMod && e.key === 'Enter') { e.preventDefault(); if (!isProcessing) runConversion(); return; }
+  if (e.key === 'Escape') {
+    if (id3Dialog.open) id3Dialog.close();
+    if (renameDialog.open) renameDialog.close();
+    return;
+  }
+});
+
+// ==================== PWA SETUP ====================
+let deferredPrompt = null;
+function setupPWA() {
+  // Manifest via data URL
+  try {
+    const manifest = {
+      name: 'Audio Studio Pro',
+      short_name: 'Audio Studio',
+      start_url: '.',
+      display: 'standalone',
+      background_color: '#f1f5f9',
+      theme_color: '#7c3aed',
+      lang: lang,
+      icons: [{
+        src: 'data:image/svg+xml;base64,' + btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="96" fill="#7c3aed"/><text x="256" y="360" font-size="300" text-anchor="middle" fill="white">🎵</text></svg>'),
+        sizes: '512x512', type: 'image/svg+xml', purpose: 'any maskable'
+      }]
+    };
+    const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('link');
+    link.rel = 'manifest'; link.href = url;
+    document.head.appendChild(link);
+  } catch (e) { console.warn('Manifest setup failed:', e); }
+
+  // Service Worker via blob
+  if ('serviceWorker' in navigator) {
+    try {
+      const swCode = document.getElementById('sw-code').textContent;
+      const blob = new Blob([swCode], { type: 'application/javascript' });
+      const url = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(url, { scope: './' })
+        .then(() => console.log('✅ Service Worker registered'))
+        .catch(err => console.warn('⚠️ SW registration failed:', err.message));
+    } catch (e) { console.warn('SW setup failed:', e); }
+  }
+
+  // Install prompt
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = $('installBtn');
+    btn.style.display = 'inline-flex';
+    btn.title = t('installHint');
+    btn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') btn.style.display = 'none';
+      deferredPrompt = null;
+    });
+  });
+
+  window.addEventListener('appinstalled', () => {
+    $('installBtn').style.display = 'none';
+    deferredPrompt = null;
+  });
+}
+
+// ==================== INIT ====================
+applyI18n();
+loadSettings();
+setupPWA();
+console.log('🎵 Audio Studio Pro ready — lang:', lang);
+</script>
+</body>
+</html>

@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#070B1E" />
+<meta name="description" content="TimeBend — تطبيق فلسفي عملي يحسب عمرك بالثواني والأنفاس والنبضات، ويعرض معنى الزمن وما تبقى منه." />
+<title>TimeBend · عمرك بالثواني ومعنى الزمن</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%238B5CF6'/%3E%3Cstop offset='1' stop-color='%2322D3EE'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='%23070B1E'/%3E%3Cpath d='M20 12h24v7l-9 13 9 13v7H20v-7l9-13-9-13z' fill='url(%23g)'/%3E%3C/svg%3E" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: { space: '#070B1E', deep: '#0C1233', vio: '#8B5CF6', ind2: '#6366F1', neon: '#22D3EE' },
+        fontFamily: { taj: ['Tajawal', 'system-ui', 'sans-serif'] }
+      }
+    }
+  };
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+<style>
+  body{
+    background:
+      radial-gradient(1200px 620px at 85% -10%, rgba(99,102,241,.16), transparent 60%),
+      radial-gradient(1000px 700px at 0% 110%, rgba(139,92,246,.15), transparent 60%),
+      #070B1E;
+    background-attachment: fixed;
+  }
+  .glass{
+    background:linear-gradient(160deg, rgba(255,255,255,.075), rgba(255,255,255,.028));
+    border:1px solid rgba(255,255,255,.09);
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+  }
+  .glass-hover{transition:transform .25s ease, border-color .25s ease, box-shadow .25s ease}
+  .glass-hover:hover{transform:translateY(-3px); border-color:rgba(139,92,246,.45); box-shadow:0 14px 42px -14px rgba(139,92,246,.3)}
+  .grad-text{background:linear-gradient(92deg,#A78BFA 0%,#818CF8 45%,#22D3EE 100%); -webkit-background-clip:text; background-clip:text; color:transparent}
+  .num{font-variant-numeric:tabular-nums; letter-spacing:.4px}
+  .no-scrollbar::-webkit-scrollbar{display:none}
+  .no-scrollbar{scrollbar-width:none}
+  .tab-btn{display:flex;align-items:center;gap:.5rem;padding:.5rem 1rem;border-radius:.85rem;font-size:.85rem;font-weight:700;color:#94a3b8;border:1px solid transparent;white-space:nowrap;transition:all .2s}
+  .tab-btn:hover{background:rgba(255,255,255,.06);color:#e2e8f0}
+  .tab-btn.active{background:linear-gradient(135deg, rgba(139,92,246,.35), rgba(34,211,238,.22)); color:#fff; border-color:rgba(167,139,250,.45); box-shadow:0 8px 24px -10px rgba(139,92,246,.45)}
+  .field{width:100%;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.12);border-radius:.85rem;padding:.65rem .9rem;font-size:.9rem;color:#e2e8f0;outline:none;transition:border-color .2s, background .2s}
+  .field:focus{border-color:rgba(139,92,246,.7);background:rgba(255,255,255,.08)}
+  .field::placeholder{color:#64748b}
+  select.field option{background:#0C1233;color:#e2e8f0}
+  input[type="date"].field{color-scheme:dark}
+  .btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:.55rem;padding:.7rem 1.4rem;border-radius:.9rem;font-weight:800;color:#fff;cursor:pointer;
+    background:linear-gradient(135deg,#8B5CF6,#6366F1 55%,#0EA5E9); box-shadow:0 10px 30px -8px rgba(99,102,241,.55); transition:transform .2s, filter .2s}
+  .btn-primary:hover{transform:translateY(-2px); filter:brightness(1.08)}
+  .btn-ghost{display:inline-flex;align-items:center;gap:.5rem;padding:.55rem 1rem;border-radius:.85rem;font-weight:700;font-size:.85rem;color:#cbd5e1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:all .2s}
+  .btn-ghost:hover{background:rgba(255,255,255,.1);color:#fff}
+  .icon-btn{width:2.6rem;height:2.6rem;border-radius:.9rem;display:grid;place-items:center;color:#cbd5e1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.12);cursor:pointer;transition:all .2s}
+  .icon-btn:hover{background:rgba(139,92,246,.22);color:#fff;border-color:rgba(167,139,250,.5)}
+  .live-dot{animation:beat 1s ease-in-out infinite}
+  @keyframes beat{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.45);opacity:.5}}
+  .pulse-soft{animation:pulseSoft 2.4s ease-in-out infinite}
+  @keyframes pulseSoft{0%,100%{opacity:.6}50%{opacity:1}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+  .fade-up{animation:fadeUp .5s ease both}
+  .wk{aspect-ratio:1/1;border-radius:2.5px;background:rgba(255,255,255,.08);transition:transform .15s}
+  .wk:hover{transform:scale(1.4)}
+  .wk-live{background:linear-gradient(135deg,#8B5CF6,#6366F1)}
+  .wk-now{background:#22D3EE;box-shadow:0 0 8px rgba(34,211,238,.9);animation:pulseSoft 1.6s ease-in-out infinite}
+  .tl{position:relative;list-style:none;margin:0;padding:0}
+  .tl::before{content:'';position:absolute;top:6px;bottom:6px;inset-inline-start:15px;width:2px;border-radius:2px;
+    background:linear-gradient(180deg, rgba(139,92,246,.55), rgba(34,211,238,.25), transparent)}
+  .tl-item{position:relative;padding-inline-start:2.9rem}
+  .tl-dot{position:absolute;inset-inline-start:4px;top:12px;width:25px;height:25px;border-radius:9999px;display:grid;place-items:center;font-size:.6rem;
+    background:#101638;border:1px solid rgba(255,255,255,.18)}
+  .mood-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:.4rem;padding:.5rem .4rem;border-radius:.8rem;font-size:.78rem;font-weight:700;color:#94a3b8;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);cursor:pointer;transition:all .2s}
+  .mood-btn:hover{background:rgba(255,255,255,.09)}
+  .mood-btn.active{color:#fff;background:rgba(139,92,246,.28);border-color:rgba(167,139,250,.6)}
+  input[type=range]{accent-color:#A78BFA;cursor:pointer}
+  .empty-box{border:1.5px dashed rgba(255,255,255,.18);border-radius:1.25rem}
+  @media (prefers-reduced-motion: reduce){ *{animation:none !important; transition:none !important} }
+</style>
+</head>
+<body class="font-taj text-slate-100 min-h-screen overflow-x-hidden" translate="no">
+
+<canvas id="stars" class="fixed inset-0 z-0 pointer-events-none" aria-hidden="true"></canvas>
+<div class="fixed -top-44 -start-44 z-0 w-[36rem] h-[36rem] rounded-full pointer-events-none opacity-40 blur-3xl" style="background:radial-gradient(circle,#6D28D9 0%,transparent 65%)" aria-hidden="true"></div>
+<div class="fixed -bottom-56 -end-44 z-0 w-[40rem] h-[40rem] rounded-full pointer-events-none opacity-30 blur-3xl" style="background:radial-gradient(circle,#1D4ED8 0%,transparent 65%)" aria-hidden="true"></div>
+
+<!-- ================= HEADER ================= -->
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-space/70 border-b border-white/10">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-vio to-ind2 grid place-items-center shadow-lg shadow-vio/30 shrink-0">
+        <i class="fa-solid fa-hourglass-half text-lg text-white" aria-hidden="true"></i>
+      </div>
+      <div class="min-w-0">
+        <h1 class="text-xl font-black grad-text leading-tight">TimeBend</h1>
+        <p class="text-[11px] text-slate-400 truncate" data-i18n="app_tagline"></p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <a href="index.html" class="btn-ghost !px-3" title="العودة إلى Gratool" aria-label="العودة إلى Gratool" style="text-decoration:none">⌂</a>
+      <button id="langBtn" class="btn-ghost !px-3" aria-label="language"><i class="fa-solid fa-globe text-xs" aria-hidden="true"></i><span id="langLbl">EN</span></button>
+      <button id="settingsBtn" class="icon-btn" aria-label="settings"><i class="fa-solid fa-gear" aria-hidden="true"></i></button>
+    </div>
+  </div>
+  <nav id="tabs" class="max-w-6xl mx-auto px-4 pb-3 flex gap-2 overflow-x-auto no-scrollbar" aria-label="main navigation">
+    <button data-tab="age" class="tab-btn active"><i class="fa-solid fa-stopwatch" aria-hidden="true"></i><span data-i18n="nav_age"></span></button>
+    <button data-tab="scale" class="tab-btn"><i class="fa-solid fa-chart-simple" aria-hidden="true"></i><span data-i18n="nav_scale"></span></button>
+    <button data-tab="left" class="tab-btn"><i class="fa-solid fa-hourglass-end" aria-hidden="true"></i><span data-i18n="nav_left"></span></button>
+    <button data-tab="miles" class="tab-btn"><i class="fa-solid fa-location-dot" aria-hidden="true"></i><span data-i18n="nav_miles"></span></button>
+    <button data-tab="goals" class="tab-btn"><i class="fa-solid fa-bullseye" aria-hidden="true"></i><span data-i18n="nav_goals"></span></button>
+  </nav>
+</header>
+
+<main class="relative z-10 max-w-6xl mx-auto px-4 pt-6 pb-16">
+
+<!-- ================= ONBOARDING ================= -->
+<div id="onboard" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-space/70 backdrop-blur-md">
+  <div class="glass rounded-3xl w-full max-w-lg p-6 md:p-8 fade-up max-h-[92vh] overflow-y-auto">
+    <div class="flex items-center gap-4">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-vio to-neon grid place-items-center shadow-lg shadow-vio/40 shrink-0">
+        <i class="fa-solid fa-hourglass-half text-2xl text-white" aria-hidden="true"></i>
+      </div>
+      <div>
+        <h2 class="text-xl font-black"><span data-i18n="ob_welcome"></span> <span class="grad-text">TimeBend</span></h2>
+        <p class="text-[11px] text-slate-400" data-i18n="app_tagline"></p>
+      </div>
+    </div>
+    <p class="text-sm text-slate-300 mt-4 leading-relaxed" data-i18n="ob_intro"></p>
+    <form id="obForm" class="mt-6 space-y-4" novalidate>
+      <div>
+        <label for="obName" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_name"></label>
+        <input id="obName" type="text" class="field" data-i18n-ph="ph_name" maxlength="40" autocomplete="off" />
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="obBirth" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_birth"></label>
+          <input id="obBirth" type="date" class="field" />
+        </div>
+        <div>
+          <label for="obLE" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_le"></label>
+          <input id="obLE" type="number" min="40" max="120" value="80" class="field" />
+        </div>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="obGender" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_gender"></label>
+          <select id="obGender" class="field">
+            <option value="male" data-i18n="male"></option>
+            <option value="female" data-i18n="female"></option>
+          </select>
+        </div>
+        <div>
+          <label for="obCountry" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_country"></label>
+          <select id="obCountry" class="field"></select>
+        </div>
+      </div>
+      <p id="obErr" class="hidden text-xs text-rose-300 font-bold"><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i><span></span></p>
+      <button type="submit" class="btn-primary w-full !py-3 text-base">
+        <i class="fa-solid fa-hourglass-start" aria-hidden="true"></i><span data-i18n="ob_start"></span>
+      </button>
+      <p class="text-[11px] text-slate-500 text-center"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i><span data-i18n="ob_privacy"></span></p>
+    </form>
+  </div>
+</div>
+<!-- ================= VIEW: AGE ================= -->
+<section data-view="age">
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div class="min-w-0">
+        <p class="text-sm text-slate-400"><span data-i18n="greet"></span> <span id="greetName" class="text-cyan-300 font-extrabold"></span></p>
+        <h2 class="text-2xl md:text-3xl font-black mt-1" data-i18n="age_title"></h2>
+        <p class="text-slate-400 text-sm mt-2 leading-relaxed" data-i18n="age_sub"></p>
+      </div>
+      <div class="glass rounded-2xl px-4 py-3 text-center shrink-0">
+        <p class="text-[11px] text-slate-400 mb-0.5" data-i18n="next_bday"></p>
+        <p class="text-xl font-black num text-amber-300"><span data-live="nextBday">0</span> <span class="text-[11px] font-bold text-slate-400" data-i18n="days_word"></span></p>
+      </div>
+    </div>
+
+    <div class="mt-6 text-center py-7 rounded-2xl bg-gradient-to-b from-white/[.06] to-transparent border border-white/10 relative overflow-hidden">
+      <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-vio/60 to-transparent" aria-hidden="true"></div>
+      <p class="text-xs tracking-wide text-slate-400 mb-2" data-i18n="lived_seconds"></p>
+      <p class="text-4xl md:text-6xl font-black num grad-text break-all px-2" data-live="bigSeconds">0</p>
+      <div class="mt-4 flex items-center justify-center gap-2 text-[11px] text-slate-500">
+        <span class="w-2 h-2 rounded-full bg-neon live-dot" aria-hidden="true"></span><span data-i18n="live_hint"></span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 mt-5">
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num grad-text" data-live="y">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_years"></p>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num grad-text" data-live="mo">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_months"></p>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num grad-text" data-live="d">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_days"></p>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num text-cyan-300" data-live="h">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_hours"></p>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num text-cyan-300" data-live="mi">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_minutes"></p>
+      </div>
+      <div class="glass glass-hover rounded-2xl p-4 text-center">
+        <p class="text-2xl md:text-3xl font-black num text-cyan-300" data-live="s">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="u_seconds"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+    <div class="glass glass-hover rounded-3xl p-6 flex items-center gap-5 fade-up">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-cyan-500/25 to-sky-500/10 border border-cyan-300/25 grid place-items-center shrink-0">
+        <i class="fa-solid fa-wind text-2xl text-cyan-300" aria-hidden="true"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-3xl font-black num text-cyan-200" data-live="breaths">0</p>
+        <p class="text-sm font-extrabold text-slate-200" data-i18n="breaths"></p>
+        <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="breaths_sub"></p>
+      </div>
+    </div>
+    <div class="glass glass-hover rounded-3xl p-6 flex items-center gap-5 fade-up">
+      <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-rose-500/25 to-fuchsia-500/10 border border-rose-300/25 grid place-items-center shrink-0">
+        <i class="fa-solid fa-heart-pulse text-2xl text-rose-400 live-dot" aria-hidden="true"></i>
+      </div>
+      <div class="min-w-0">
+        <p class="text-3xl font-black num text-rose-200" data-live="hearts">0</p>
+        <p class="text-sm font-extrabold text-slate-200" data-i18n="heartbeats"></p>
+        <p class="text-[11px] text-slate-500 mt-0.5" data-i18n="heartbeats_sub"></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= VIEW: SCALE ================= -->
+<section data-view="scale" class="hidden">
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <h2 class="text-2xl md:text-3xl font-black" data-i18n="scale_title"></h2>
+    <p class="text-slate-400 text-sm mt-2 leading-relaxed" data-i18n="scale_sub"></p>
+  </div>
+
+  <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-amber-300 mb-3"><i class="fa-solid fa-moon" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="moons">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_moons"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-yellow-300 mb-3"><i class="fa-solid fa-sun" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="orbits">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_orbits"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-cyan-300 mb-3"><i class="fa-solid fa-globe" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="orbitKm">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_orbit_km"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-violet-300 mb-3"><i class="fa-solid fa-bolt-lightning" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="lightKm">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_light"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-indigo-300 mb-3"><i class="fa-solid fa-bed" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="sleepY">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_sleep"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-sky-300 mb-3"><i class="fa-regular fa-eye" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="blinks">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_blinks"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-emerald-300 mb-3"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="steps">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_steps"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-blue-300 mb-3"><i class="fa-solid fa-glass-water" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="water">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_water"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-orange-300 mb-3"><i class="fa-solid fa-utensils" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="meals">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_meals"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-fuchsia-300 mb-3"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="words">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_words"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-rose-300 mb-3"><i class="fa-solid fa-droplet" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="blood">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_blood"></p>
+    </div>
+    <div class="glass glass-hover rounded-2xl p-5">
+      <div class="w-10 h-10 rounded-xl bg-white/5 grid place-items-center text-lime-300 mb-3"><i class="fa-solid fa-scissors" aria-hidden="true"></i></div>
+      <p class="text-2xl md:text-3xl font-extrabold num" data-live="hair">0</p>
+      <p class="text-xs text-slate-400 mt-1 leading-relaxed" data-i18n="c_hair"></p>
+    </div>
+  </div>
+
+  <p class="text-[11px] text-slate-500 mt-5 text-center"><i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i><span data-i18n="scale_note"></span></p>
+</section>
+<!-- ================= VIEW: REMAINING ================= -->
+<section data-view="left" class="hidden">
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <h2 class="text-2xl md:text-3xl font-black" data-i18n="left_title"></h2>
+    <p class="text-slate-400 text-sm mt-2 leading-relaxed" id="leftSub"></p>
+
+    <div class="mt-6 text-center py-7 rounded-2xl bg-gradient-to-b from-rose-500/[.07] to-transparent border border-white/10">
+      <p class="text-5xl md:text-7xl font-black num text-rose-200 break-all px-2" data-live="daysLeft">0</p>
+      <p class="text-sm text-slate-400 mt-2 font-bold" data-i18n="left_big"></p>
+    </div>
+
+    <div class="mt-6">
+      <div class="h-3 rounded-full bg-white/10 overflow-hidden">
+        <div id="lifeBar" class="h-full rounded-full bg-gradient-to-r from-vio via-ind2 to-neon transition-all duration-700" style="width:0%"></div>
+      </div>
+      <p class="text-sm text-slate-300 mt-3 leading-relaxed">
+        <span class="font-black num text-cyan-300" data-live="pctLived">0</span><span class="mx-1 font-black">%</span>
+        <span data-i18n="left_pct"></span>
+      </p>
+    </div>
+
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-3 mt-6">
+      <div class="glass rounded-2xl p-4 text-center">
+        <p class="text-xl font-black num text-violet-300" data-live="yearsLeft">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="stat_years"></p>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center">
+        <p class="text-xl font-black num text-violet-300" data-live="monthsLeft">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="stat_months"></p>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center">
+        <p class="text-xl font-black num text-cyan-300" data-live="weeksLeft">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="stat_weeks"></p>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center">
+        <p class="text-xl font-black num text-amber-300" data-live="moonsLeft">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="stat_moons"></p>
+      </div>
+      <div class="glass rounded-2xl p-4 text-center col-span-2 md:col-span-1">
+        <p class="text-xl font-black num text-emerald-300" data-live="summersLeft">0</p>
+        <p class="text-[11px] text-slate-400 mt-1 font-bold" data-i18n="stat_summers"></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        <h3 class="text-lg md:text-xl font-black" data-i18n="weeks_title"></h3>
+        <p class="text-slate-400 text-xs md:text-sm mt-1.5 leading-relaxed" data-i18n="weeks_sub"></p>
+      </div>
+      <div class="text-xs text-slate-300 glass rounded-xl px-3 py-2 num shrink-0">
+        <span class="text-violet-300 font-black" data-live="weeksLivedNum">0</span> <span data-i18n="w_lived"></span>
+        <span class="mx-1.5 text-slate-600">|</span>
+        <span class="text-cyan-300 font-black" data-live="weeksLeftNum">0</span> <span data-i18n="w_left"></span>
+      </div>
+    </div>
+    <div class="mt-5 overflow-x-auto no-scrollbar">
+      <div class="min-w-[760px]">
+        <div id="weeksGrid" class="grid gap-[3px]" style="grid-template-columns:repeat(52,minmax(0,1fr))"></div>
+      </div>
+    </div>
+    <div class="mt-4 flex flex-wrap items-center gap-4 text-[11px] text-slate-400">
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-[3px] wk-live inline-block" aria-hidden="true"></span><span data-i18n="legend_lived"></span></span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-[3px] inline-block" style="background:#22D3EE" aria-hidden="true"></span><span data-i18n="legend_now"></span></span>
+      <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-[3px] inline-block" style="background:rgba(255,255,255,.12)" aria-hidden="true"></span><span data-i18n="legend_left"></span></span>
+    </div>
+  </div>
+
+  <div class="glass rounded-3xl p-8 text-center fade-up relative overflow-hidden">
+    <div class="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-neon/60 to-transparent" aria-hidden="true"></div>
+    <h3 class="text-2xl md:text-4xl font-black grad-text" data-i18n="cta_q"></h3>
+    <button data-goto="goals" class="btn-primary mt-5">
+      <i class="fa-solid fa-bullseye" aria-hidden="true"></i><span data-i18n="cta_btn"></span>
+    </button>
+  </div>
+</section>
+
+<!-- ================= VIEW: MILESTONES ================= -->
+<section data-view="miles" class="hidden">
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <h2 class="text-2xl md:text-3xl font-black" data-i18n="miles_title"></h2>
+    <p class="text-slate-400 text-sm mt-2 leading-relaxed" data-i18n="miles_sub"></p>
+  </div>
+
+  <div class="glass rounded-3xl p-6 mb-6 fade-up">
+    <h3 class="text-sm font-black text-slate-200 mb-4"><i class="fa-solid fa-plus me-2 text-vio" aria-hidden="true"></i><span data-i18n="add_mile"></span></h3>
+    <form id="mileForm" novalidate>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="mTitle" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="m_title"></label>
+          <input id="mTitle" type="text" class="field" data-i18n-ph="ph_m_title" maxlength="80" autocomplete="off" />
+        </div>
+        <div>
+          <label for="mDate" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="m_date"></label>
+          <input id="mDate" type="date" class="field" />
+        </div>
+      </div>
+      <div class="mt-4">
+        <span class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="mood"></span>
+        <div id="mileMoodRow" class="flex gap-2">
+          <button type="button" data-mood="joy" class="mood-btn active"><i class="fa-solid fa-face-grin-stars text-amber-300" aria-hidden="true"></i><span data-i18n="mood_joy"></span></button>
+          <button type="button" data-mood="neutral" class="mood-btn"><i class="fa-solid fa-face-meh text-slate-300" aria-hidden="true"></i><span data-i18n="mood_neutral"></span></button>
+          <button type="button" data-mood="sad" class="mood-btn"><i class="fa-solid fa-face-sad-tear text-sky-300" aria-hidden="true"></i><span data-i18n="mood_sad"></span></button>
+        </div>
+      </div>
+      <div class="mt-4">
+        <label for="mNote" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="m_note"></label>
+        <input id="mNote" type="text" class="field" data-i18n-ph="ph_m_note" maxlength="160" autocomplete="off" />
+      </div>
+      <p id="mileErr" class="hidden text-xs text-rose-300 font-bold mt-3"><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i><span></span></p>
+      <button type="submit" class="btn-primary mt-4 !py-2.5 text-sm">
+        <i class="fa-solid fa-location-dot" aria-hidden="true"></i><span data-i18n="add_btn"></span>
+      </button>
+    </form>
+  </div>
+
+  <div class="fade-up">
+    <div id="milesEmpty" class="empty-box p-10 text-center">
+      <i class="fa-solid fa-route text-3xl text-vio/70" aria-hidden="true"></i>
+      <p class="text-sm text-slate-400 mt-3 leading-relaxed max-w-md mx-auto" data-i18n="empty_miles"></p>
+    </div>
+    <ul id="milesList" class="tl space-y-5"></ul>
+  </div>
+</section>
+<!-- ================= VIEW: GOALS ================= -->
+<section data-view="goals" class="hidden">
+  <div class="glass rounded-3xl p-6 md:p-8 mb-5 fade-up">
+    <h2 class="text-2xl md:text-3xl font-black grad-text" data-i18n="goals_title"></h2>
+    <p class="text-slate-400 text-sm mt-2 leading-relaxed" data-i18n="goals_sub"></p>
+  </div>
+
+  <div class="glass rounded-2xl p-4 md:p-5 mb-5 flex gap-3 items-start fade-up">
+    <i class="fa-solid fa-quote-right text-vio mt-1 shrink-0" aria-hidden="true"></i>
+    <div class="min-w-0">
+      <p id="quoteText" class="text-sm leading-relaxed text-slate-200"></p>
+      <p id="quoteBy" class="text-xs text-violet-300 font-extrabold mt-1.5"></p>
+    </div>
+  </div>
+
+  <div class="glass rounded-3xl p-6 mb-5 fade-up">
+    <h3 class="text-sm font-black text-slate-200 mb-4"><i class="fa-solid fa-bullseye me-2 text-vio" aria-hidden="true"></i><span id="gFormTitle" data-i18n="g_add"></span></h3>
+    <form id="goalForm" novalidate>
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label for="gTitle" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="g_title"></label>
+          <input id="gTitle" type="text" class="field" data-i18n-ph="ph_g_title" maxlength="80" autocomplete="off" />
+        </div>
+        <div>
+          <label for="gDeadline" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="g_deadline"></label>
+          <input id="gDeadline" type="date" class="field" />
+        </div>
+      </div>
+      <div class="mt-4">
+        <div class="flex items-center justify-between mb-1.5">
+          <label for="gProg" class="text-xs font-bold text-slate-300" data-i18n="g_progress"></label>
+          <span id="progVal" class="text-xs font-black num text-cyan-300">0%</span>
+        </div>
+        <input id="gProg" type="range" min="0" max="100" step="1" value="0" class="w-full" />
+      </div>
+      <div class="mt-4">
+        <label for="gNote" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="g_note"></label>
+        <input id="gNote" type="text" class="field" data-i18n-ph="ph_g_note" maxlength="160" autocomplete="off" />
+      </div>
+      <p id="goalErr" class="hidden text-xs text-rose-300 font-bold mt-3"><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i><span></span></p>
+      <div class="mt-4 flex items-center gap-2">
+        <button type="submit" class="btn-primary !py-2.5 text-sm"><i class="fa-solid fa-flag-checkered" aria-hidden="true"></i><span id="gSubmitLbl" data-i18n="add_btn"></span></button>
+        <button type="button" id="gCancel" class="btn-ghost hidden"><i class="fa-solid fa-xmark" aria-hidden="true"></i><span data-i18n="cancel_btn"></span></button>
+      </div>
+    </form>
+  </div>
+
+  <div class="flex flex-wrap gap-2 mb-5 fade-up">
+    <div class="glass rounded-xl px-4 py-2.5 text-xs font-bold text-slate-300"><span data-i18n="g_total"></span>: <span id="gTotal" class="num text-violet-300 font-black">0</span></div>
+    <div class="glass rounded-xl px-4 py-2.5 text-xs font-bold text-slate-300"><span data-i18n="g_done"></span>: <span id="gDone" class="num text-cyan-300 font-black">0</span></div>
+    <div class="glass rounded-xl px-4 py-2.5 text-xs font-bold text-slate-300"><span data-i18n="g_avg"></span>: <span id="gAvg" class="num text-amber-300 font-black">0%</span></div>
+  </div>
+
+  <div class="fade-up">
+    <div id="goalsEmpty" class="empty-box p-10 text-center">
+      <i class="fa-solid fa-seedling text-3xl text-neon/70" aria-hidden="true"></i>
+      <p class="text-sm text-slate-400 mt-3 leading-relaxed max-w-md mx-auto" data-i18n="empty_goals"></p>
+    </div>
+    <div id="goalsList" class="space-y-4"></div>
+  </div>
+</section>
+
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="relative z-10 border-t border-white/5 py-6 text-center">
+  <p class="text-[11px] text-slate-500">
+    <span class="grad-text font-extrabold">TimeBend</span>
+    <span class="mx-2">·</span>
+    <span data-i18n="made_with"></span>
+    <i class="fa-solid fa-heart text-rose-400/80 mx-1 live-dot" aria-hidden="true"></i>
+  </p>
+</footer>
+
+<!-- ================= SETTINGS MODAL ================= -->
+<div id="settingsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-space/80 backdrop-blur-md">
+  <div class="glass rounded-3xl w-full max-w-lg p-6 md:p-8 max-h-[92vh] overflow-y-auto fade-up">
+    <div class="flex items-center justify-between gap-3 mb-5">
+      <h3 class="text-lg font-black"><i class="fa-solid fa-gear me-2 text-vio" aria-hidden="true"></i><span data-i18n="settings_title"></span></h3>
+      <button id="closeSettings" class="icon-btn" aria-label="close"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <form id="setForm" novalidate>
+      <div class="space-y-4">
+        <div>
+          <label for="setName" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_name"></label>
+          <input id="setName" type="text" class="field" maxlength="40" autocomplete="off" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="setBirth" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_birth"></label>
+            <input id="setBirth" type="date" class="field" />
+          </div>
+          <div>
+            <label for="setLE" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_le"></label>
+            <input id="setLE" type="number" min="40" max="120" class="field" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="setGender" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_gender"></label>
+            <select id="setGender" class="field">
+              <option value="male" data-i18n="male"></option>
+              <option value="female" data-i18n="female"></option>
+            </select>
+          </div>
+          <div>
+            <label for="setCountry" class="block text-xs font-bold text-slate-300 mb-1.5" data-i18n="ob_country"></label>
+            <select id="setCountry" class="field"></select>
+          </div>
+        </div>
+      </div>
+      <p id="setErr" class="hidden text-xs text-rose-300 font-bold mt-3"><i class="fa-solid fa-circle-exclamation me-1" aria-hidden="true"></i><span></span></p>
+      <div class="mt-6 flex flex-wrap items-center gap-2">
+        <button type="submit" class="btn-primary !py-2.5 text-sm"><i class="fa-solid fa-check" aria-hidden="true"></i><span data-i18n="save_settings"></span></button>
+        <button type="button" id="resetBtn" class="btn-ghost !text-rose-300 !border-rose-400/30 hover:!bg-rose-500/15"><i class="fa-solid fa-trash-can" aria-hidden="true"></i><span data-i18n="reset_all"></span></button>
+      </div>
+      <p class="text-[11px] text-slate-500 mt-4"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i><span data-i18n="ob_privacy"></span></p>
+    </form>
+  </div>
+</div>
+<script>
+'use strict';
+/*__APP_JS__*/
+/* ============================================================
+   TimeBend — Vanilla JS Engine
+   localStorage key: timebend_v1
+============================================================ */
+
+/* ---------- I18N ---------- */
+const I18N = {
+  ar: {
+    app_tagline: 'عمرك بالثواني… ومعنى الزمن',
+    nav_age: 'عمرك', nav_scale: 'بالمقياس', nav_left: 'المتبقي', nav_miles: 'محطات', nav_goals: 'أهدافي',
+    ob_welcome: 'مرحباً بك في',
+    ob_intro: 'رحلة فلسفية-عملية داخل الزمن: احسب عمرك بدقة الثانية، وشاهد ما أنجزته لحظاتك، ثم واجه السؤال الأهم — ماذا ستفعل بالباقي؟',
+    ob_name: 'اسمك', ph_name: 'اكتب اسمك…', ob_birth: 'تاريخ الميلاد', ob_gender: 'الجنس',
+    male: 'ذكر', female: 'أنثى',
+    ob_le: 'متوسط العمر المتوقع (سنة)', ob_country: 'البلد', other: 'أخرى', ob_start: 'ابدأ الرحلة',
+    err_birth: 'تأكد من اسمك وتاريخ ميلادك (يجب أن يكون في الماضي).',
+    ob_privacy: 'بياناتك تُحفظ في متصفحك فقط — لا تُرسل إلى أي خادم.',
+    greet: 'أهلًا', age_title: 'عمرك يُعاد حسابه الآن', age_sub: 'أرقام حيّة تُحسب في هذه اللحظة نفسها — كل ثانية تُضاف إلى حسابك.',
+    lived_seconds: 'عدد الثواني التي عشتها حتى الآن', live_hint: 'العدّاد يعمل الآن',
+    u_years: 'سنة كاملة', u_months: 'شهراً إضافياً', u_days: 'يوماً فوق ذلك',
+    u_hours: 'ساعة عشتها', u_minutes: 'دقيقة عشتها', u_seconds: 'ثانية عشتها',
+    breaths: 'نَفَس', breaths_sub: 'بمعدل 16 نَفَساً في الدقيقة',
+    heartbeats: 'نبضة قلب', heartbeats_sub: 'بمعدل 72 نبضة في الدقيقة',
+    next_bday: 'عيد ميلادك القادم بعد', days_word: 'يوماً',
+    scale_title: 'عمرك بالمقياس الكوني', scale_sub: 'أرقام تمنحك منظوراً جديداً — هذا ما فعلتَه بحياتك حتى الآن.',
+    c_moons: 'بدراً رأيته يكتمل', c_orbits: 'دورة كاملة حول الشمس', c_orbit_km: 'كيلومتر حملتك فيها الأرض',
+    c_light: 'كيلومتر قطعها الضوء منذ وُلدت', c_sleep: 'سنة قضيتها نائماً', c_blinks: 'رمشة عين',
+    c_steps: 'خطوة مشيتَها', c_water: 'لتر ماء شربتَه', c_meals: 'وجبة تناولتَها',
+    c_words: 'كلمة نطقتَها', c_blood: 'لتر ضخّها قلبك', c_hair: 'سنتيمتراً طال شعرك',
+    scale_note: 'الأرقام تقديرية مبنية على متوسطات عالمية شائعة — الغاية إكسابك منظوراً، لا الدقة المختبرية.',
+    left_title: 'الوقت المتبقي',
+    left_sub: 'بافتراض أنك تعيش {n} سنة — تقديرٌ لا وعد، فالأعمار بيد الله وحده؛ وما تملكه فعلاً هو الآن.',
+    left_big: 'يوم متبقٍّ تقريباً',
+    left_pct: 'من عمرك المتوقع — لاحظ كيف يزيد المؤشر كل ثانية… فمن يقود الأيام: أنت أم الصدفة؟',
+    stat_years: 'سنة متبقية', stat_months: 'شهراً متبقياً', stat_weeks: 'أسبوعاً متبقياً',
+    stat_moons: 'بدراً لم تشهده بعد', stat_summers: 'صيفاً لم تعشه بعد',
+    weeks_title: 'حياتك بالأسابيع',
+    weeks_sub: 'كل مربع أسبوع واحد من عمرك. المضيء عشته، والنابض أسبوعك الحالي، والخامل… قصة لم تُكتب بعد.',
+    w_lived: 'أسبوع عشته', w_left: 'أسبوع متبقٍ',
+    legend_lived: 'عشته', legend_now: 'الآن', legend_left: 'المتبقي',
+    cta_q: 'ماذا ستفعل بالباقي؟', cta_btn: 'حدّد أهدافك الآن',
+    miles_title: 'محطاتك', miles_sub: 'لحظات تستحق أن تُحصى كما تُحصى الثواني.',
+    add_mile: 'محطة جديدة', m_title: 'عنوان المحطة', ph_m_title: 'مثال: يوم تخرّجي',
+    m_date: 'التاريخ', m_note: 'ملاحظة (اختياري)', ph_m_note: 'سطر يروي هذه اللحظة…',
+    mood: 'الحالة', mood_joy: 'فرح', mood_neutral: 'عادي', mood_sad: 'حزن',
+    add_btn: 'إضافة', save_btn: 'حفظ التعديل', cancel_btn: 'إلغاء',
+    del_confirm: 'هل تريد الحذف؟ لا يمكن التراجع.',
+    empty_miles: 'لا محطات بعد. اللحظات الصغيرة تصنع العمر الكبير — أضف أولى محطاتك.',
+    goals_title: 'ماذا ستفعل بالباقي؟',
+    goals_sub: 'الوقت المتبقي ليس للعدّ فقط… بل للعيش بعمق. اكتب أهدافك، حدد مواعيدها، وراقب تقدمك.',
+    g_add: 'هدف جديد', g_editing: 'تعديل الهدف',
+    g_title: 'عنوان الهدف', ph_g_title: 'مثال: حفظ سورة، رحلة، مشروع…',
+    g_deadline: 'الموعد النهائي', g_progress: 'نسبة التقدم', g_note: 'ملاحظة (اختياري)', ph_g_note: 'لماذا هذا الهدف مهم لك؟',
+    days_remaining: 'يوماً متبقياً', overdue: 'انتهت المهلة منذ', due_today: 'الموعد اليوم!', done_lbl: 'اكتمل',
+    g_total: 'الأهداف', g_done: 'مكتملة', g_avg: 'متوسط التقدم',
+    empty_goals: 'قائمتك فارغة. اكتب أول هدف… فالأيام القادمة أصغر من التي مضت.',
+    settings_title: 'الإعدادات', save_settings: 'حفظ التعديلات',
+    reset_all: 'مسح كل البيانات', reset_confirm: 'سيتم مسح كل بياناتك نهائياً. متابعة؟', close: 'إغلاق',
+    week_year: 'العام', week_num: 'الأسبوع',
+    made_with: 'الزمن أمانة — استثمره قبل أن يستثمرَك.',
+    invalid: 'أكمل الحقول المطلوبة أولاً.'
+  },
+  en: {
+    app_tagline: 'Your age in seconds… and the meaning of time',
+    nav_age: 'Your Age', nav_scale: 'In Numbers', nav_left: 'What Remains', nav_miles: 'Moments', nav_goals: 'Goals',
+    ob_welcome: 'Welcome to',
+    ob_intro: 'A philosophical-practical journey through time: measure your age to the very second, see what your moments have built, then face the real question — what will you do with the rest?',
+    ob_name: 'Your name', ph_name: 'Type your name…', ob_birth: 'Birth date', ob_gender: 'Gender',
+    male: 'Male', female: 'Female',
+    ob_le: 'Life expectancy (years)', ob_country: 'Country', other: 'Other', ob_start: 'Start the journey',
+    err_birth: 'Please check your name and birth date (it must be in the past).',
+    ob_privacy: 'Your data is stored only in your browser — nothing is sent to any server.',
+    greet: 'Hello', age_title: 'Your age, recomputed live', age_sub: 'Living numbers, recalculated this very second — every second adds to your account.',
+    lived_seconds: 'seconds you have lived so far', live_hint: 'the counter is running',
+    u_years: 'full years', u_months: 'extra months', u_days: 'days on top',
+    u_hours: 'hours lived', u_minutes: 'minutes lived', u_seconds: 'seconds lived',
+    breaths: 'breaths', breaths_sub: 'at ~16 breaths per minute',
+    heartbeats: 'heartbeats', heartbeats_sub: 'at ~72 beats per minute',
+    next_bday: 'Next birthday in', days_word: 'days',
+    scale_title: 'Your age, cosmic scale', scale_sub: 'Numbers that give you a new perspective — this is what your life has done so far.',
+    c_moons: 'full moons you have watched', c_orbits: 'full orbits around the Sun', c_orbit_km: 'km Earth has carried you',
+    c_light: 'km traveled by light since your birth', c_sleep: 'years spent asleep', c_blinks: 'eye blinks',
+    c_steps: 'steps walked', c_water: 'liters of water drunk', c_meals: 'meals eaten',
+    c_words: 'words spoken', c_blood: 'liters pumped by your heart', c_hair: 'cm your hair has grown',
+    scale_note: 'Figures are estimates based on widely used global averages — the goal is perspective, not lab precision.',
+    left_title: 'The time that remains',
+    left_sub: 'Assuming you live {n} years — an estimate, not a promise. What you truly own is now.',
+    left_big: 'days remaining, roughly',
+    left_pct: 'of your expected lifespan — watch it climb every second. Who is driving your days: you, or chance?',
+    stat_years: 'years left', stat_months: 'months left', stat_weeks: 'weeks left',
+    stat_moons: 'full moons ahead', stat_summers: 'summers ahead',
+    weeks_title: 'Your life in weeks',
+    weeks_sub: 'Each square is one week of your life. Lit ones are lived, the pulsing one is now — the rest is a story not yet written.',
+    w_lived: 'weeks lived', w_left: 'weeks remaining',
+    legend_lived: 'Lived', legend_now: 'Now', legend_left: 'Remaining',
+    cta_q: 'What will you do with the rest?', cta_btn: 'Set your goals now',
+    miles_title: 'Your moments', miles_sub: 'Moments that deserve to be counted as seconds are.',
+    add_mile: 'New moment', m_title: 'Moment title', ph_m_title: 'e.g. Graduation day',
+    m_date: 'Date', m_note: 'Note (optional)', ph_m_note: 'One line that tells this moment…',
+    mood: 'Mood', mood_joy: 'Joy', mood_neutral: 'Neutral', mood_sad: 'Sad',
+    add_btn: 'Add', save_btn: 'Save changes', cancel_btn: 'Cancel',
+    del_confirm: 'Delete this? This cannot be undone.',
+    empty_miles: 'No moments yet. Small moments build a big life — add your first one.',
+    goals_title: 'What will you do with the rest?',
+    goals_sub: 'The time remaining is not just for counting… it is for living deeply. Write your goals, set deadlines, watch your progress.',
+    g_add: 'New goal', g_editing: 'Edit goal',
+    g_title: 'Goal title', ph_g_title: 'e.g. Memorize a surah, a trip, a project…',
+    g_deadline: 'Deadline', g_progress: 'Progress', g_note: 'Note (optional)', ph_g_note: 'Why does this goal matter to you?',
+    days_remaining: 'days remaining', overdue: 'overdue by', due_today: 'Due today!', done_lbl: 'Completed',
+    g_total: 'Goals', g_done: 'Completed', g_avg: 'Avg. progress',
+    empty_goals: 'Your list is empty. Write your first goal — the days ahead are fewer than the ones behind.',
+    settings_title: 'Settings', save_settings: 'Save changes',
+    reset_all: 'Erase all data', reset_confirm: 'All your data will be permanently erased. Continue?', close: 'Close',
+    week_year: 'Year', week_num: 'Week',
+    made_with: 'Time is a trust — invest it before it invests you.',
+    invalid: 'Please complete the required fields first.'
+  }
+};
+
+const COUNTRIES = [
+  ['ps','فلسطين','Palestine'], ['sy','سوريا','Syria'], ['lb','لبنان','Lebanon'], ['jo','الأردن','Jordan'],
+  ['iq','العراق','Iraq'], ['eg','مصر','Egypt'], ['sa','السعودية','Saudi Arabia'], ['ae','الإمارات','United Arab Emirates'],
+  ['kw','الكويت','Kuwait'], ['qa','قطر','Qatar'], ['bh','البحرين','Bahrain'], ['om','عُمان','Oman'],
+  ['ye','اليمن','Yemen'], ['sd','السودان','Sudan'], ['so','الصومال','Somalia'], ['mr','موريتانيا','Mauritania'],
+  ['ly','ليبيا','Libya'], ['tn','تونس','Tunisia'], ['dz','الجزائر','Algeria'], ['ma','المغرب','Morocco'],
+  ['tr','تركيا','Turkey'], ['de','ألمانيا','Germany'], ['gb','المملكة المتحدة','United Kingdom'],
+  ['fr','فرنسا','France'], ['us','الولايات المتحدة','United States'], ['ca','كندا','Canada']
+];
+
+/* ---------- STATE ---------- */
+const KEY = 'timebend_v1';
+let DB = null, ST = null, lang = 'ar', ticker = null, mileMood = 'joy', editGoalId = null, lastWeeks = -1, qi = 0;
+
+function defaultDB(){ return { user: null, milestones: [], goals: [], settings: { lang: 'ar' } }; }
+function loadDB(){
+  try{
+    const raw = localStorage.getItem(KEY);
+    if(raw){
+      const d = JSON.parse(raw);
+      if(d && d.user && d.user.birthDate){
+        return {
+          user: d.user,
+          milestones: Array.isArray(d.milestones) ? d.milestones : [],
+          goals: Array.isArray(d.goals) ? d.goals : [],
+          settings: Object.assign({ lang: 'ar' }, d.settings || {})
+        };
+      }
+    }
+  }catch(e){ /* corrupted storage -> start fresh */ }
+  return defaultDB();
+}
+function saveDB(){ try{ localStorage.setItem(KEY, JSON.stringify(DB)); }catch(e){ /* storage full/blocked */ } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function t(k){ return (I18N[lang] && I18N[lang][k]) || I18N.en[k] || k; }
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = n => new Intl.NumberFormat('en-US').format(Math.round(n));
+const fmtC = n => new Intl.NumberFormat('en-US', { notation: 'compact', maximumFractionDigits: 2 }).format(n);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+/* ---------- AGE ENGINE ---------- */
+function parseDate(ds){
+  const p = String(ds || '').split('-').map(Number);
+  if(p.length !== 3 || p.some(x => !x)) return null;
+  const d = new Date(p[0], p[1] - 1, p[2]);
+  return isNaN(d.getTime()) ? null : d;
+}
+function calcStats(){
+  const u = DB.user;
+  const birth = parseDate(u.birthDate);
+  const now = new Date();
+  const ms = Math.max(0, now - birth);
+  const s = Math.floor(ms / 1000), mi = Math.floor(s / 60), h = Math.floor(mi / 60);
+  const d = Math.floor(ms / 86400000);
+  /* calendar age */
+  let y = now.getFullYear() - birth.getFullYear();
+  let mo = now.getMonth() - birth.getMonth();
+  let dy = now.getDate() - birth.getDate();
+  if(dy < 0){ dy += new Date(now.getFullYear(), now.getMonth(), 0).getDate(); mo--; }
+  if(mo < 0){ mo += 12; y--; }
+  /* next birthday */
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const nb = new Date(now.getFullYear(), birth.getMonth(), birth.getDate());
+  if(nb <= today) nb.setFullYear(nb.getFullYear() + 1);
+  const nbDays = Math.round((nb - today) / 86400000);
+  const LE = clamp(parseInt(u.lifeExpectancy, 10) || 80, 40, 120);
+  const leMs = LE * 365.2425 * 86400000; /* lifespan in milliseconds */
+  return {
+    s, mi, h, d, y, mo, dy, nbDays, LE, leMs,
+    weeks: Math.floor(d / 7),
+    totalMonths: y * 12 + mo,
+    breaths: Math.floor(mi * 16),
+    hearts: Math.floor(mi * 72),
+    blinks: Math.floor(d * 14400),                 /* 15/min x 16 awake hours */
+    moons: Math.floor(d / 29.530588),
+    sleepY: d / 3 / 365.2425,                      /* ~8h/day asleep */
+    steps: d * 7000,
+    water: Math.round(d * 2.5),
+    meals: d * 3,
+    words: d * 15000,
+    blood: Math.round(d * 7500),
+    hairCm: Math.round((y * 12 + mo) * 1.25),
+    daysLeft: Math.max(0, Math.round(leMs / 86400000 - ms / 86400000)),
+    pct: Math.min(100, (ms / leMs) * 100),
+    weeksTotal: LE * 52
+  };
+}
+
+/* ---------- LIVE VALUE MAP ---------- */
+const LIVE = {
+  bigSeconds: () => fmt(ST.s),
+  y: () => fmt(ST.y),  mo: () => fmt(ST.mo),  d: () => fmt(ST.dy),
+  h: () => fmt(ST.h),  mi: () => fmt(ST.mi),  s: () => fmt(ST.s),
+  breaths: () => fmt(ST.breaths), hearts: () => fmt(ST.hearts),
+  nextBday: () => fmt(ST.nbDays),
+  moons: () => fmt(ST.moons), orbits: () => fmt(ST.y),
+  orbitKm: () => fmtC((ST.d / 365.2425) * 9.4e8),
+  lightKm: () => fmtC(ST.s * 299792.458),
+  sleepY: () => ST.sleepY.toFixed(1),
+  blinks: () => fmt(ST.blinks), steps: () => fmt(ST.steps),
+  water: () => fmt(ST.water), meals: () => fmt(ST.meals), words: () => fmt(ST.words),
+  blood: () => fmt(ST.blood), hair: () => fmt(ST.hairCm),
+  daysLeft: () => fmt(ST.daysLeft),
+  yearsLeft: () => fmt(Math.floor(ST.daysLeft / 365.2425)),
+  monthsLeft: () => fmt(Math.max(0, ST.LE * 12 - ST.totalMonths)),
+  weeksLeft: () => fmt(Math.max(0, ST.weeksTotal - ST.weeks)),
+  moonsLeft: () => fmt(Math.max(0, Math.floor(ST.daysLeft / 29.530588))),
+  summersLeft: () => fmt(Math.floor(ST.daysLeft / 365.2425)),
+  pctLived: () => ST.pct.toFixed(8),
+  weeksLivedNum: () => fmt(Math.min(ST.weeks, ST.weeksTotal)),
+  weeksLeftNum: () => fmt(Math.max(0, ST.weeksTotal - ST.weeks))
+};
+
+/* ---------- MISC FORMATTERS ---------- */
+function dateFmt(ds){
+  const d = parseDate(ds);
+  if(!d) return ds || '';
+  try{
+    return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-u-nu-latn' : 'en-US',
+      { day: 'numeric', month: 'long', year: 'numeric' }).format(d);
+  }catch(e){ return ds; }
+}
+function relPast(ds){
+  const d = parseDate(ds);
+  if(!d) return '';
+  const days = Math.round((Date.now() - d.getTime()) / 86400000);
+  try{
+    const rtf = new Intl.RelativeTimeFormat(lang === 'ar' ? 'ar' : 'en', { numeric: 'auto' });
+    if(Math.abs(days) < 30)  return rtf.format(-days, 'day');
+    if(Math.abs(days) < 365) return rtf.format(-Math.round(days / 30), 'month');
+    return rtf.format(-Math.round(days / 365.2425), 'year');
+  }catch(e){ return dateFmt(ds); }
+}
+function daysUntil(ds){
+  const d = parseDate(ds);
+  if(!d) return 0;
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  return Math.round((d - today) / 86400000);
+}
+function flash(el){
+  const span = el.querySelector('span');
+  if(span) span.textContent = t('invalid');
+  el.classList.remove('hidden');
+  clearTimeout(flash._t);
+  flash._t = setTimeout(() => el.classList.add('hidden'), 2600);
+}
+</script>
+<script>
+'use strict';
+/* ---------- I18N APPLICATION ---------- */
+function buildCountryOptions(){
+  const opts = ['<option value="">' + (lang === 'ar' ? 'اختر بلدك…' : 'Choose your country…') + '</option>'];
+  COUNTRIES.forEach(c => opts.push('<option value="' + c[0] + '">' + (lang === 'ar' ? c[1] : c[2]) + '</option>'));
+  opts.push('<option value="other">' + t('other') + '</option>');
+  ['#obCountry', '#setCountry'].forEach(sel => {
+    const el = $(sel);
+    if(!el) return;
+    const cur = el.value;
+    el.innerHTML = opts.join('');
+    el.value = cur;
+  });
+}
+function renderSubs(){
+  if(!DB.user) return;
+  const el = $('#leftSub');
+  if(el) el.textContent = t('left_sub').replace('{n}', clamp(parseInt(DB.user.lifeExpectancy, 10) || 80, 40, 120));
+}
+function applyI18n(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = (lang === 'ar') ? 'rtl' : 'ltr';
+  document.title = 'TimeBend — ' + t('app_tagline');
+  $$('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  $('#langLbl').textContent = (lang === 'ar') ? 'EN' : 'عربي';
+  buildCountryOptions();
+  renderSubs();
+  if(DB.user){ $('#greetName').textContent = DB.user.name; renderMiles(); renderGoals(); }
+}
+
+/* ---------- WEEKS GRID (Life in Weeks) ---------- */
+function buildWeeks(){
+  const g = $('#weeksGrid');
+  if(!g || !DB.user) return;
+  const total = ST.weeksTotal;
+  const lived = Math.min(ST.weeks, total);
+  g.style.gridTemplateColumns = 'repeat(52,minmax(0,1fr))';
+  const frag = document.createDocumentFragment();
+  for(let i = 0; i < total; i++){
+    const c = document.createElement('div');
+    c.className = 'wk' + (i < lived ? ' wk-live' : '') + (i === lived ? ' wk-now' : '');
+    c.title = t('week_year') + ' ' + (Math.floor(i / 52) + 1) + ' • ' + t('week_num') + ' ' + ((i % 52) + 1);
+    frag.appendChild(c);
+  }
+  g.replaceChildren(frag);
+  lastWeeks = lived;
+}
+function updateWeeks(){
+  if(!DB.user) return;
+  const lived = Math.min(ST.weeks, ST.weeksTotal);
+  if(lived !== lastWeeks) buildWeeks();
+}
+
+/* ---------- TICK ---------- */
+function tick(){
+  if(!DB.user) return;
+  ST = calcStats();
+  $$('[data-live]').forEach(el => {
+    const f = LIVE[el.dataset.live];
+    if(f){ const v = f(); if(el.textContent !== v) el.textContent = v; }
+  });
+  $('#lifeBar').style.width = Math.min(100, ST.pct) + '%';
+  updateWeeks();
+}
+function startTicker(){
+  if(ticker) clearInterval(ticker);
+  ticker = setInterval(tick, 1000);
+}
+
+/* ---------- MILESTONES ---------- */
+const MOODS = {
+  joy:     { ico: 'fa-face-grin-stars', cls: 'text-amber-300 border-amber-300/40' },
+  neutral: { ico: 'fa-face-meh',        cls: 'text-slate-300' },
+  sad:     { ico: 'fa-face-sad-tear',   cls: 'text-sky-300 border-sky-300/40' }
+};
+function mileHTML(m){
+  const md = MOODS[m.mood] || MOODS.neutral;
+  return '<li class="tl-item fade-up">' +
+    '<span class="tl-dot ' + md.cls + '"><i class="fa-solid ' + md.ico + '" aria-hidden="true"></i></span>' +
+    '<div class="glass glass-hover rounded-2xl p-4">' +
+      '<div class="flex items-start justify-between gap-3">' +
+        '<div class="min-w-0">' +
+          '<p class="font-extrabold text-slate-100 break-words">' + esc(m.title) + '</p>' +
+          '<p class="text-[11px] text-slate-400 mt-1">' + dateFmt(m.date) + ' • <span class="text-violet-300 font-bold">' + relPast(m.date) + '</span></p>' +
+        '</div>' +
+        '<button data-del-m="' + esc(m.id) + '" class="shrink-0 w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300 transition" aria-label="delete">' +
+          '<i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i></button>' +
+      '</div>' +
+      (m.note ? '<p class="text-xs text-slate-400 mt-2.5 leading-relaxed break-words">' + esc(m.note) + '</p>' : '') +
+    '</div></li>';
+}
+function renderMiles(){
+  const ul = $('#milesList');
+  if(!ul) return;
+  DB.milestones.sort((a, b) => String(b.date || '').localeCompare(String(a.date || '')));
+  ul.innerHTML = DB.milestones.map(mileHTML).join('');
+  $('#milesEmpty').classList.toggle('hidden', DB.milestones.length > 0);
+}
+function setMoodUI(){
+  $$('#mileMoodRow .mood-btn').forEach(b => b.classList.toggle('active', b.dataset.mood === mileMood));
+}
+
+/* ---------- GOALS ---------- */
+function goalCardHTML(g){
+  const left = daysUntil(g.deadline);
+  let dTxt, dCls;
+  if((+g.progress || 0) >= 100){ dTxt = t('done_lbl'); dCls = 'text-cyan-300'; }
+  else if(left < 0){ dTxt = t('overdue') + ' ' + fmt(-left) + ' ' + t('days_word'); dCls = 'text-rose-300'; }
+  else if(left === 0){ dTxt = t('due_today'); dCls = 'text-amber-300'; }
+  else{
+    dTxt = fmt(left) + ' ' + t('days_remaining');
+    dCls = left > 30 ? 'text-emerald-300' : (left > 7 ? 'text-amber-300' : 'text-rose-300');
+  }
+  return '<div class="glass glass-hover rounded-2xl p-5 fade-up">' +
+    '<div class="flex items-start justify-between gap-3">' +
+      '<div class="min-w-0">' +
+        '<p class="font-extrabold break-words">' + esc(g.title) + '</p>' +
+        '<p class="text-[11px] mt-1 font-bold ' + dCls + '"><i class="fa-regular fa-calendar me-1" aria-hidden="true"></i>' + dTxt + ' <span class="text-slate-500 font-normal">(' + dateFmt(g.deadline) + ')</span></p>' +
+      '</div>' +
+      '<div class="flex gap-1.5 shrink-0">' +
+        '<button data-edit-g="' + esc(g.id) + '" class="w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:bg-cyan-500/20 hover:text-cyan-300 transition" aria-label="edit"><i class="fa-solid fa-pen text-xs" aria-hidden="true"></i></button>' +
+        '<button data-del-g="' + esc(g.id) + '" class="w-8 h-8 rounded-lg bg-white/5 text-slate-400 hover:bg-rose-500/20 hover:text-rose-300 transition" aria-label="delete"><i class="fa-solid fa-trash-can text-xs" aria-hidden="true"></i></button>' +
+      '</div>' +
+    '</div>' +
+    '<div class="mt-4 flex items-center gap-3">' +
+      '<input type="range" min="0" max="100" step="1" value="' + (+g.progress || 0) + '" data-prog="' + esc(g.id) + '" class="flex-1" aria-label="progress">' +
+      '<span data-prog-lbl="' + esc(g.id) + '" class="text-xs font-black num w-11 text-end text-slate-200">' + (+g.progress || 0) + '%</span>' +
+    '</div>' +
+    '<div class="mt-2.5 h-2 rounded-full bg-white/10 overflow-hidden">' +
+      '<div data-bar="' + esc(g.id) + '" class="h-full rounded-full bg-gradient-to-r from-vio to-neon transition-all duration-500" style="width:' + (+g.progress || 0) + '%"></div>' +
+    '</div>' +
+    (g.note ? '<p class="text-xs text-slate-400 mt-3 leading-relaxed break-words">' + esc(g.note) + '</p>' : '') +
+  '</div>';
+}
+function renderGoalStats(){
+  const n = DB.goals.length;
+  const done = DB.goals.filter(g => (+g.progress || 0) >= 100).length;
+  const avg = n ? Math.round(DB.goals.reduce((a, g) => a + (+g.progress || 0), 0) / n) : 0;
+  $('#gTotal').textContent = fmt(n);
+  $('#gDone').textContent = fmt(done);
+  $('#gAvg').textContent = fmt(avg) + '%';
+}
+function renderGoals(){
+  const box = $('#goalsList');
+  if(!box) return;
+  DB.goals.sort((a, b) => String(a.deadline || '9999').localeCompare(String(b.deadline || '9999')));
+  box.innerHTML = DB.goals.map(goalCardHTML).join('');
+  $('#goalsEmpty').classList.toggle('hidden', DB.goals.length > 0);
+  renderGoalStats();
+}
+function resetGoalForm(){
+  editGoalId = null;
+  $('#goalForm').reset();
+  $('#gProg').value = 0;
+  $('#progVal').textContent = '0%';
+  $('#gSubmitLbl').textContent = t('add_btn');
+  $('#gFormTitle').textContent = t('g_add');
+  $('#gCancel').classList.add('hidden');
+}
+
+/* ---------- QUOTES ---------- */
+const QUOTES = [
+  { ar: ['ليست أيامنا قصيرة، بل نحن الذين لا نعيشها.', 'سينيكا'],
+    en: ['It is not that we have a short time to live, but that we waste a lot of it.', 'Seneca'] },
+  { ar: ['إن كنتَ تحب الحياة فلا تضيّع الوقت؛ فالوقت هو المكوّن الذي صُنعت منه الحياة.', 'بروس لي'],
+    en: ['If you love life, do not waste time, for that is what life is made of.', 'Bruce Lee'] },
+  { ar: ['الزمن يجري كلغةٍ: تتكرر حروفُها، ولا تتكرر معانيها.', 'ابن عربي'],
+    en: ['Time flows like a language: its letters repeat, but its meanings never do.', 'Ibn Arabi'] },
+  { ar: ['على قدر أهل العزم تأتي العزائم.', 'المتنبي'],
+    en: ['Great endeavors match the resolve of those who pursue them.', 'Al-Mutanabbi'] },
+  { ar: ['لا يصحّ أن نسكن الأحلام وننسى أن نحيا.', 'جو. ك. رولينغ'],
+    en: ['It does not do to dwell on dreams and forget to live.', 'J.K. Rowling'] },
+  { ar: ['الوقت كالسيف؛ إن لم تقطعه قطعك.', 'مثل عربي'],
+    en: ['Time is a sword: cut it, or it will cut you.', 'Arabic proverb'] },
+  { ar: ['ليس يكفي أن تكون منشغلاً؛ فالنمل منشغل أيضاً. السؤال: بماذا ننشغل؟', 'هنري دافيد ثورو'],
+    en: ['It is not enough to be busy; ants are busy too. The question is: what are we busy about?', 'Henry David Thoreau'] }
+];
+function rotateQuote(reset){
+  const el = $('#quoteText');
+  if(!el) return;
+  if(reset) qi = 0;
+  const q = QUOTES[qi % QUOTES.length];
+  const pair = (lang === 'ar') ? q.ar : q.en;
+  el.classList.remove('fade-up');
+  void el.offsetWidth;
+  el.textContent = '\u00AB ' + pair[0] + ' \u00BB';
+  $('#quoteBy').textContent = '\u2014 ' + pair[1];
+  el.classList.add('fade-up');
+  qi++;
+}
+
+/* ---------- VIEWS ---------- */
+function showView(v){
+  $$('[data-view]').forEach(s => s.classList.toggle('hidden', s.dataset.view !== v));
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === v));
+  if(v === 'goals') rotateQuote(true);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ---------- PROFILE ---------- */
+function readProfile(prefix){
+  const name = $('#' + prefix + 'Name').value.trim();
+  const birthDate = $('#' + prefix + 'Birth').value;
+  const gender = $('#' + prefix + 'Gender').value;
+  const lifeExpectancy = clamp(parseInt($('#' + prefix + 'LE').value, 10) || 80, 40, 120);
+  const country = $('#' + prefix + 'Country').value;
+  if(!name || !birthDate) return null;
+  const b = parseDate(birthDate);
+  if(!b || b > new Date()) return null;
+  return { name, birthDate, gender, lifeExpectancy, country };
+}
+function enterApp(){
+  $('#onboard').classList.add('hidden');
+  $('#greetName').textContent = DB.user.name;
+  ST = calcStats();
+  buildWeeks();
+  renderMiles();
+  renderGoals();
+  renderSubs();
+  tick();
+}
+
+/* ---------- STARFIELD ---------- */
+function initStars(){
+  const cv = $('#stars');
+  const cx = cv.getContext('2d');
+  const DPR = Math.min(2, window.devicePixelRatio || 1);
+  let starsA = [], meteor = null, lastMeteor = 0;
+  const t0 = performance.now();
+  function seed(){
+    const n = Math.min(220, Math.round(innerWidth * innerHeight / 9000));
+    starsA = Array.from({ length: n }, () => ({
+      x: Math.random() * cv.width, y: Math.random() * cv.height,
+      r: (Math.random() * 1.1 + 0.3) * DPR,
+      ph: Math.random() * Math.PI * 2, sp: 0.3 + Math.random() * 0.9
+    }));
+  }
+  function size(){
+    cv.width = innerWidth * DPR; cv.height = innerHeight * DPR;
+    cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px';
+    seed();
+  }
+  function staticDraw(){
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.globalAlpha = 0.55; cx.fillStyle = '#E0E7FF';
+    starsA.forEach(s => { cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill(); });
+    cx.globalAlpha = 1;
+  }
+  function loop(ts){
+    if(!document.hidden){
+      cx.clearRect(0, 0, cv.width, cv.height);
+      const tsec = (ts - t0) / 1000;
+      cx.fillStyle = '#E0E7FF';
+      for(const s of starsA){
+        cx.globalAlpha = 0.22 + 0.55 * Math.abs(Math.sin(s.ph + tsec * s.sp));
+        cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.2832); cx.fill();
+      }
+      cx.globalAlpha = 1;
+      if(!meteor && ts - lastMeteor > 6000 + Math.random() * 6000){
+        meteor = { x: cv.width * (0.25 + Math.random() * 0.7), y: cv.height * Math.random() * 0.3,
+                   vx: -(4 + Math.random() * 3) * DPR, vy: (2 + Math.random() * 1.5) * DPR, life: 1 };
+        lastMeteor = ts;
+      }
+      if(meteor){
+        meteor.x += meteor.vx; meteor.y += meteor.vy; meteor.life -= 0.012;
+        const g = cx.createLinearGradient(meteor.x, meteor.y, meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14);
+        g.addColorStop(0, 'rgba(199,210,254,' + Math.max(0, meteor.life) + ')');
+        g.addColorStop(1, 'rgba(199,210,254,0)');
+        cx.strokeStyle = g; cx.lineWidth = 1.4 * DPR;
+        cx.beginPath(); cx.moveTo(meteor.x, meteor.y);
+        cx.lineTo(meteor.x - meteor.vx * 14, meteor.y - meteor.vy * 14); cx.stroke();
+        if(meteor.life <= 0 || meteor.x < -60 || meteor.y > cv.height + 60) meteor = null;
+      }
+    }
+    requestAnimationFrame(loop);
+  }
+  size();
+  window.addEventListener('resize', size);
+  if(window.matchMedia('(prefers-reduced-motion: reduce)').matches) staticDraw();
+  else requestAnimationFrame(loop);
+}
+
+/* ---------- EVENTS ---------- */
+function wire(){
+  $$('#tabs .tab-btn').forEach(b => b.addEventListener('click', () => showView(b.dataset.tab)));
+  $$('[data-goto]').forEach(b => b.addEventListener('click', () => showView(b.dataset.goto)));
+
+  $('#langBtn').addEventListener('click', () => {
+    lang = (lang === 'ar') ? 'en' : 'ar';
+    DB.settings.lang = lang;
+    saveDB();
+    applyI18n();
+    rotateQuote(true);
+    if(DB.user) tick();
+  });
+
+  $('#obForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = readProfile('ob');
+    if(!p){ flash($('#obErr')); return; }
+    DB.user = p;
+    saveDB();
+    applyI18n();
+    enterApp();
+    startTicker();
+  });
+
+  $('#mileMoodRow').addEventListener('click', e => {
+    const b = e.target.closest('.mood-btn');
+    if(!b) return;
+    mileMood = b.dataset.mood;
+    setMoodUI();
+  });
+
+  $('#mileForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('#mTitle').value.trim();
+    const date = $('#mDate').value;
+    const note = $('#mNote').value.trim();
+    if(!title || !date || !parseDate(date)){ flash($('#mileErr')); return; }
+    DB.milestones.push({ id: uid(), title, date, note, mood: mileMood });
+    saveDB();
+    $('#mileForm').reset();
+    mileMood = 'joy';
+    setMoodUI();
+    renderMiles();
+  });
+
+  $('#milesList').addEventListener('click', e => {
+    const b = e.target.closest('[data-del-m]');
+    if(!b) return;
+    if(!window.confirm(t('del_confirm'))) return;
+    DB.milestones = DB.milestones.filter(m => m.id !== b.dataset.delM);
+    saveDB();
+    renderMiles();
+  });
+
+  $('#gProg').addEventListener('input', () => { $('#progVal').textContent = $('#gProg').value + '%'; });
+
+  $('#goalForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const title = $('#gTitle').value.trim();
+    const deadline = $('#gDeadline').value;
+    const progress = clamp(parseInt($('#gProg').value, 10) || 0, 0, 100);
+    const note = $('#gNote').value.trim();
+    if(!title || !deadline || !parseDate(deadline)){ flash($('#goalErr')); return; }
+    if(editGoalId){
+      const g = DB.goals.find(x => x.id === editGoalId);
+      if(g) Object.assign(g, { title, deadline, progress, note });
+    }else{
+      DB.goals.push({ id: uid(), title, deadline, progress, note });
+    }
+    saveDB();
+    resetGoalForm();
+    renderGoals();
+  });
+
+  $('#gCancel').addEventListener('click', resetGoalForm);
+
+  $('#goalsList').addEventListener('input', e => {
+    const r = e.target.closest('[data-prog]');
+    if(!r) return;
+    const g = DB.goals.find(x => x.id === r.dataset.prog);
+    if(!g) return;
+    g.progress = clamp(parseInt(r.value, 10) || 0, 0, 100);
+    saveDB();
+    const lbl = document.querySelector('[data-prog-lbl="' + g.id + '"]');
+    const bar = document.querySelector('[data-bar="' + g.id + '"]');
+    if(lbl) lbl.textContent = g.progress + '%';
+    if(bar) bar.style.width = g.progress + '%';
+    renderGoalStats();
+  });
+
+  $('#goalsList').addEventListener('click', e => {
+    const del = e.target.closest('[data-del-g]');
+    const ed = e.target.closest('[data-edit-g]');
+    if(del){
+      if(!window.confirm(t('del_confirm'))) return;
+      DB.goals = DB.goals.filter(g => g.id !== del.dataset.delG);
+      if(editGoalId === del.dataset.delG) resetGoalForm();
+      saveDB();
+      renderGoals();
+    }else if(ed){
+      const g = DB.goals.find(x => x.id === ed.dataset.editG);
+      if(!g) return;
+      editGoalId = g.id;
+      $('#gTitle').value = g.title;
+      $('#gDeadline').value = g.deadline;
+      $('#gProg').value = g.progress || 0;
+      $('#progVal').textContent = (g.progress || 0) + '%';
+      $('#gNote').value = g.note || '';
+      $('#gSubmitLbl').textContent = t('save_btn');
+      $('#gFormTitle').textContent = t('g_editing');
+      $('#gCancel').classList.remove('hidden');
+      $('#goalForm').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  });
+
+  /* settings modal */
+  const modal = $('#settingsModal');
+  function openSettings(){
+    if(!DB.user) return;
+    $('#setName').value = DB.user.name || '';
+    $('#setBirth').value = DB.user.birthDate || '';
+    $('#setGender').value = DB.user.gender || 'male';
+    $('#setLE').value = DB.user.lifeExpectancy || 80;
+    $('#setCountry').value = DB.user.country || '';
+    $('#setErr').classList.add('hidden');
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+  function closeSettings(){
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  $('#settingsBtn').addEventListener('click', openSettings);
+  $('#closeSettings').addEventListener('click', closeSettings);
+  modal.addEventListener('click', e => { if(e.target === modal) closeSettings(); });
+
+  $('#setForm').addEventListener('submit', e => {
+    e.preventDefault();
+    const p = readProfile('set');
+    if(!p){ flash($('#setErr')); return; }
+    DB.user = p;
+    saveDB();
+    $('#greetName').textContent = p.name;
+    ST = calcStats();
+    buildWeeks();
+    renderSubs();
+    renderMiles();
+    renderGoals();
+    tick();
+    closeSettings();
+  });
+
+  $('#resetBtn').addEventListener('click', () => {
+    if(!window.confirm(t('reset_confirm'))) return;
+    localStorage.removeItem(KEY);
+    window.location.reload();
+  });
+}
+
+/* ---------- INIT ---------- */
+(function init(){
+  DB = loadDB();
+  lang = (DB.settings && DB.settings.lang === 'en') ? 'en' : 'ar';
+  const todayISO = new Date().toISOString().slice(0, 10);
+  $('#obBirth').setAttribute('max', todayISO);
+  $('#mDate').setAttribute('max', todayISO);
+  applyI18n();
+  wire();
+  setMoodUI();
+  rotateQuote(true);
+  initStars();
+  if(DB.user){ enterApp(); startTicker(); }
+  setInterval(() => rotateQuote(), 9000);
+})();
+/*__END__*/
+</script>
+</body>
+</html>

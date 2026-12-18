@@ -1,0 +1,771 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Batch Photo Editor — Ultra</title>
+  <style>
+    :root{--bg:#f6f7f9;--card:#fff;--text:#1a1a1a;--muted:#666;--border:#e2e5ea;--accent:#2563eb;--danger:#dc2626;--input-bg:#fff}
+    @media (prefers-color-scheme:dark){:root{--bg:#0f1115;--card:#1a1d24;--text:#e8eaed;--muted:#9aa0a6;--border:#2a2f38;--accent:#4f8cff;--danger:#ef4444;--input-bg:#0f1115}}
+    *{box-sizing:border-box}
+    body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);max-width:1040px;margin:0 auto;padding:24px 16px 60px}
+    h1{margin:0 0 6px;font-size:24px}
+    .sub{color:var(--muted);margin:0 0 18px;font-size:13px}
+    .drop-zone{border:2px dashed var(--border);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--card);margin-bottom:14px;transition:border-color .2s,background .2s}
+    .drop-zone:hover,.drop-zone.drag-over{border-color:var(--accent);background:rgba(37,99,235,.06)}
+    .drop-zone .big{font-size:15px;font-weight:600;margin-bottom:4px}
+    .drop-zone .small{font-size:12px;color:var(--muted)}
+    .layout{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    @media(max-width:780px){.layout{grid-template-columns:1fr}}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:10px}
+    .card h3{margin:0 0 8px;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--muted)}
+    details.card summary{cursor:pointer;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);outline:none;list-style:none}
+    details.card summary::-webkit-details-marker{display:none}
+    details.card summary::before{content:"▸ ";display:inline-block}
+    details.card[open] summary::before{content:"▾ "}
+    details.card[open] summary{margin-bottom:10px}
+    .field{display:flex;align-items:center;gap:8px;margin-bottom:7px;flex-wrap:wrap;font-size:13px}
+    .field label{min-width:88px;color:var(--muted)}
+    .field input[type=number],.field input[type=text],.field select{padding:5px 8px;border:1px solid var(--border);border-radius:6px;background:var(--input-bg);color:var(--text);font-size:13px}
+    .field input[type=number]{width:76px}
+    .field input[type=text]{width:170px}
+    .field input[type=color]{width:40px;height:26px;padding:0;border:1px solid var(--border);border-radius:6px;background:none}
+    .field input[type=range]{flex:1;min-width:110px}
+    .field .val{font-size:12px;color:var(--muted);min-width:42px;text-align:right}
+    .radio-row{display:flex;gap:12px;flex-wrap:wrap;font-size:13px}
+    .radio-row label{display:inline-flex;align-items:center;gap:4px}
+    .preview-box{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:12px;min-height:220px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px}
+    .preview-box img{max-width:100%;max-height:340px;border-radius:6px;display:block}
+    .preview-box .empty{color:var(--muted);font-size:13px;text-align:center}
+    .preview-box .caption{font-size:12px;color:var(--muted);text-align:center}
+    .actions{display:flex;gap:10px;margin:14px 0}
+    button{padding:9px 16px;border-radius:8px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:13px;font-weight:500;cursor:pointer;transition:all .15s}
+    button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}
+    button.primary:hover:not(:disabled){filter:brightness(1.08)}
+    button:disabled{opacity:.45;cursor:not-allowed}
+    button:not(:disabled):hover{background:rgba(37,99,235,.08)}
+    button.primary:not(:disabled):hover{background:var(--accent)}
+    .progress-wrap{margin:10px 0;display:none}
+    .progress-wrap.active{display:block}
+    .progress-track{height:8px;background:var(--border);border-radius:4px;overflow:hidden}
+    .progress-bar{height:100%;background:var(--accent);width:0%;transition:width .15s}
+    .status{font-size:13px;color:var(--muted);margin-top:8px;min-height:18px}
+    .status.error{color:var(--danger)}
+    .pill{display:inline-block;background:var(--accent);color:#fff;font-size:10px;padding:2px 7px;border-radius:10px;margin-left:6px;text-transform:none;letter-spacing:0}
+    code{background:var(--border);padding:1px 5px;border-radius:4px;font-size:11px}
+    .hint{font-size:12px;color:var(--muted);margin:6px 0 0}
+  </style>
+</head>
+<body>
+  <style>
+    .home-pill{position:fixed;top:14px;right:14px;z-index:99;display:inline-flex;align-items:center;gap:5px;
+      padding:7px 13px;border-radius:10px;background:var(--card);border:1px solid var(--border);
+      color:var(--text);text-decoration:none;font-size:13px;font-weight:500;
+      box-shadow:0 2px 10px rgba(0,0,0,.12);transition:border-color .15s,color .15s}
+    .home-pill:hover{border-color:var(--accent);color:var(--accent)}
+  </style>
+  <a class="home-pill" href="index.html" title="Back to Gratool hub" aria-label="Back to Gratool hub">⌂ Hub</a>
+  <h1>Batch Photo Editor <span style="font-size:13px;color:var(--muted);font-weight:400">Ultra</span></h1>
+  <p class="sub">Crop, scale, flip, rotate, filter, tint, watermark, rename — for many photos at once. ZIPs keep folder structure. 100% local.</p>
+
+  <div class="drop-zone" id="dropZone">
+    <div class="big">Drop photos or ZIP files here</div>
+    <div class="small">or click to select — JPG, PNG, WebP, GIF, BMP, ZIP (with folders) — multiple ZIPs OK</div>
+    <input id="files" type="file" accept="image/*,.zip,application/zip" multiple hidden>
+  </div>
+
+  <div class="layout">
+    <div>
+      <div class="preview-box" id="previewBox">
+        <div class="empty" id="previewEmpty">Preview will appear here</div>
+        <img id="previewImg" style="display:none" alt="Preview">
+        <div class="caption" id="previewCaption"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3>Mode</h3>
+        <div class="radio-row">
+          <label><input type="radio" name="mode" value="crop" checked> Crop to exact size</label>
+          <label><input type="radio" name="mode" value="scale"> Scale by percentage</label>
+        </div>
+        <div id="cropFields" style="margin-top:10px">
+          <div class="field"><label>Width</label><input type="number" id="width" value="1200" min="1"></div>
+          <div class="field"><label>Height</label><input type="number" id="height" value="1200" min="1"></div>
+        </div>
+        <div id="scaleFields" style="margin-top:10px;display:none">
+          <div class="field"><label>Scale %</label><input type="number" id="scalePct" value="150" min="1" max="1000"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Transform</h3>
+        <div class="field">
+          <label>Rotation</label>
+          <select id="rotation">
+            <option value="0">0°</option>
+            <option value="90">90° clockwise</option>
+            <option value="180">180°</option>
+            <option value="270">270° clockwise</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Flip</label>
+          <label><input type="checkbox" id="flipH"> Horizontal</label>
+          <label><input type="checkbox" id="flipV"> Vertical</label>
+        </div>
+      </div>
+
+      <details class="card" open>
+        <summary>Filters</summary>
+        <div class="field"><label>Brightness</label><input type="range" id="brightness" min="0" max="200" value="100"><span class="val" id="brightnessVal">100%</span></div>
+        <div class="field"><label>Contrast</label><input type="range" id="contrast" min="0" max="200" value="100"><span class="val" id="contrastVal">100%</span></div>
+        <div class="field"><label>Saturation</label><input type="range" id="saturation" min="0" max="200" value="100"><span class="val" id="saturationVal">100%</span></div>
+        <div class="field"><label>Grayscale</label><input type="range" id="grayscale" min="0" max="100" value="0"><span class="val" id="grayscaleVal">0%</span></div>
+        <div class="field"><label>Sepia</label><input type="range" id="sepia" min="0" max="100" value="0"><span class="val" id="sepiaVal">0%</span></div>
+        <div class="field"><label>Blur</label><input type="range" id="blur" min="0" max="10" step="0.5" value="0"><span class="val" id="blurVal">0px</span></div>
+      </details>
+
+      <details class="card">
+        <summary>Color tint</summary>
+        <div class="field"><label><input type="checkbox" id="tintEnabled"> Enable</label></div>
+        <div class="field"><label>Color</label><input type="color" id="tintColor" value="#ff6a00"></div>
+        <div class="field"><label>Intensity</label><input type="number" id="tintOpacity" value="30" min="0" max="100">%</div>
+        <div class="field"><label>Blend</label>
+          <select id="tintBlend">
+            <option value="source-over">Normal</option>
+            <option value="multiply">Multiply</option>
+            <option value="screen">Screen</option>
+            <option value="overlay">Overlay</option>
+            <option value="color">Color</option>
+          </select>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Watermark</summary>
+        <div class="field"><label><input type="checkbox" id="wmEnabled"> Enable</label></div>
+        <div class="field"><label>Text</label><input type="text" id="wmText" value="© example"></div>
+        <div class="field"><label>Color</label><input type="color" id="wmColor" value="#ffffff"></div>
+        <div class="field"><label>Opacity</label><input type="number" id="wmOpacity" value="70" min="0" max="100">%</div>
+        <div class="field"><label>Size</label><input type="number" id="wmSize" value="6" min="1" max="30">%</div>
+        <div class="field"><label>Position</label>
+          <select id="wmPosition">
+            <option value="bottom-right" selected>Bottom right</option>
+            <option value="bottom-center">Bottom center</option>
+            <option value="bottom-left">Bottom left</option>
+            <option value="middle-right">Middle right</option>
+            <option value="center">Center</option>
+            <option value="middle-left">Middle left</option>
+            <option value="top-right">Top right</option>
+            <option value="top-center">Top center</option>
+            <option value="top-left">Top left</option>
+          </select>
+        </div>
+      </details>
+
+      <details class="card">
+        <summary>Filename</summary>
+        <div class="field"><label>Pattern</label><input type="text" id="namePattern" placeholder="{name}_edited"></div>
+        <p class="hint">Tokens: <code>{name}</code> original, <code>{index}</code> 001, <code>{date}</code> 2026-12-18, <code>{w}</code>/<code>{h}</code> output dims. Leave empty to keep original name (replaces original in ZIP).</p>
+      </details>
+
+      <details class="card">
+        <summary>Output</summary>
+        <div class="field"><label><input type="checkbox" id="keepFormat" checked> Keep each photo's original format</label></div>
+        <div class="field"><label>Fallback</label>
+          <select id="format">
+            <option value="image/jpeg">JPEG</option>
+            <option value="image/png">PNG</option>
+            <option value="image/webp">WebP</option>
+          </select>
+        </div>
+        <div class="field"><label>Quality</label><input type="number" id="quality" value="0.92" min="0.1" max="1" step="0.01"></div>
+      </details>
+
+      <details class="card">
+        <summary>Presets <span class="pill">beta</span></summary>
+        <div class="field"><label>Name</label><input type="text" id="presetName" placeholder="My preset"></div>
+        <div class="field">
+          <button id="savePreset">Save</button>
+          <button id="loadPreset">Load</button>
+          <button id="resetAll">Reset all</button>
+        </div>
+        <div class="field">
+          <label>Saved</label>
+          <select id="presetSelect" style="flex:1"><option value="">— none —</option></select>
+          <button id="deletePreset">Delete</button>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button id="run" class="primary">Process &amp; Download ZIP</button>
+    <button id="cancel" disabled>Cancel</button>
+  </div>
+
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+  </div>
+  <div class="status" id="status"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+    const dropZone = $('dropZone'), filesInput = $('files');
+    const previewImg = $('previewImg'), previewEmpty = $('previewEmpty'), previewCaption = $('previewCaption');
+    const runButton = $('run'), cancelButton = $('cancel');
+    const progressWrap = $('progressWrap'), progressBar = $('progressBar');
+    const statusEl = $('status');
+
+    let selectedFiles = [];
+    let cancelFlag = false, running = false;
+    let previewTimer = null;
+    let previewCache = { key: '', source: null, name: '' };
+
+    // ---- Mode switching ----
+    document.querySelectorAll('input[name=mode]').forEach(r => {
+      r.addEventListener('change', () => {
+        const mode = document.querySelector('input[name=mode]:checked').value;
+        $('cropFields').style.display = mode === 'crop' ? '' : 'none';
+        $('scaleFields').style.display = mode === 'scale' ? '' : 'none';
+        schedulePreview();
+      });
+    });
+
+    // ---- Range value displays ----
+    const ranges = [
+      ['brightness','brightnessVal', v => v + '%'],
+      ['contrast','contrastVal', v => v + '%'],
+      ['saturation','saturationVal', v => v + '%'],
+      ['grayscale','grayscaleVal', v => v + '%'],
+      ['sepia','sepiaVal', v => v + '%'],
+      ['blur','blurVal', v => v + 'px'],
+    ];
+    ranges.forEach(([id, valId, fmt]) => {
+      const el = $(id);
+      el.addEventListener('input', () => { $(valId).textContent = fmt(el.value); schedulePreview(); });
+    });
+
+    // ---- Any input triggers preview ----
+    ['width','height','scalePct','rotation','flipH','flipV','tintEnabled','tintColor','tintOpacity','tintBlend',
+     'wmEnabled','wmText','wmColor','wmOpacity','wmSize','wmPosition','namePattern','keepFormat','format','quality']
+      .forEach(id => { const el = $(id); if (el) el.addEventListener('input', schedulePreview); });
+
+    // ---- File selection ----
+    dropZone.addEventListener('click', () => filesInput.click());
+    filesInput.addEventListener('change', () => handleFiles([...filesInput.files]));
+    ['dragenter','dragover'].forEach(ev => dropZone.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dropZone.classList.add('drag-over');
+    }));
+    ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => {
+      e.preventDefault(); e.stopPropagation(); dropZone.classList.remove('drag-over');
+    }));
+    dropZone.addEventListener('drop', e => {
+      const files = [...(e.dataTransfer.files || [])];
+      if (files.length) handleFiles(files);
+    });
+
+    function isZipFile(f){ return /\.zip$/i.test(f.name) || f.type === 'application/zip' || f.type === 'application/x-zip-compressed'; }
+    function isImageFile(f){ return (f.type && f.type.startsWith('image/')) || /\.(jpe?g|png|gif|webp|bmp)$/i.test(f.name); }
+
+    function handleFiles(files) {
+      selectedFiles = files;
+      updateSelectionInfo();
+      schedulePreview();
+    }
+
+    function updateSelectionInfo() {
+      const zips = selectedFiles.filter(isZipFile);
+      const images = selectedFiles.filter(isImageFile);
+      let msg = '';
+      if (images.length) msg += `${images.length} image${images.length>1?'s':''}`;
+      if (zips.length) msg += (msg ? ' + ' : '') + `${zips.length} ZIP${zips.length>1?'s':''}`;
+      if (!msg) msg = 'No files selected';
+      previewCaption.textContent = msg;
+    }
+
+    // ---- Preview ----
+    function schedulePreview() { clearTimeout(previewTimer); previewTimer = setTimeout(renderPreview, 180); }
+    function filesKey() { return selectedFiles.map(f => `${f.name}:${f.size}:${f.lastModified||0}`).join('|'); }
+
+    async function renderPreview() {
+      const key = filesKey();
+      if (previewCache.key !== key) {
+        previewCache = { key, source: null, name: '' };
+        for (const f of selectedFiles) {
+          if (isImageFile(f)) { previewCache.source = f; previewCache.name = f.name; break; }
+          if (isZipFile(f)) {
+            try {
+              const zip = await JSZip.loadAsync(f);
+              const entry = Object.values(zip.files).find(e => !e.dir && /\.(jpe?g|png|gif|webp|bmp)$/i.test(e.name));
+              if (entry) {
+                const blob = await entry.async('blob');
+                previewCache.source = new File([blob], entry.name.split('/').pop(), { type: blob.type || 'image/jpeg' });
+                previewCache.name = entry.name;
+                break;
+              }
+            } catch (e) { console.error('Zip preview failed', e); }
+          }
+        }
+      }
+      const src = previewCache.source;
+      if (!src) {
+        previewImg.style.display = 'none';
+        previewEmpty.style.display = '';
+        previewEmpty.textContent = selectedFiles.length ? 'No image found to preview' : 'Preview will appear here';
+        return;
+      }
+      try {
+        const opts = readOptions();
+        const result = await processImage(src, opts, { mime: 'image/jpeg', ext: 'jpg' }, true);
+        previewImg.src = result.dataUrl;
+        previewImg.style.display = '';
+        previewEmpty.style.display = 'none';
+      } catch (e) {
+        console.error('Preview failed', e);
+        previewImg.style.display = 'none';
+        previewEmpty.style.display = '';
+        previewEmpty.textContent = 'Preview failed: ' + e.message;
+      }
+    }
+
+    // ---- Read options ----
+    function readOptions() {
+      const mode = document.querySelector('input[name=mode]:checked').value;
+      return {
+        mode,
+        targetW: Math.max(1, parseInt($('width').value, 10) || 1200),
+        targetH: Math.max(1, parseInt($('height').value, 10) || 1200),
+        scalePct: Math.max(1, parseFloat($('scalePct').value) || 150),
+        rotation: parseInt($('rotation').value, 10) || 0,
+        flipH: $('flipH').checked,
+        flipV: $('flipV').checked,
+        brightness: parseFloat($('brightness').value) / 100,
+        contrast: parseFloat($('contrast').value) / 100,
+        saturation: parseFloat($('saturation').value) / 100,
+        grayscale: parseFloat($('grayscale').value) / 100,
+        sepia: parseFloat($('sepia').value) / 100,
+        blur: parseFloat($('blur').value) || 0,
+        tintEnabled: $('tintEnabled').checked,
+        tintColor: $('tintColor').value,
+        tintOpacity: parseFloat($('tintOpacity').value) || 0,
+        tintBlend: $('tintBlend').value,
+        wmEnabled: $('wmEnabled').checked,
+        wmText: $('wmText').value,
+        wmColor: $('wmColor').value,
+        wmOpacity: parseFloat($('wmOpacity').value) || 70,
+        wmSize: parseFloat($('wmSize').value) || 6,
+        wmPosition: $('wmPosition').value,
+        namePattern: $('namePattern').value,
+        keepFormat: $('keepFormat').checked,
+        format: $('format').value,
+        quality: Math.min(1, Math.max(0.1, parseFloat($('quality').value) || 0.92)),
+      };
+    }
+
+    function buildFilterString(o) {
+      const p = [];
+      if (o.brightness !== 1) p.push(`brightness(${o.brightness})`);
+      if (o.contrast !== 1) p.push(`contrast(${o.contrast})`);
+      if (o.saturation !== 1) p.push(`saturate(${o.saturation})`);
+      if (o.grayscale > 0) p.push(`grayscale(${o.grayscale})`);
+      if (o.sepia > 0) p.push(`sepia(${o.sepia})`);
+      if (o.blur > 0) p.push(`blur(${o.blur}px)`);
+      return p.length ? p.join(' ') : 'none';
+    }
+
+    // ---- Image loading ----
+    function loadImage(file) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+        img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not load ' + (file.name || 'image'))); };
+        img.src = url;
+      });
+    }
+
+    async function getImage(file) {
+      if (typeof createImageBitmap === 'function') {
+        try { return await createImageBitmap(file, { imageOrientation: 'from-image' }); }
+        catch {}
+      }
+      return loadImage(file);
+    }
+
+    // ---- Core processor ----
+    async function processImage(file, o, fmtInfo, previewOnly = false) {
+      const img = await getImage(file);
+      const imgW = img.width, imgH = img.height;
+
+      let outW, outH;
+      if (o.mode === 'crop') { outW = o.targetW; outH = o.targetH; }
+      else { outW = Math.max(1, Math.round(imgW * o.scalePct / 100)); outH = Math.max(1, Math.round(imgH * o.scalePct / 100)); }
+
+      const rot = ((o.rotation % 360) + 360) % 360;
+      const swap = rot === 90 || rot === 270;
+      const canvasW = swap ? outH : outW;
+      const canvasH = swap ? outW : outH;
+
+      if (canvasW * canvasH > 150_000_000) {
+        if (typeof img.close === 'function') img.close();
+        throw new Error(`Output too large: ${canvasW}x${canvasH}`);
+      }
+
+      const canvas = document.createElement('canvas');
+      canvas.width = canvasW; canvas.height = canvasH;
+      const ctx = canvas.getContext('2d');
+
+      if (fmtInfo.mime === 'image/jpeg' || fmtInfo.mime === 'image/webp') {
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvasW, canvasH);
+      }
+
+      ctx.filter = buildFilterString(o);
+      ctx.save();
+      ctx.translate(canvasW / 2, canvasH / 2);
+      ctx.rotate(rot * Math.PI / 180);
+      ctx.scale(o.flipH ? -1 : 1, o.flipV ? -1 : 1);
+      ctx.translate(-outW / 2, -outH / 2);
+
+      if (o.mode === 'crop') {
+        const s = Math.max(outW / imgW, outH / imgH);
+        const sw = outW / s, sh = outH / s;
+        const sx = (imgW - sw) / 2, sy = (imgH - sh) / 2;
+        ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outW, outH);
+      } else {
+        ctx.drawImage(img, 0, 0, outW, outH);
+      }
+      ctx.restore();
+      ctx.filter = 'none';
+
+      if (o.tintEnabled && o.tintOpacity > 0) {
+        ctx.save();
+        ctx.globalCompositeOperation = o.tintBlend;
+        ctx.globalAlpha = Math.min(1, Math.max(0, o.tintOpacity / 100));
+        ctx.fillStyle = o.tintColor;
+        ctx.fillRect(0, 0, canvasW, canvasH);
+        ctx.restore();
+      }
+
+      if (o.wmEnabled && o.wmText) drawWatermark(ctx, canvasW, canvasH, o);
+
+      if (typeof img.close === 'function') img.close();
+
+      if (previewOnly) {
+        const scale = Math.min(1, 1000 / Math.max(canvasW, canvasH));
+        if (scale < 1) {
+          const pc = document.createElement('canvas');
+          pc.width = Math.round(canvasW * scale);
+          pc.height = Math.round(canvasH * scale);
+          const pctx = pc.getContext('2d');
+          if (fmtInfo.mime === 'image/jpeg' || fmtInfo.mime === 'image/webp') {
+            pctx.fillStyle = '#fff';
+            pctx.fillRect(0, 0, pc.width, pc.height);
+          }
+          pctx.drawImage(canvas, 0, 0, pc.width, pc.height);
+          return { dataUrl: pc.toDataURL('image/jpeg', 0.85) };
+        }
+        return { dataUrl: canvas.toDataURL('image/jpeg', 0.85) };
+      }
+
+      const blob = await new Promise((resolve, reject) => {
+        canvas.toBlob(b => b ? resolve(b) : reject(new Error('Export failed')), fmtInfo.mime, o.quality);
+      });
+      return { blob, width: canvasW, height: canvasH };
+    }
+
+    function drawWatermark(ctx, W, H, o) {
+      ctx.save();
+      ctx.globalAlpha = Math.min(1, Math.max(0, o.wmOpacity / 100));
+      ctx.fillStyle = o.wmColor;
+      const fs = Math.max(10, Math.round(Math.min(W, H) * o.wmSize / 100));
+      ctx.font = `bold ${fs}px system-ui, sans-serif`;
+      const textH = fs, pad = fs * 0.4;
+      let x, y, align;
+      const p = o.wmPosition;
+      if (p.startsWith('top')) y = pad + textH / 2;
+      else if (p.startsWith('middle') || p === 'center') y = H / 2;
+      else y = H - pad - textH / 2;
+      if (p.endsWith('left')) { x = pad; align = 'left'; }
+      else if (p.endsWith('right')) { x = W - pad; align = 'right'; }
+      else { x = W / 2; align = 'center'; }
+      ctx.textAlign = align; ctx.textBaseline = 'middle';
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = fs * 0.15;
+      ctx.shadowOffsetX = 1; ctx.shadowOffsetY = 1;
+      ctx.fillText(o.wmText, x, y);
+      ctx.restore();
+    }
+
+    // ---- Filename logic ----
+    function chooseFormat(path, o) {
+      const fallback = { mime: o.format, ext: o.format === 'image/png' ? 'png' : o.format === 'image/webp' ? 'webp' : 'jpg' };
+      if (!o.keepFormat) return fallback;
+      const l = path.toLowerCase();
+      if (/\.jpe?g$/.test(l)) return { mime: 'image/jpeg', ext: 'jpg' };
+      if (/\.png$/.test(l)) return { mime: 'image/png', ext: 'png' };
+      if (/\.webp$/.test(l)) return { mime: 'image/webp', ext: 'webp' };
+      return fallback; // gif/bmp/etc. converted to fallback
+    }
+
+    function formatBaseName(base, index, o, outW, outH) {
+      const pat = o.namePattern;
+      if (!pat) return base;
+      const d = new Date();
+      const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      return pat
+        .replace(/\{name\}/g, base)
+        .replace(/\{index\}/g, String(index).padStart(3, '0'))
+        .replace(/\{date\}/g, dateStr)
+        .replace(/\{w\}/g, String(outW))
+        .replace(/\{h\}/g, String(outH));
+    }
+
+    function uniquePath(path, used) {
+      if (!used.has(path)) return path;
+      const sIdx = path.lastIndexOf('/'), dIdx = path.lastIndexOf('.');
+      let base, ext;
+      if (dIdx > sIdx) { base = path.slice(0, dIdx); ext = path.slice(dIdx); }
+      else { base = path; ext = ''; }
+      let i = 1;
+      while (used.has(`${base}-${i}${ext}`)) i++;
+      return `${base}-${i}${ext}`;
+    }
+
+    // ---- Main processing ----
+    async function processAll(o) {
+      const zips = selectedFiles.filter(isZipFile);
+      const images = selectedFiles.filter(isImageFile);
+
+      const work = [];
+      for (const f of images) work.push({ source: f, path: f.name, isImg: true });
+      for (const z of zips) {
+        try {
+          const zip = await JSZip.loadAsync(z);
+          for (const entry of Object.values(zip.files)) {
+            if (entry.dir) continue;
+            const isImg = /\.(jpe?g|png|gif|webp|bmp)$/i.test(entry.name);
+            work.push({ source: entry, path: entry.name, isImg });
+          }
+        } catch (e) { console.error('Zip read failed', z.name, e); }
+      }
+
+      const outputZip = new JSZip();
+      const used = new Set();
+      let processed = 0, copied = 0;
+      const failed = [];
+
+      progressWrap.classList.add('active');
+
+      for (let i = 0; i < work.length; i++) {
+        if (cancelFlag) break;
+        const item = work[i];
+        const pct = Math.round(((i + 1) / work.length) * 100);
+        progressBar.style.width = pct + '%';
+        statusEl.textContent = `Processing ${i + 1} / ${work.length} (${pct}%): ${item.path}`;
+
+        try {
+          if (item.isImg) {
+            let blob;
+            if (item.source instanceof File) blob = item.source;
+            else blob = await item.source.async('blob');
+
+            const filename = item.path.split('/').pop();
+            const file = blob instanceof File ? blob : new File([blob], filename, { type: blob.type || 'image/jpeg' });
+
+            const fmtInfo = chooseFormat(item.path, o);
+            const { blob: outBlob, width: outW, height: outH } = await processImage(file, o, fmtInfo);
+
+            const parts = item.path.split('/');
+            parts.pop();
+            const dir = parts.length ? parts.join('/') + '/' : '';
+            const baseName = filename.replace(/\.[^.]+$/, '');
+            const newBase = formatBaseName(baseName, processed + 1, o, outW, outH);
+            let newPath = dir + newBase + '.' + fmtInfo.ext;
+            newPath = uniquePath(newPath, used);
+            used.add(newPath);
+
+            outputZip.file(newPath, outBlob);
+            processed++;
+          } else {
+            let data;
+            if (item.source instanceof File) data = await item.source.arrayBuffer();
+            else data = await item.source.async('arraybuffer');
+            let newPath = uniquePath(item.path, used);
+            used.add(newPath);
+            outputZip.file(newPath, data);
+            copied++;
+          }
+        } catch (e) {
+          console.error('Failed:', item.path, e);
+          failed.push(item.path);
+          try {
+            let data;
+            if (item.source instanceof File) data = await item.source.arrayBuffer();
+            else data = await item.source.async('arraybuffer');
+            let newPath = uniquePath(item.path, used);
+            used.add(newPath);
+            outputZip.file(newPath, data);
+            copied++;
+          } catch (ce) { console.error('Copy failed:', item.path, ce); }
+        }
+      }
+
+      if (cancelFlag) return null;
+
+      statusEl.textContent = 'Creating ZIP...';
+      const zipBlob = await outputZip.generateAsync({ type: 'blob' });
+      return { zipBlob, processed, copied, failed };
+    }
+
+    // ---- Run / Cancel ----
+    function buildOutputZipName() {
+      if (selectedFiles.length === 1 && isZipFile(selectedFiles[0])) {
+        return 'edited-' + selectedFiles[0].name.replace(/\.zip$/i, '') + '.zip';
+      }
+      return 'edited-photos.zip';
+    }
+
+    runButton.addEventListener('click', async () => {
+      if (running) return;
+      const o = readOptions();
+      if (o.mode === 'crop' && (!o.targetW || !o.targetH)) { alert('Enter valid width and height.'); return; }
+      if (o.mode === 'scale' && (!o.scalePct || o.scalePct <= 0)) { alert('Enter a valid scale %.'); return; }
+      if (!selectedFiles.length) { alert('Select photos or ZIP files first.'); return; }
+      if (!window.JSZip) { alert('ZIP library failed to load.'); return; }
+
+      running = true; cancelFlag = false;
+      runButton.disabled = true; cancelButton.disabled = false;
+      progressBar.style.width = '0%';
+      progressWrap.classList.add('active');
+      statusEl.classList.remove('error');
+      statusEl.textContent = 'Starting...';
+
+      try {
+        const res = await processAll(o);
+        if (!res) {
+          statusEl.textContent = 'Cancelled.';
+          progressWrap.classList.remove('active');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(res.zipBlob);
+        a.download = buildOutputZipName();
+        document.body.appendChild(a); a.click(); a.remove();
+        URL.revokeObjectURL(a.href);
+
+        let msg = `✓ Done. Processed ${res.processed} image${res.processed===1?'':'s'}`;
+        if (res.copied) msg += `, copied ${res.copied} other file${res.copied===1?'':'s'}`;
+        if (res.failed.length) msg += `. Failed: ${res.failed.length}`;
+        statusEl.textContent = msg;
+        if (res.failed.length) statusEl.classList.add('error');
+      } catch (e) {
+        console.error(e);
+        statusEl.textContent = 'Error: ' + e.message;
+        statusEl.classList.add('error');
+      } finally {
+        running = false;
+        runButton.disabled = false;
+        cancelButton.disabled = true;
+        progressWrap.classList.remove('active');
+      }
+    });
+
+    cancelButton.addEventListener('click', () => {
+      cancelFlag = true;
+      statusEl.textContent = 'Cancelling...';
+    });
+
+    document.addEventListener('keydown', e => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && !runButton.disabled) runButton.click();
+    });
+
+    // ---- Presets ----
+    const PRESET_KEY = 'batch-photo-editor-presets-v1';
+    const readPresets = () => { try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); } catch { return {}; } };
+    const writePresets = p => localStorage.setItem(PRESET_KEY, JSON.stringify(p));
+
+    function getPresetFields() {
+      return {
+        mode: document.querySelector('input[name=mode]:checked').value,
+        width: $('width').value, height: $('height').value, scalePct: $('scalePct').value,
+        rotation: $('rotation').value, flipH: $('flipH').checked, flipV: $('flipV').checked,
+        brightness: $('brightness').value, contrast: $('contrast').value,
+        saturation: $('saturation').value, grayscale: $('grayscale').value,
+        sepia: $('sepia').value, blur: $('blur').value,
+        tintEnabled: $('tintEnabled').checked, tintColor: $('tintColor').value,
+        tintOpacity: $('tintOpacity').value, tintBlend: $('tintBlend').value,
+        wmEnabled: $('wmEnabled').checked, wmText: $('wmText').value,
+        wmColor: $('wmColor').value, wmOpacity: $('wmOpacity').value,
+        wmSize: $('wmSize').value, wmPosition: $('wmPosition').value,
+        namePattern: $('namePattern').value, keepFormat: $('keepFormat').checked,
+        format: $('format').value, quality: $('quality').value,
+      };
+    }
+
+    function setPresetFields(p) {
+      const r = document.querySelector(`input[name=mode][value="${p.mode}"]`);
+      if (r) { r.checked = true; r.dispatchEvent(new Event('change')); }
+      ['width','height','scalePct','rotation','brightness','contrast','saturation','grayscale','sepia','blur',
+       'tintColor','tintOpacity','tintBlend','wmText','wmColor','wmOpacity','wmSize','wmPosition',
+       'namePattern','format','quality'].forEach(k => { if (p[k] !== undefined) $(k).value = p[k]; });
+      $('flipH').checked = !!p.flipH; $('flipV').checked = !!p.flipV;
+      $('tintEnabled').checked = !!p.tintEnabled; $('wmEnabled').checked = !!p.wmEnabled;
+      $('keepFormat').checked = !!p.keepFormat;
+      $('brightnessVal').textContent = p.brightness + '%';
+      $('contrastVal').textContent = p.contrast + '%';
+      $('saturationVal').textContent = p.saturation + '%';
+      $('grayscaleVal').textContent = p.grayscale + '%';
+      $('sepiaVal').textContent = p.sepia + '%';
+      $('blurVal').textContent = p.blur + 'px';
+      schedulePreview();
+    }
+
+    function refreshPresetList() {
+      const presets = readPresets();
+      const sel = $('presetSelect');
+      const cur = sel.value;
+      sel.innerHTML = '<option value="">— none —</option>';
+      Object.keys(presets).sort().forEach(name => {
+        const o = document.createElement('option');
+        o.value = name; o.textContent = name;
+        sel.appendChild(o);
+      });
+      if (cur && presets[cur]) sel.value = cur;
+    }
+
+    $('savePreset').addEventListener('click', () => {
+      const name = ($('presetName').value || '').trim();
+      if (!name) { alert('Enter a preset name.'); return; }
+      const presets = readPresets();
+      presets[name] = getPresetFields();
+      writePresets(presets);
+      refreshPresetList();
+      $('presetSelect').value = name;
+    });
+    $('loadPreset').addEventListener('click', () => {
+      const name = $('presetSelect').value;
+      if (!name) { alert('Pick a preset.'); return; }
+      const p = readPresets()[name];
+      if (p) { setPresetFields(p); $('presetName').value = name; }
+    });
+    $('deletePreset').addEventListener('click', () => {
+      const name = $('presetSelect').value;
+      if (!name) return;
+      const presets = readPresets();
+      delete presets[name];
+      writePresets(presets);
+      refreshPresetList();
+    });
+    $('resetAll').addEventListener('click', () => { if (confirm('Reset all settings?')) location.reload(); });
+
+    refreshPresetList();
+  })();
+  </script>
+</body>
+</html>

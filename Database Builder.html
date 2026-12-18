@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Database Builder</title>
+<meta name="claude:search" content="A beginner-friendly visual database builder. You name a database, work in floating movable windows, drag table tiles on a diagram and connect their rows, add sample rows in six steps, test it live by attacking it with bad data and asking questions, then copy or download a complete SQL script for MySQL, PostgreSQL, SQLite or SQL Server, with instructions for running it in a SQL editor or terminal.">
+<style>
+:root{color-scheme:dark;--bg:#0a101c;--card:#111a2b;--text:#e8eef9;--muted:#8fa0ba;--line:#24344f;--accent:#38d5c0;--on:#052420;--soft:#182742;--bad:#ff6f7e;--code:#0b1322;--codetext:#c7d5ec}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,sans-serif}
+main{max-width:960px;margin:0 auto;padding:20px 16px 60px}
+h1{margin:0;font-size:24px}h2{margin:0 0 4px;font-size:19px}h3{margin:0 0 8px;font-size:15px}
+p{margin:4px 0 12px}.muted{color:var(--muted)}
+button,input,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+button{cursor:pointer}button:hover{border-color:var(--accent)}
+button.main,nav button[aria-current]{background:var(--accent);color:var(--on);border-color:var(--accent)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=checkbox]{accent-color:var(--accent)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:end}
+label{display:flex;flex-direction:column;gap:3px;font-size:13px;color:var(--muted)}
+label input,label select{color:var(--text);font-size:15px}
+label.check{flex-direction:row;align-items:center;gap:6px;padding-bottom:8px;color:var(--text)}
+.col{border-top:1px solid var(--line);padding:10px 0}
+.chip{background:var(--soft);border-radius:8px;padding:6px 10px;font-size:13px;display:inline-block}
+.scroll{overflow-x:auto}table{border-collapse:collapse}th,td{padding:3px 4px;text-align:left;font-size:13px}td input,td select{width:150px}
+.errors{border-color:var(--bad)}.errors li{color:var(--bad)}
+pre{background:var(--code);color:var(--codetext);border-radius:10px;padding:14px;overflow:auto;max-height:520px;font:13px/1.55 ui-monospace,Menlo,Consolas,monospace}
+.foot{display:flex;justify-content:space-between;margin-top:8px}
+svg text{fill:var(--text);font:12px system-ui,sans-serif}svg .t{font-weight:700}svg .box{fill:var(--card);stroke:var(--line)}svg .head{fill:var(--soft)}.wire path{fill:none;stroke:var(--accent);stroke-width:1.6}.wire circle{fill:var(--accent)}
+textarea{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px;width:100%}textarea.code{font:13px ui-monospace,Menlo,Consolas,monospace}
+.tools{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.ln{cursor:pointer}.ln:hover,.ln.on{background:#ffffff1f}
+.result{border-top:1px solid var(--line);padding:8px 0}.result td,.result th{border-bottom:1px solid var(--line);padding:4px 10px}
+[hidden]{display:none!important}
+body{height:100vh;display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+button,input,select{font-size:12px;padding:5px 8px}.card{background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;margin:0;padding:10px 12px}h2{font-size:14px}pre{max-height:none;font-size:11px}
+label{font-size:11px}label input,label select{font-size:12px}label.check{padding-bottom:4px}textarea{font-size:12px}
+#top{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#101a2c;border-bottom:1px solid var(--line)}.brand{font-size:16px}.brand span{color:#ffb454;margin-left:4px}#file{max-width:190px}
+#desktop{position:relative;flex:1;overflow:hidden;max-width:none;margin:0;padding:0;background:radial-gradient(900px 520px at 10% -12%,#38d5c016,transparent 62%),radial-gradient(820px 540px at 96% 112%,#ffb45412,transparent 62%),var(--bg)}
+.window{position:absolute;display:flex;flex-direction:column;min-width:230px;background:var(--card);border:1px solid var(--line);border-radius:10px;box-shadow:0 22px 55px -18px #000d;overflow:hidden}
+.window.foc{border-color:color-mix(in srgb,var(--wc) 55%,var(--line))}
+.wbar{display:flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;background:linear-gradient(#16233b,#111b2e);border-bottom:1px solid var(--line);cursor:grab;user-select:none;touch-action:none}
+.wbar h2{margin:0;font-size:10.5px;letter-spacing:1.5px;text-transform:uppercase;white-space:nowrap}
+.window i,#tasks i{width:8px;height:8px;flex:0 0 8px;border-radius:50%;background:var(--wc)}
+.wextra,.wctl{display:flex;gap:3px}.wctl{margin-left:auto}.wbar button{font-size:11px;padding:1px 7px;white-space:nowrap}
+.wbody{flex:1;overflow:auto;position:relative}.wgrip{position:absolute;right:0;bottom:0;width:16px;height:16px;cursor:nwse-resize;touch-action:none;background:linear-gradient(135deg,transparent 55%,var(--muted) 55% 62%,transparent 62% 75%,var(--muted) 75% 82%,transparent 82%)}
+.window.max{left:6px!important;top:6px!important;width:calc(100% - 12px)!important;height:calc(100% - 12px)!important}
+.window.min{height:auto!important}.window.min .wbody,.window.min .wgrip{display:none}
+#tasks{display:flex;gap:6px;flex-wrap:wrap;padding:6px 10px;background:#101a2c;border-top:1px solid var(--line)}#tasks button{display:flex;gap:6px;align-items:center}#tasks .foc{border-color:var(--wc)}#tasks .off{opacity:.5}
+#board{position:absolute;inset:0;overflow:hidden;touch-action:none;cursor:grab;background:radial-gradient(#7896c830 1px,transparent 1.5px) 0 0/26px 26px}
+#world{position:absolute;left:0;top:0;width:1px;height:1px;transform-origin:0 0}
+#wires{position:absolute;left:0;top:0;width:1px;height:1px;overflow:visible;pointer-events:none}#wires path{fill:none;stroke:var(--accent);stroke-width:2}#wires circle{fill:var(--accent)}#wires .temp{stroke:#ffb454;stroke-dasharray:6 5}
+.tnode{position:absolute;width:230px;background:#121d31;border:1px solid #2c3f60;border-radius:9px;box-shadow:0 10px 26px -10px #000c;cursor:default;font:11px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.tnode.sel{border-color:var(--tc);box-shadow:0 0 0 1px var(--tc),0 14px 32px -10px #000}.tnode.join{border-style:dashed}
+.thead{display:flex;gap:6px;align-items:center;height:30px;padding:0 9px;border-radius:8px 8px 0 0;background:linear-gradient(color-mix(in srgb,var(--tc) 30%,#16233c),#141f36);cursor:grab;user-select:none}
+.thead b{flex:1;font:600 12.5px system-ui,sans-serif;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.thead span{font-size:9px;opacity:.7}
+.tcol{position:relative;display:flex;align-items:center;gap:5px;height:25px;padding:0 10px;user-select:none}.tcol:nth-child(odd){background:#ffffff06}
+.cn{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.ct{margin-left:auto;color:var(--muted);font-size:9px}
+.tcol em{font:600 8px system-ui,sans-serif;color:#7bd88f}.tcol em.pk{color:#ffb454}.tcol em.fk{color:#5db4ff}.tcol em.uq{color:#9aa8ff}
+.port{position:absolute;top:7px;width:11px;height:11px;padding:0;border-radius:50%;background:var(--tc);border:2px solid #0a101c;opacity:.45;cursor:crosshair;touch-action:none}.pl{left:-6px}.pr{right:-6px}.tcol:hover .port{opacity:1;transform:scale(1.35)}
+.addrow{display:block;width:100%;border:0;border-top:1px solid #2c3f60;border-radius:0 0 8px 8px;background:none;color:var(--muted)}
+.tip{position:absolute;left:8px;right:8px;bottom:4px;margin:0;text-align:center;font-size:10px;color:var(--muted);pointer-events:none}
+.veil{position:absolute;inset:0;display:flex;background:#050a14aa;overflow:auto;padding:12px;cursor:default}.dlg{margin:auto;width:320px;max-width:100%;display:flex;flex-direction:column;gap:6px;background:#131f35;border:1px solid #2c3f60;border-radius:12px;padding:14px}.dlg h3{margin:0}.dlg button{text-align:left}.dlg span{display:block;color:var(--muted);font-size:11px}
+@media (max-width:899px){body{overflow:auto;height:auto}#desktop{overflow:visible;padding:8px}.window{position:static;width:auto!important;height:auto!important;margin-bottom:10px}.window .wbody{max-height:75vh}#win-canvas .wbody{height:65vh}.wbar{touch-action:auto;flex-wrap:wrap}.wgrip{display:none}#tasks{position:sticky;bottom:0}}
+</style>
+</head>
+<body>
+<header id="top"><a class="home-link" href="index.html" title="Back to Gratool hub" aria-label="Back to Gratool hub" style="font:600 13px/1 inherit;color:var(--accent,#38d5c0);background:var(--card,#111a2b);border:1px solid var(--line,#24344f);border-radius:8px;padding:6px 11px;text-decoration:none;white-space:nowrap;flex-shrink:0">⌂</a><b class="brand">Database<span>Builder</span></b>
+<div class="tools"><button data-a="undo">↶ Undo</button><button data-a="redo">↷ Redo</button><button data-a="export" id="exp" hidden>Save project</button><label class="check">Open <input type="file" id="file" accept=".json"></label><button data-a="layout">Reset windows</button><span id="note" role="status" class="muted"></span></div></header>
+<main id="desktop"></main>
+<footer id="tasks"></footer>
+
+<script id="gen">
+const TYPES={short:"Short text",long:"Long text",int:"Whole number",dec:"Decimal / money",bool:"Yes / No",date:"Date",time:"Date and time"};
+const DIALECTS={mysql:"MySQL / MariaDB",postgres:"PostgreSQL",sqlite:"SQLite",mssql:"SQL Server"};
+
+function clean(s){
+  let n=String(s||"").trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,"_").replace(/^_+|_+$/g,"");
+  if(/^\p{N}/u.test(n))n="t_"+n;
+  return n.slice(0,50);
+}
+
+const one=n=>n.replace(/lves$/,"lf").replace(/ies$/,"y").replace(/(ss|x|ch|sh)es$/,"$1").replace(/([^su])s$/,"$1");
+
+// Turns the form answers into tables, then into SQL.
+function build(S){
+  const errors=[],d=S.dialect;
+  const tables=S.tables.map(t=>({key:t.id,name:clean(t.name),join:false,refs:[],
+    cols:t.cols.map(c=>({key:c.id,name:clean(c.name),type:c.type,len:c.len,req:c.req,uni:c.uni&&c.type!=="long",def:(c.def||"").trim()}))}));
+  const byKey=k=>tables.find(t=>t.key===k);
+  S.links.forEach(l=>{
+    const a=byKey(l.a),b=byKey(l.b);
+    if(!a||!b){errors.push("A link is missing a table. Pick both sides or remove it.");return}
+    if(l.kind==="one"){
+      const name=clean(l.col)||clean(one(b.name)+"_id");
+      a.cols.push({key:l.id,name,type:"int",req:l.req,uni:!!l.one,def:"",fk:true});
+      a.refs.push({col:name,to:b,del:l.req?(l.del?"CASCADE":""):(l.del?"CASCADE":"SET NULL")});
+    }else{
+      if(a===b){errors.push("A many-to-many link needs two different tables.");return}
+      const x=clean(one(a.name)+"_id"),y=clean(one(b.name)+"_id");
+      tables.push({key:l.id,name:clean(a.name+"_"+b.name),join:true,
+        cols:[{key:l.id+"a",name:x,type:"int",req:true,fk:true,def:""},{key:l.id+"b",name:y,type:"int",req:true,fk:true,def:""}],
+        refs:[{col:x,to:a,del:"CASCADE"},{col:y,to:b,del:"CASCADE"}]});
+    }
+  });
+
+  if(!clean(S.name))errors.push("Start here: give the database a name.");
+  if(!S.tables.length)errors.push("Diagram: add at least one table.");
+  const seen=new Set();
+  tables.forEach(t=>{
+    if(!t.name)errors.push("Every table needs a name.");
+    else if(seen.has(t.name))errors.push(`Two tables are called "${t.name}". Rename one.`);
+    seen.add(t.name);
+    const cs=new Set(t.join?[]:["id"]);
+    t.cols.forEach(c=>{
+      if(!c.name)errors.push(`Table "${t.name}" has a column without a name.`);
+      else if(cs.has(c.name))errors.push(`Table "${t.name}" has "${c.name}" twice${c.name==="id"?" (an id column is added for you)":""}.`);
+      cs.add(c.name);
+    });
+  });
+
+  // ---- literals ----
+  const str=v=>{let s=String(v).replace(/'/g,"''");if(d==="mysql")s=s.replace(/\\/g,"\\\\");return (d==="mssql"?"N'":"'")+s+"'"};
+  function lit(c,v,where,isDefault){
+    const bad=m=>{errors.push(`${where}: "${v}" ${m}`);return "NULL"};
+    const low=v.toLowerCase();
+    if(c.type==="int")return /^-?\d+$/.test(v)&&Math.abs(+v)<=2147483647?v:bad("is not a whole number (up to about 2 billion).");
+    if(c.type==="dec")return /^-?\d{1,10}(\.\d{1,2})?$/.test(v)?v:bad("is not a number with at most 2 decimals.");
+    if(c.type==="bool"){
+      const yes=["yes","true","1","y"].includes(low);
+      if(!yes&&!["no","false","0","n"].includes(low))return bad("should be yes or no.");
+      return d==="postgres"?(yes?"TRUE":"FALSE"):(yes?"1":"0");
+    }
+    if(c.type==="date"||c.type==="time"){
+      if(isDefault&&(low==="now"||low==="today")){
+        if(c.type==="time")return "CURRENT_TIMESTAMP";
+        return d==="mysql"?"(CURRENT_DATE)":d==="mssql"?"CAST(GETDATE() AS DATE)":"CURRENT_DATE";
+      }
+      const m=v.match(c.type==="date"?/^(\d{4})-(\d\d)-(\d\d)$/:/^(\d{4})-(\d\d)-(\d\d)[ T]([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/);
+      const real=m&&+m[1]>=1900&&new Date(Date.UTC(+m[1],m[2]-1,+m[3])).toISOString().slice(0,10)===`${m[1]}-${m[2]}-${m[3]}`;
+      return real?str(v.replace("T"," ")):bad(c.type==="date"?"should be a date like 2026-01-31.":"should look like 2026-01-31 14:30.");
+    }
+    if(c.type==="short"&&[...v].length>len(c))return bad(`is longer than ${len(c)} characters.`);
+    return str(v);
+  }
+  function len(c){return Math.min(Math.max(parseInt(c.len)||100,1),c.uni?750:4000)}
+
+  const q=n=>d==="mysql"?"`"+n+"`":d==="mssql"?"["+n+"]":'"'+n+'"';
+  const sqlType=c=>({
+    short:d==="mssql"?`NVARCHAR(${len(c)})`:`VARCHAR(${len(c)})`,
+    long:d==="mssql"?"NVARCHAR(MAX)":"TEXT",
+    int:d==="sqlite"?"INTEGER":"INT",
+    dec:"DECIMAL(12,2)",
+    bool:d==="mssql"?"BIT":"BOOLEAN",
+    date:"DATE",
+    time:d==="mysql"?"DATETIME":d==="mssql"?"DATETIME2":"TIMESTAMP"
+  })[c.type];
+  const autoId={mysql:"INT AUTO_INCREMENT PRIMARY KEY",postgres:"INTEGER GENERATED BY DEFAULT AS IDENTITY PRIMARY KEY",sqlite:"INTEGER PRIMARY KEY AUTOINCREMENT",mssql:"INT IDENTITY(1,1) PRIMARY KEY"}[d];
+
+  // ---- order tables so that parents come first ----
+  const order=[],done=new Set(),later=[];
+  let left=[...tables];
+  while(left.length){
+    let t=left.find(t=>t.refs.every(r=>r.to===t||done.has(r.to)))
+      ||left.find(t=>t.refs.every(r=>r.to===t||done.has(r.to)||!r.req));
+    if(!t)t=left[0];
+    order.push(t);done.add(t);left=left.filter(x=>x!==t);
+  }
+  let fkNo=0;const position=new Map(order.map((t,i)=>[t,i]));
+  order.forEach(t=>t.refs.forEach(r=>{
+    r.name=("fk_"+t.name).slice(0,54)+"_"+(++fkNo);
+    r.late=position.get(r.to)>position.get(t);
+  }));
+  const cycle=order.some(t=>t.refs.some(r=>r.late));
+  const fkText=(t,r)=>{
+    let del=r.del;
+    // SQL Server rejects self-referencing and looping delete rules.
+    if(d==="mssql"&&(r.to===t||cycle||t.refs.filter(x=>x.to===r.to).length>1))del="";
+    return `CONSTRAINT ${q(r.name)} FOREIGN KEY (${q(r.col)}) REFERENCES ${q(r.to.name)} (${q("id")})`+(del?` ON DELETE ${del}`:"");
+  };
+
+  // ---- sample rows ----
+  const rowsOf=t=>(S.rows[t.key]||[]).filter(r=>t.cols.some(c=>String(r[c.key]??"").trim()!==""));
+  const inserts=[];
+  order.forEach(t=>{
+    const pairs=new Set(),uniq={};
+    rowsOf(t).forEach((row,i)=>{
+      const names=[],vals=[],where=`Sample data, ${t.name} row ${i+1}`;
+      t.cols.forEach(c=>{
+        const v=String(row[c.key]??"").trim();
+        if(v===""){
+          if(c.req&&!c.def)errors.push(`${where}: "${c.name}" is required.`);
+          return;
+        }
+        if(c.uni){uniq[c.key]??=new Set();if(uniq[c.key].has(v.toLowerCase()))errors.push(`${where}: "${v}" repeats in the unique column "${c.name}".`);uniq[c.key].add(v.toLowerCase())}
+        if(c.fk){
+          const ref=t.refs.find(r=>r.col===c.name),max=ref?rowsOf(ref.to).length:0;
+          if(!/^\d+$/.test(v)||+v<1||+v>max)errors.push(`${where}: "${c.name}" must be a row number of ${ref.to.name} (it has ${max} sample rows).`);
+          else if(ref.to===t&&+v>i+1)errors.push(`${where}: "${c.name}" must point to this row or an earlier one.`);
+        }
+        names.push(q(c.name));vals.push(lit(c,v,where));
+      });
+      if(t.join){const k=t.cols.map(c=>row[c.key]).join("-");if(pairs.has(k))errors.push(`${where}: this pair is listed twice.`);pairs.add(k)}
+      inserts.push(`INSERT INTO ${q(t.name)} (${names.join(", ")}) VALUES (${vals.join(", ")});`);
+    });
+  });
+
+  // ---- script ----
+  const db=clean(S.name),out=[`-- ${db} : ${DIALECTS[d]} script made with Database Builder`,""];
+  const terminal=S.target==="terminal";
+  if(d==="mysql")out.push(`CREATE DATABASE IF NOT EXISTS ${q(db)} CHARACTER SET utf8mb4;`,`USE ${q(db)};`,"SET NAMES utf8mb4;","");
+  if(d==="mssql")out.push(`IF DB_ID(N'${db}') IS NULL CREATE DATABASE ${q(db)};`,"GO",`USE ${q(db)};`,"GO","");
+  if(d==="postgres"){
+    if(terminal)out.push("\\set ON_ERROR_STOP on","-- If the database already exists, delete the CREATE DATABASE line.",`CREATE DATABASE ${q(db)};`,`\\connect ${q(db)}`,"");
+    else out.push("-- FIRST run the next line by itself (remove the two dashes),",`-- then connect to "${db}" and run the rest of this script.`,`-- CREATE DATABASE ${q(db)};`,"");
+  }
+  if(d==="sqlite")out.push(`PRAGMA foreign_keys = ${S.fresh||cycle?"OFF":"ON"};`,"");
+
+  if(S.fresh){
+    out.push("-- Start fresh: this DELETES existing tables with these names and their data.");
+    if(d==="mysql")out.push("SET FOREIGN_KEY_CHECKS = 0;");
+    if(d==="mssql")order.forEach(t=>t.refs.forEach(r=>out.push(`IF OBJECT_ID(N'${t.name}') IS NOT NULL ALTER TABLE ${q(t.name)} DROP CONSTRAINT IF EXISTS ${q(r.name)};`)));
+    [...order].reverse().forEach(t=>out.push(`DROP TABLE IF EXISTS ${q(t.name)}${d==="postgres"?" CASCADE":""};`));
+    if(d==="mysql")out.push("SET FOREIGN_KEY_CHECKS = 1;");
+    out.push("");
+  }
+
+  order.forEach(t=>{
+    const lines=[];
+    if(!t.join)lines.push(`${q("id")} ${autoId}`);
+    t.cols.forEach(c=>{
+      let s=`${q(c.name)} ${sqlType(c)} ${c.req?"NOT NULL":"NULL"}`;
+      if(c.def){
+        let v=lit(c,c.def,`Default for ${t.name}.${c.name}`,true);
+        if(d==="mysql"&&c.type==="long")v=`(${v})`;
+        s+=` DEFAULT ${v}`;
+      }
+      if(c.uni&&!(d==="mssql"&&!c.req))s+=" UNIQUE";
+      lines.push(s);
+    });
+    if(t.join)lines.push(`PRIMARY KEY (${t.cols.map(c=>q(c.name)).join(", ")})`);
+    t.refs.forEach(r=>{if(!r.late||d==="sqlite")lines.push(fkText(t,r))});
+    out.push(`CREATE TABLE ${q(t.name)} (`,"  "+lines.join(",\n  "),");");
+    if(d==="mssql")t.cols.filter(c=>c.uni&&!c.req).forEach((c,i)=>out.push(`CREATE UNIQUE INDEX ${q("ux_"+i+"_"+t.name)} ON ${q(t.name)} (${q(c.name)}) WHERE ${q(c.name)} IS NOT NULL;`));
+    out.push("");
+  });
+
+  if(inserts.length)out.push("-- Sample data",...inserts,"");
+  if(d!=="sqlite")order.forEach(t=>t.refs.filter(r=>r.late).forEach(r=>out.push(`ALTER TABLE ${q(t.name)} ADD ${fkText(t,r)};`)));
+  if(d==="sqlite"&&(S.fresh||cycle))out.push("PRAGMA foreign_keys = ON;");
+  out.push("","-- Check the result");
+  order.forEach(t=>out.push(`SELECT * FROM ${q(t.name)};`));
+
+  return {errors:[...new Set(errors)],sql:out.join("\n").replace(/\n{3,}/g,"\n\n")+"\n",tables:order,db};
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/sql-asm.js"></script>
+<script>
+const $=s=>document.querySelector(s);
+const KEY="db-builder-v1";
+const uid=()=>"k"+Math.random().toString(36).slice(2,9);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const col=(name,type="short",req=false,uni=false,def="")=>({id:uid(),name,type,len:100,req,uni,def});
+const tbl=(name,cols)=>({id:uid(),name,cols});
+
+function template(kind){
+  const S={name:"",dialect:"mysql",target:"editor",fresh:false,tables:[],links:[],rows:{}};
+  const row=(t,...v)=>(S.rows[t.id]??=[]).push(Object.fromEntries(t.cols.map((c,i)=>[c.id,v[i]??""])));
+  const one=(a,b)=>{const l={id:uid(),kind:"one",a:a.id,b:b.id,col:"",req:true,del:false};S.links.push(l);return l};
+  if(kind==="school"){
+    const t=tbl("teachers",[col("name","short",true),col("email","short",true,true)]);
+    const c=tbl("courses",[col("title","short",true),col("credits","int",true,false,"3")]);
+    const s=tbl("students",[col("name","short",true),col("birthday","date")]);
+    S.name="school";S.tables=[t,c,s];
+    const l=one(c,t),m={id:uid(),kind:"many",a:s.id,b:c.id};S.links.push(m);
+    row(t,"Ana Cruz","ana@school.test");row(s,"Ben Lee","2010-04-12");row(s,"Mia Santos","2011-09-30");
+    row(c,"Math","3");S.rows[c.id][0][l.id]="1";
+    S.rows[m.id]=[{[m.id+"a"]:"1",[m.id+"b"]:"1"},{[m.id+"a"]:"2",[m.id+"b"]:"1"}];
+  }
+  if(kind==="store"){
+    const c=tbl("customers",[col("name","short",true),col("email","short",true,true)]);
+    const p=tbl("products",[col("name","short",true),col("price","dec",true),col("in_stock","bool",true,false,"yes")]);
+    const o=tbl("orders",[col("ordered_at","time",true,false,"now")]);
+    S.name="store";S.tables=[c,p,o];
+    const l=one(o,c);S.links.push({id:uid(),kind:"many",a:o.id,b:p.id});
+    row(c,"Carlo Reyes","carlo@shop.test");row(p,"Notebook","45.50","yes");row(o,"2026-12-01 10:30");S.rows[o.id][0][l.id]="1";
+  }
+  if(kind==="library"){
+    const a=tbl("authors",[col("name","short",true)]);
+    const b=tbl("books",[col("title","short",true),col("published_year","int"),col("available","bool",true,false,"yes")]);
+    S.name="library";S.tables=[a,b];const l=one(b,a);
+    row(a,"Jose Rizal");row(b,"Noli Me Tangere","1887","yes");S.rows[b.id][0][l.id]="1";
+  }
+  return S;
+}
+
+let S=template("blank"),step=0,armed="";
+try{const saved=JSON.parse(localStorage.getItem(KEY));if(saved&&Array.isArray(saved.tables))S=saved}catch(e){}
+const save=(track=true)=>{if(track){clearTimeout(timer);timer=setTimeout(record,500)}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+const STEPS=["1. Start","2. Board","3. Links","4. Sample data","5. Try it","6. Get script"];
+const opts=(o,v)=>Object.entries(o).map(([k,n])=>`<option value="${esc(k)}"${k===v?" selected":""}>${esc(n)}</option>`).join("");
+const field=(label,path,val,extra="")=>`<label>${label}<input data-p="${path}" value="${esc(val)}" ${extra}></label>`;
+const pick=(label,path,o,val)=>`<label>${label}<select data-p="${path}">${opts(o,val)}</select></label>`;
+const check=(label,path,val)=>`<label class="check"><input type="checkbox" data-p="${path}"${val?" checked":""}>${label}</label>`;
+const btn=(label,act,i="",j="",cls="")=>`<button class="${cls}" data-a="${act}" data-i="${i}" data-j="${j}">${label}</button>`;
+
+const views=[
+()=>`<div class="card"><h2>Describe it in plain sentences</h2><p class="muted">Write short sentences and the tables are made for you. This replaces your current tables.</p>
+<textarea id="story" rows="4" aria-label="Describe your database" placeholder="A student has a name, email and birthday. A teacher has many courses. Many students join many courses.">${esc(story)}</textarea>
+<p class="muted">Patterns it understands: “A book has a title and price.” · “An author has many books.” · “Each book belongs to one author.” · “Many students join many courses.”</p>${btn(armed==="story"?"Click again to replace":"Build from sentences","story","","","main")}<p class="muted">${esc(missed)}</p></div>
+<div class="card"><h2>Name your database</h2><p class="muted">A database is a container for your tables.</p>
+<div class="row">${field("Database name","name",S.name,'placeholder="my_school"')}
+${pick("Which database program?","dialect",DIALECTS,S.dialect)}
+${pick("Where will you run the script?","target",{editor:"SQL editor (Workbench, pgAdmin, SSMS…)",terminal:"Terminal / command line"},S.target)}</div>
+<p class="muted" style="margin-top:10px">Not sure? MySQL is common in classes. SQLite is the easiest to install.</p></div>
+<div class="card"><h3>Start from an example (optional)</h3><p class="muted">This replaces what you have now.</p><div class="row">
+${["school","store","library","blank"].map(k=>btn(armed===k?"Click again to replace":k==="blank"?"Empty project":k[0].toUpperCase()+k.slice(1),"tpl",k)).join("")}</div></div>`,
+
+()=>{const i=Math.max(0,S.tables.findIndex(t=>t.id===sel)),t=S.tables[i];
+if(!t)return `<div class="card"><p>No tables yet.</p>${btn("+ Add table","addT","","","main")}</div>`;
+const p=`tables.${i}`;
+return `<div class="card">${pick("Editing","sel",Object.fromEntries(S.tables.map((x,n)=>[x.id,clean(x.name)||"table "+(n+1)])),t.id)}<div class="row" style="margin-top:8px">${field("Table name",p+".name",t.name,'placeholder="students"')}${btn(armed==="t"+i?"Click again to delete":"Delete table","delT",i)}</div>
+<p style="margin:10px 0 0"><span class="chip">id · automatic number</span></p>
+${t.cols.map((c,j)=>{const q=`${p}.cols.${j}`;return `<div class="col row">${field("Row name",q+".name",c.name,'placeholder="name"')}${pick("Kind of data",q+".type",TYPES,c.type)}
+${c.type==="short"?field("Max letters",q+".len",c.len,'type="number" min="1" max="4000" style="width:80px"'):""}
+${field("Default",q+".def",c.def,'style="width:100px"')}${check("Required",q+".req",c.req)}${c.type!=="long"?check("No duplicates",q+".uni",c.uni):""}${btn("Remove","delC",i,j)}</div>`}).join("")}
+${btn("+ Add row","addC",i,"","main")}</div>`},
+
+()=>{const names=Object.fromEntries(S.tables.map((t,i)=>[t.id,clean(t.name)||"table "+(i+1)]));
+return `<div class="card"><h2>Link your tables</h2><p class="muted">Links connect rows, such as which teacher teaches a course. The linking columns are created for you. Skip this step if your tables are not connected.</p>
+${S.tables.length?btn("+ Add link","addL","","","main"):"<p>Add a table in the Table designer first.</p>"}</div>
+${S.links.map((l,i)=>{const p=`links.${i}`;return `<div class="card"><div class="row">${pick("Type of link",p+".kind",{one:"Each row here belongs to one…",many:"Many-to-many"},l.kind)}
+${pick("This table",p+".a",names,l.a)}${pick(l.kind==="one"?"belongs to":"links with",p+".b",names,l.b)}
+${l.kind==="one"?field("New column (optional)",p+".col",l.col,`placeholder="${esc(clean(one(clean(names[l.b]||""))+"_id"))}"`)+check("Required",p+".req",l.req)+check("Delete these when the parent is deleted",p+".del",l.del):""}
+${btn("Remove","delL",i)}</div>
+<p class="chip" style="margin:10px 0 0">${l.kind==="one"?`Each row of <b>${esc(names[l.a])}</b> points to one row of <b>${esc(names[l.b])}</b>.`:`A new table pairs <b>${esc(names[l.a])}</b> with <b>${esc(names[l.b])}</b>, any number of times.`}</p></div>`}).join("")}`},
+
+()=>{const R=build(S);return `<div class="card"><h2>Sample data (optional)</h2><p class="muted">Add a few rows to test with. Dates look like 2026-01-31. In linking columns, type the row number of the row you mean.</p>${btn("⚡ Fill in 5 example rows per table","fake","","","main")}</div>
+${R.tables.map(t=>`<div class="card"><h3>${esc(t.name||"(unnamed table)")}</h3><div class="scroll"><table><tr><th>Row</th>${t.cols.map(c=>`<th>${esc(c.name)}${c.req?" *":""}${c.fk?" (row #)":""}</th>`).join("")}<th></th></tr>
+${(S.rows[t.key]||[]).map((r,i)=>`<tr><td>${i+1}</td>${t.cols.map(c=>`<td><input aria-label="${esc(c.name)} row ${i+1}" data-r="${t.key}" data-i="${i}" data-c="${c.key}" value="${esc(r[c.key])}" placeholder="${esc(c.def)}"></td>`).join("")}<td>${btn("✕","delR",t.key,i)}</td></tr>`).join("")}</table></div>
+${t.cols.length?btn("+ Add row","addR",t.key):'<span class="muted">Add columns first.</span>'}</div>`).join("")}`},
+
+()=>{const R=build(S);
+if(R.errors.length)return `<div class="card errors"><h2>Fix these before testing:</h2><ul>${R.errors.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`;
+if(!window.initSqlJs)return `<div class="card"><h2>Test mode is unavailable</h2><p>The test engine did not load. Check your connection and reload. Your script still works in the SQL script window.</p></div>`;
+if(!SQL)return `<div class="card">Starting the test database…</div>`;
+const Q=questionSQL(ask,R);ask.table=Q.table;
+const names=Object.fromEntries(R.tables.map(t=>[t.key,t.name])),f=Object.fromEntries(Q.fields.map(x=>[x,x]));
+return `<div class="card"><h2>Break it lab</h2><p class="muted">Your database now runs inside this page, using SQLite. Attack it with bad data to see which mistakes your rules stop. Nothing is changed.</p>${btn("Attack my database","attack","","","main")}<div id="attacks"></div></div>
+<div class="card"><h2>Ask a question</h2><div class="row">${pick("Show me","q.table",names,ask.table)}${pick("Where","q.field",{"":"(everything)",...f},ask.field)}${pick("Is","q.op",{eq:"equal to",has:"containing",gt:"more than",lt:"less than"},ask.op)}${field("Value","q.value",ask.value)}${pick("Sorted by","q.sort",{"":"(no sorting)",...f},ask.sort)}${btn("Run","askRun","","","main")}</div>
+<p style="margin-top:12px">The SQL for your question (you can edit it):</p><textarea id="query" class="code" rows="5" aria-label="SQL query">${esc(Q.sql)}</textarea>${btn("Run this SQL","run")}<div id="answer" class="scroll"></div></div>`},
+
+()=>{const R=build(S);
+if(R.errors.length)return `<div class="card errors"><h2>Almost there. Fix these first:</h2><ul>${R.errors.map(e=>`<li>${esc(e)}</li>`).join("")}</ul></div>`;
+const d=S.dialect,f=R.db+".sql",t=S.target==="terminal";
+const how=t?{mysql:[`mysql -u root -p < ${f}`],postgres:[`psql -U postgres -f ${f}`],sqlite:[`sqlite3 ${R.db}.db ".read ${f}"`],mssql:[`sqlcmd -S localhost -E -C -i ${f}`]}[d]
+:{mysql:"Open MySQL Workbench (or phpMyAdmin’s SQL tab), paste the script, and run all of it.",postgres:"In pgAdmin, open the Query Tool. Follow the note at the top of the script: create the database, connect to it, then run the rest.",sqlite:`In DB Browser for SQLite, create a new database file, open “Execute SQL”, paste, run, then press “Write Changes”.`,mssql:"Open SQL Server Management Studio, click New Query, paste, and press F5."}[d];
+return `<div class="card"><h2>Your script is ready</h2>
+<div class="row">${btn("Copy script","copy","","","main")}<button data-a="download" id="dl" hidden>Download script</button>${check("Start fresh (deletes tables with the same names first)","fresh",S.fresh)}<span id="msg" role="status" class="muted"></span></div>
+<p class="muted">Click any line to learn what it does.</p><pre id="sql" tabindex="0">${R.sql.split("\n").map(l=>`<span class="ln">${esc(l)}</span>`).join("\n")}</pre><p id="explain" class="chip" role="status">Explanations appear here.</p></div>
+<div class="card"><h3>How to run it</h3>${t?`<p>Save the script as <b>${esc(f)}</b> (a downloaded file ends in .txt, so remove that part), open a terminal in the same folder, and type:</p><pre>${esc(how[0])}</pre><p class="muted">Change the user name or server if yours is different.</p>`:`<p>${how}</p>`}</div>`}
+];
+
+let downloads=null,fresh=false,SQL=null,story="",missed="",ask={table:"",field:"",op:"eq",value:"",sort:""};
+const shown={};
+const focusKey=e=>!e?.dataset?"":e.dataset.p?`[data-p="${e.dataset.p}"]`:e.dataset.r?`[data-r="${e.dataset.r}"][data-i="${e.dataset.i}"][data-c="${e.dataset.c}"]`:"";
+function render(){
+  if(sel&&!S.tables.some(t=>t.id===sel))sel="";
+  if(!sel&&S.tables.length)sel=S.tables[0].id;
+  const a=document.activeElement,key=focusKey(a);let caret=null;try{caret=a.selectionStart}catch(e){}
+  // Only redraw windows whose content changed, so results and scroll positions stay put.
+  WINS.forEach(([id,,n])=>{
+    if(n<0)return;const html=views[n]();if(shown[id]===html)return;shown[id]=html;
+    const body=win(id).querySelector(".wbody"),top=body.scrollTop;body.innerHTML=html;body.scrollTop=top;
+  });
+  drawCanvas();
+  if($("#dl"))$("#dl").hidden=!downloads;
+  $("#exp").hidden=!downloads;
+  if(key&&document.activeElement!==a){const n=document.querySelector(key);if(n){n.focus({preventScroll:true});try{if(caret!==null)n.setSelectionRange(caret,caret)}catch(e){}}}
+  taskbar();
+}
+// Wait for typing to pause, and never redraw under a pressed pointer.
+function soon(){clearTimeout(later);later=setTimeout(()=>down?soon():render(),450)}
+
+function act(a,i,j){
+  const was=armed;armed="";
+  if(a==="layout")layout();
+  if(a==="fit")return fit();
+  if(a==="zoom")return zoom(i==="in"?1.2:.83);
+  if(a==="tpl"){
+    const has=S.tables.length||S.name;
+    if(has&&was!==i)armed=i;else{const keep=[S.dialect,S.target];S=template(i);[S.dialect,S.target]=keep;fresh=true}
+  }
+  if(a==="addT"){const t={...tbl("",[col("name","short",true)]),...freeSpot()};S.tables.push(t);sel=t.id;openWin("designer")}
+  if(a==="tidy")tidy();
+  if(a==="join")join(i);
+  if(a==="delT"){
+    if(was!=="t"+i)armed="t"+i;
+    else{const [t]=S.tables.splice(+i,1);S.links=S.links.filter(l=>l.a!==t.id&&l.b!==t.id);delete S.rows[t.id]}
+  }
+  if(a==="addC"){S.tables[i].cols.push(col(""));sel=S.tables[i].id;openWin("designer")}
+  if(a==="delC")S.tables[i].cols.splice(+j,1);
+  if(a==="addL")S.links.push({id:uid(),kind:"one",a:S.tables[0].id,b:(S.tables[1]||S.tables[0]).id,col:"",req:false,del:false});
+  if(a==="delL")S.links.splice(+i,1);
+  if(a==="addR")(S.rows[i]??=[]).push({});
+  if(a==="delR")S.rows[i].splice(+j,1);
+  if(a==="story"){
+    if(!story.trim())missed="Type a sentence or two first.";
+    else if(S.tables.length&&was!=="story")armed="story";
+    else{const r=fromText(story);
+      if(!r.project.tables.length)missed="I could not understand those sentences. Try the patterns above.";
+      else{r.project.name=S.name||"my_database";r.project.dialect=S.dialect;r.project.target=S.target;S=r.project;fresh=true;
+        missed=r.missed.length?"Skipped: "+r.missed.join(" / "):`Made ${S.tables.length} tables. Check them in the Table designer.`}}
+  }
+  if(a==="fake")fakeRows();
+  save();render();
+  if(fresh){fresh=false;tidy();render();fit()}
+}
+
+function showAttacks(){
+  try{const list=attack(),n=list.filter(x=>x.ok===true).length,m=list.filter(x=>x.ok===false).length;
+    $("#attacks").innerHTML=(list.length?`<p><b>${n} handled safely, ${m} got through.</b></p>`:"<p>There are no rules to test yet.</p>")+list.map(x=>`<div class="result">${x.ok?"🛡️":x.ok===false?"⚠️":"➖"} <b>${esc(x.title)}</b><br><span class="muted">${esc(x.note)}</span></div>`).join("")+(m?'<p class="muted">SQLite is lenient about kinds of data. MySQL, PostgreSQL and SQL Server are stricter and would normally refuse text in a number column.</p>':"");
+  }catch(e){$("#attacks").textContent="Could not build the test database: "+e.message}
+}
+function runQuery(){
+  let db;
+  try{db=liveDb().db;
+    const res=db.exec($("#query").value),r=res[res.length-1];
+    $("#answer").innerHTML=r?`<p>${r.values.length} row(s)</p><table class="result"><tr>${r.columns.map(c=>`<th>${esc(c)}</th>`).join("")}</tr>${r.values.slice(0,200).map(v=>`<tr>${v.map(x=>`<td>${x===null?"<i>empty</i>":esc(x)}</td>`).join("")}</tr>`).join("")}</table>`:"<p>No rows to show. Every run starts again from your sample data.</p>";
+  }catch(e){$("#answer").textContent="SQL error: "+e.message}
+  finally{db?.close()}
+}
+
+async function copy(){
+  const text=build(S).sql;
+  try{await navigator.clipboard.writeText(text);$("#msg").textContent="Copied."}
+  catch(e){const r=document.createRange();r.selectNodeContents($("#sql"));getSelection().removeAllRanges();getSelection().addRange(r);$("#msg").textContent="Script selected. Press Ctrl+C or Cmd+C."}
+}
+async function download(){
+  const R=build(S);
+  // Artifacts cannot save the .sql extension, so the file is saved as text.
+  try{await downloads.save({filename:R.db+".sql.txt",data:R.sql});$("#msg").textContent="Saved. Rename it to "+R.db+".sql."}
+  catch(e){$("#msg").textContent="Download did not happen. Use Copy script instead."}
+}
+
+document.addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.w||b.dataset.open)return;
+  const {a,i,j}=b.dataset;
+  if(!a)return;
+  if(a==="copy")copy();else if(a==="download")download();
+  else if(a==="undo")travel(past,future);else if(a==="redo")travel(future,past);
+  else if(a==="export")downloads.save({filename:(clean(S.name)||"project")+".json",data:JSON.stringify(S)}).then(()=>$("#note").textContent="Project saved.",()=>$("#note").textContent="Project was not saved.");
+  else if(a==="attack")showAttacks();else if(a==="run")runQuery();
+  else if(a==="askRun"){$("#query").value=questionSQL(ask,build(S)).sql;runQuery()}
+  else if(a)act(a,i,j);
+});
+document.addEventListener("click",e=>{
+  const l=e.target.closest(".ln");if(!l)return;
+  document.querySelector(".ln.on")?.classList.remove("on");l.classList.add("on");
+  $("#explain").textContent=explain(l.textContent);
+});
+$("#file").addEventListener("change",async e=>{
+  const f=e.target.files[0];if(!f)return;
+  try{if(f.size>2e6)throw 0;const next=normalize(JSON.parse(await f.text()));record();S=next;sel="";save();record();render();fit();$("#note").textContent="Project opened. Undo brings back the old one."}
+  catch(err){$("#note").textContent="That is not a project file from this builder."}
+  e.target.value="";
+});
+document.addEventListener("input",e=>{
+  const el=e.target,v=el.type==="checkbox"?el.checked:el.value;
+  if(el.id==="story"){story=v;return}
+  if(el.dataset.p?.startsWith("q.")){ask[el.dataset.p.slice(2)]=v;return}
+  if(el.dataset.r){S.rows[el.dataset.r][el.dataset.i][el.dataset.c]=v;save();return soon()}
+  if(!el.dataset.p)return;
+  if(el.dataset.p==="sel"){sel=v;return render()}
+  const path=el.dataset.p.split("."),last=path.pop();
+  path.reduce((o,k)=>o[k],S)[last]=v;
+  save();soon();
+});
+document.addEventListener("change",e=>{
+  if(e.target.dataset.p?.startsWith("q.")){
+    if(e.target.dataset.p==="q.table"){ask={...ask,field:"",value:"",sort:""};render()}
+    else $("#query").value=questionSQL(ask,build(S)).sql;
+    return;
+  }
+  if(e.target.tagName==="SELECT"||e.target.type==="checkbox")render();
+});
+/* ---- describe it in sentences ---- */
+const plural=w=>{const o=one(w);return /lf$/.test(o)?o.slice(0,-1)+"ves":/[^aeiou]y$/.test(o)?o.slice(0,-1)+"ies":/(s|x|ch|sh)$/.test(o)?o+"es":o+"s"};
+function guess(name){
+  if(/email/.test(name))return col(name,"short",true,true);
+  if(/price|cost|amount|total|salary|fee/.test(name))return col(name,"dec");
+  if(/birthday|date|_on$/.test(name))return col(name,"date");
+  if(/_at$|time/.test(name))return col(name,"time");
+  if(/^(is|has)_|active|available|paid|done/.test(name))return col(name,"bool");
+  if(/age$|^age|quantity|stock|count|year|credits|pages|number_of/.test(name)&&!/page$|message|language/.test(name))return col(name,"int");
+  if(/description|notes?$|bio|comment/.test(name))return col(name,"long");
+  return col(name,"short",name==="name"||name==="title");
+}
+function fromText(text){
+  const T=template("blank"),missed=[],given=new Set();
+  const get=w=>{const n=plural(clean(w));let t=T.tables.find(t=>t.name===n);if(!t){t=tbl(n,[col("name","short",true)]);T.tables.push(t)}return t};
+  const link=(kind,a,b)=>{if(!T.links.some(l=>l.kind===kind&&l.a===a.id&&l.b===b.id))T.links.push({id:uid(),kind,a:a.id,b:b.id,col:"",req:kind==="one"&&a!==b,del:false})};
+  text.split(/[.\n;!]+/).map(s=>s.trim()).filter(Boolean).forEach(s=>{
+    const x=s.toLowerCase();let m;
+    if(m=x.match(/^many ([\p{L}\p{N}_]+) .*\bmany ([\p{L}\p{N}_]+)$/u))link("many",get(m[1]),get(m[2]));
+    else if(m=x.match(/^(?:a|an|each|every) ([\p{L}\p{N}_]+) (?:has|have|can have) many ([\p{L}\p{N}_]+)$/u)){const p=get(m[1]);link("one",get(m[2]),p)}
+    else if(m=x.match(/^(?:a|an|each|every) ([\p{L}\p{N}_]+) belongs to (?:a|an|one) ([\p{L}\p{N}_]+)$/u))link("one",get(m[1]),get(m[2]));
+    else if(m=x.match(/^(?:a|an|each|every) ([\p{L}\p{N}_]+) (?:has|have) (.+)$/u)){
+      const t=get(m[1]),names=m[2].split(/,|\band\b/).map(w=>clean(w.trim().replace(/^(a|an|the)\s+/,""))).filter(n=>n&&n!=="id");
+      if(!given.has(t)&&names.length){t.cols=[];given.add(t)}
+      names.forEach(n=>{if(!t.cols.some(c=>c.name===n))t.cols.push(guess(n))});
+    }else missed.push(s);
+  });
+  return {project:T,missed};
+}
+
+/* ---- sample data maker ---- */
+const PEOPLE=["Ana Cruz","Ben Lee","Carla Diaz","Dan Okafor","Eli Tan","Fatima Noor","Gio Reyes","Hana Sato"];
+const THINGS=["Atlas","Beacon","Cedar","Delta","Ember","Falcon","Garnet","Harbor"];
+function fakeRows(){
+  const R=build(S);
+  R.tables.forEach(t=>{
+    const rows=(S.rows[t.key]??=[]).filter(r=>Object.values(r).some(v=>String(v).trim()));
+    S.rows[t.key]=rows;
+    const count=r=>(S.rows[r.to.key]||[]).filter(x=>Object.values(x).some(v=>String(v).trim())).length;
+    const pairs=new Set(rows.map(r=>t.cols.map(c=>r[c.key]).join("-")));
+    for(let k=0;k<5;k++){
+      const n=rows.length,row={};let ok=true;
+      t.cols.forEach(c=>{
+        if(c.fk){
+          const ref=t.refs.find(r=>r.col===c.name),max=ref.to===t?n:count(ref);
+          row[c.key]=max?String(1+(t.join&&c===t.cols[1]?(k+Math.floor(n/2))%max:k%max)):ref.to===t&&c.req?"1":"";
+          if(!row[c.key]&&c.req)ok=false;
+          if(c.uni&&row[c.key]&&rows.some(r=>r[c.key]===row[c.key])){if(c.req)ok=false;else row[c.key]=""}
+        }else{
+          const person=/student|teacher|customer|author|user|member|employee|patient|people|person/.test(t.name);
+          const d=`2026-${String(1+n%12).padStart(2,"0")}-${String(1+n*3%28).padStart(2,"0")}`;
+          let v={int:String(1+n*7%90),dec:(19.5+n*12.25).toFixed(2),bool:n%3?"yes":"no",date:d,time:d+" 09:30",long:"Sample note "+(n+1)}[c.type];
+          if(!v){
+            const list=person?PEOPLE:THINGS;
+            v=/email/.test(c.name)?`user${n+1}@example.com`:/name|title/.test(c.name)?list[n%8]+(n>=8?" "+(n+1):""):c.name+" "+(n+1);
+            v=c.uni&&!/email/.test(c.name)?v+" "+(n+1):v;
+            v=v.slice(0,parseInt(c.len)||100);
+          }
+          if(c.uni&&rows.some(r=>String(r[c.key]).toLowerCase()===v.toLowerCase()))ok=false;
+          row[c.key]=v;
+        }
+      });
+      const key=t.cols.map(c=>row[c.key]).join("-");
+      if(t.join&&pairs.has(key))ok=false;
+      if(ok){rows.push(row);pairs.add(key)}
+    }
+  });
+}
+
+/* ---- studio: floating windows around a diagram canvas ---- */
+let sel="",view={x:20,y:20,z:1},ask2=null,drag=null,zTop=10,down=false,later;
+const W=230,PAL=["#ffb454","#38d5c0","#5db4ff","#7bd88f","#ff9757","#9aa8ff","#ff6f7e","#e8d37a"];
+// id, title, view number, color, position as fractions of the desktop
+const WINS=[["start","Start here",0,"#ffb454",[.006,.012,.22,.46]],["designer","Table designer",1,"#5db4ff",[.006,.485,.22,.503]],
+  ["canvas","Diagram",-1,"#38d5c0",[.232,.012,.45,.976]],["data","Sample data",3,"#7bd88f",[.688,.012,.306,.3]],
+  ["try","Try it",4,"#ff9757",[.688,.322,.306,.34]],["script","SQL script",5,"#9aa8ff",[.688,.672,.306,.316]],
+  ["links","Links list",2,"#ff6f7e",[.25,.45,.4,.5]]];
+const win=id=>$("#win-"+id);
+function buildDesktop(){
+  $("#desktop").innerHTML=WINS.map(([id,name,,c])=>`<section class="window" id="win-${id}" style="--wc:${c}" aria-label="${name}">
+<header class="wbar"><i></i><h2>${name}</h2>${id==="canvas"?`<span class="wextra">${btn("+ Table","addT")}${btn("Tidy","tidy")}${btn("Fit","fit")}${btn("−","zoom","out")}${btn("+","zoom","in")}</span>`:""}
+<span class="wctl"><button data-w="min" aria-label="Minimize">–</button><button data-w="max" aria-label="Maximize">▢</button><button data-w="close" aria-label="Close">✕</button></span></header>
+<div class="wbody">${id==="canvas"?'<div id="board"><div id="world"><svg id="wires" aria-hidden="true"></svg><div id="nodes"></div></div><div id="pop"></div><p class="tip">Drag a ● onto another table to link · drop on empty space to make a new table · double-click to add</p></div>':""}</div><div class="wgrip"></div></section>`).join("");
+  layout();
+}
+function layout(){
+  const d=$("#desktop"),w=d.clientWidth,h=d.clientHeight;
+  WINS.forEach(([id,,,,f])=>{const e=win(id);e.classList.remove("min","max");e.hidden=id==="links";
+    Object.assign(e.style,{left:f[0]*w+"px",top:f[1]*h+"px",width:f[2]*w+"px",height:f[3]*h+"px"})});
+  focusWin("canvas");
+}
+function focusWin(id){const w=win(id);w.style.zIndex=++zTop;document.querySelectorAll(".window").forEach(x=>x.classList.toggle("foc",x===w));taskbar()}
+function openWin(id){const w=win(id);w.hidden=false;w.classList.remove("min");focusWin(id);if(innerWidth<900)w.scrollIntoView({behavior:"smooth"});wires()}
+function taskbar(){$("#tasks").innerHTML=WINS.map(([id,name,,c])=>{const w=win(id);return `<button data-open="${id}" style="--wc:${c}" class="${w.hidden||w.classList.contains("min")?"off":w.classList.contains("foc")?"foc":""}"><i></i>${name}</button>`}).join("")}
+
+/* canvas */
+const tableName=id=>clean(S.tables.find(t=>t.id===id)?.name)||"unnamed";
+function place(o,n){if(!Number.isFinite(o.x)){o.x=30+(n%2)*(W+110);o.y=30+Math.floor(n/2)*230}}
+function freeSpot(){const all=allNodes();for(let n=0;n<60;n++){const p={};place(p,n);if(!all.some(t=>Math.abs(t.x-p.x)<W&&Math.abs(t.y-p.y)<180))return p}return {x:40,y:40}}
+const allNodes=()=>[...S.tables,...S.links.filter(l=>l.kind==="many")];
+const ports='<button class="port pl" aria-label="Drag to connect"></button><button class="port pr" aria-label="Drag to connect"></button>';
+const colRow=(key,name,type,badge)=>`<div class="tcol" data-row="${key}"><span class="cn">${esc(name)}</span>${badge}<span class="ct">${type}</span>${ports}</div>`;
+const SHORT={short:"text",long:"long text",int:"number",dec:"decimal",bool:"yes/no",date:"date",time:"date+time"};
+function drawCanvas(){
+  allNodes().forEach((o,i)=>place(o,i));
+  const node=(id,x,y,color,name,rows,join)=>`<div class="tnode${id===sel?" sel":""}${join?" join":""}" data-t="${id}" style="left:${+x}px;top:${+y}px;--tc:${color}"><div class="thead" data-move="${id}"><b>${esc(name)}</b><span>${(S.rows[id]||[]).length} rows</span></div>${rows}</div>`;
+  $("#nodes").innerHTML=S.tables.map((t,i)=>node(t.id,t.x,t.y,PAL[i%PAL.length],clean(t.name)||"(name me)",
+    colRow("id","id","number",'<em class="pk">PK</em>')
+    +t.cols.map(c=>colRow(c.id,clean(c.name)||"(name me)",SHORT[c.type],(c.req?"<em>●</em>":"")+(c.uni?'<em class="uq">1×</em>':""))).join("")
+    +S.links.filter(l=>l.kind==="one"&&l.a===t.id).map(l=>colRow(l.id,clean(l.col)||one(tableName(l.b))+"_id","number",'<em class="fk">FK</em>')).join("")
+    +`<button class="addrow" data-a="addC" data-i="${i}">+ row</button>`)).join("")
+  +S.links.filter(l=>l.kind==="many").map(l=>node(l.id,l.x,l.y,"#8fa0ba",tableName(l.a)+"_"+tableName(l.b),["a","b"].map(k=>colRow(k,one(tableName(l[k]))+"_id","number",'<em class="fk">FK</em>')).join(""),true)).join("");
+  $("#pop").innerHTML=ask2?dialog():"";
+  applyView();wires();
+}
+function dialog(){
+  const A=esc(tableName(ask2.a)),B=esc(tableName(ask2.b)),a=esc(one(tableName(ask2.a))),b=esc(one(tableName(ask2.b)));
+  const o=(k,t,d)=>`<button data-a="join" data-i="${k}"><b>${t}</b><span>${d}</span></button>`;
+  return `<div class="veil"><div class="dlg" role="dialog" aria-label="Choose a relationship"><h3>Link ${A} and ${B}</h3>
+${o("aMany",`One ${a} has many ${B}`,`A linking column is added to ${B}`)}${o("bMany",`One ${b} has many ${A}`,`A linking column is added to ${A}`)}${o("oneOne","One-to-one",`Each ${a} matches one ${b} at most`)}${o("many","Many-to-many",`A new table pairs ${A} with ${B}`)}${o("no","Cancel","")}</div></div>`;
+}
+function applyView(){$("#world").style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$("#board").style.backgroundPosition=`${view.x}px ${view.y}px`}
+const rowEl=(t,r)=>document.querySelector(`.tnode[data-t="${t}"] [data-row="${r}"]`);
+function anchor(t,r){const o=S.tables.find(x=>x.id===t)||S.links.find(x=>x.id===t),e=rowEl(t,r);return o&&e?{x:o.x,y:o.y+e.offsetTop+e.offsetHeight/2}:null}
+function curve(a,b){
+  const right=b.x>=a.x,self=a.x===b.x,x1=a.x+(right?W:0),x2=b.x+(self?W:right?0:W),d=right?1:-1,k=Math.max(50,Math.min(170,Math.abs(x2-x1)/2));
+  return `M${x1} ${a.y}C${x1+d*k} ${a.y} ${x2+(self?k:-d*k)} ${b.y} ${x2} ${b.y}`;
+}
+function wires(temp){
+  if(!$("#wires"))return;
+  const line=(a,b)=>a&&b?`<path d="${curve(a,b)}"/><circle cx="${b.x+(b.x===a.x||b.x<a.x?W:0)}" cy="${b.y}" r="4"/>`:"";
+  $("#wires").innerHTML=S.links.map(l=>l.kind==="one"?line(anchor(l.a,l.id),anchor(l.b,"id")):line(anchor(l.id,"a"),anchor(l.a,"id"))+line(anchor(l.id,"b"),anchor(l.b,"id"))).join("")+(temp||"");
+}
+function fit(){
+  const all=allNodes(),b=$("#board");if(!all.length||!b.clientWidth){view={x:20,y:20,z:1};return applyView()}
+  const h=o=>document.querySelector(`.tnode[data-t="${o.id}"]`)?.offsetHeight||150;
+  const x1=Math.min(...all.map(o=>o.x)),y1=Math.min(...all.map(o=>o.y)),w=Math.max(...all.map(o=>o.x+W))-x1,ht=Math.max(...all.map(o=>o.y+h(o)))-y1;
+  const z=Math.max(.35,Math.min(1.15,(b.clientWidth-50)/w,(b.clientHeight-70)/ht));
+  view={z,x:(b.clientWidth-w*z)/2-x1*z,y:(b.clientHeight-30-ht*z)/2-y1*z};applyView();
+}
+function zoom(f,cx,cy){
+  const r=$("#board").getBoundingClientRect(),mx=(cx??r.left+r.width/2)-r.left,my=(cy??r.top+r.height/2)-r.top,z=Math.max(.3,Math.min(2,view.z*f));
+  view={z,x:mx-(mx-view.x)*z/view.z,y:my-(my-view.y)*z/view.z};applyView();
+}
+function tidy(){
+  const R=build(S),level=new Map(),used=[];
+  R.tables.forEach(t=>level.set(t,Math.max(0,...t.refs.filter(r=>level.has(r.to)&&r.to!==t).map(r=>level.get(r.to)+1))));
+  R.tables.forEach(t=>{const o=S.tables.find(x=>x.id===t.key)||S.links.find(x=>x.id===t.key),l=level.get(t);
+    o.x=30+l*(W+110);o.y=used[l]||30;used[l]=o.y+(document.querySelector(`.tnode[data-t="${t.key}"]`)?.offsetHeight||200)+30});
+}
+function toWorld(e){const r=$("#board").getBoundingClientRect();return {x:(e.clientX-r.left-view.x)/view.z,y:(e.clientY-r.top-view.y)/view.z}}
+
+/* Dropping a line: on a table asks how to link; on empty space makes a new table. */
+function drop(tid,row,target,p){
+  const src=S.tables.find(t=>t.id===tid);let dst=S.tables.find(t=>t.id===target);
+  if(!src||dst===src||(target&&!dst))return;
+  const c=src.cols.find(x=>x.id===row);
+  if(dst){ask2={a:src.id,b:dst.id,row:c?.id};return}
+  if(!c){const t={...tbl("",[col("name","short",true)]),x:p.x,y:p.y};S.tables.push(t);ask2={a:src.id,b:t.id};sel=t.id;return}
+  const name=plural(clean(c.name).replace(/_id$/,"")||"item");
+  dst=S.tables.find(t=>t!==src&&clean(t.name)===name);
+  const link={id:uid(),kind:"one",a:src.id,b:"",col:"",req:c.req,del:false};
+  if(!dst){
+    const first=col("name",c.type,true,true);first.len=c.len;
+    dst={...tbl(name,[first]),x:p.x,y:p.y};S.tables.push(dst);
+    const seen=[];(S.rows[src.id]||[]).forEach(r=>{const v=String(r[c.id]??"").trim();if(!v)return;let n=seen.indexOf(v);if(n<0)n=seen.push(v)-1;r[link.id]=String(n+1)});
+    if(seen.length)S.rows[dst.id]=seen.map(v=>({[first.id]:v}));
+  }
+  link.b=dst.id;src.cols.splice(src.cols.indexOf(c),1);S.links.push(link);
+  (S.rows[src.id]||[]).forEach(r=>delete r[c.id]);
+}
+function join(kind){
+  const {a,b,row}=ask2;ask2=null;
+  if(kind==="no")return;
+  if(kind==="many")return void S.links.push({id:uid(),kind:"many",a,b,col:"",req:false,del:false});
+  const [child,parent]=kind==="bMany"?[a,b]:[b,a];
+  const link={id:uid(),kind:"one",a:child,b:parent,col:"",req:false,del:false,one:kind==="oneOne"};
+  // A dragged row that was already meant to be this link is replaced by it.
+  const t=S.tables.find(t=>t.id===child),i=child===a?t.cols.findIndex(c=>c.id===row&&clean(c.name)===one(tableName(parent))+"_id"):-1;
+  if(i>=0){t.cols.splice(i,1);(S.rows[t.id]||[]).forEach(r=>delete r[row])}
+  S.links.push(link);
+}
+
+/* pointer handling for windows and canvas */
+function track(move,up){
+  const end=e=>{removeEventListener("pointermove",move);removeEventListener("pointerup",end);removeEventListener("pointercancel",end);up?.(e)};
+  addEventListener("pointermove",move);addEventListener("pointerup",end);addEventListener("pointercancel",end);
+}
+addEventListener("pointerdown",()=>down=true,true);
+addEventListener("pointerup",()=>down=false,true);
+addEventListener("pointercancel",()=>down=false,true);
+document.addEventListener("pointerdown",e=>{
+  const w=e.target.closest(".window");if(!w)return;
+  if(!e.target.closest("[data-w]")&&!w.classList.contains("foc"))focusWin(w.id.slice(4));
+  const free=innerWidth>=900&&!w.classList.contains("max");
+  if(e.target.closest(".wgrip")&&free){
+    e.preventDefault();const r=w.getBoundingClientRect(),x=e.clientX,y=e.clientY;
+    return track(m=>{w.style.width=Math.max(230,r.width+m.clientX-x)+"px";w.style.height=Math.max(150,r.height+m.clientY-y)+"px"});
+  }
+  if(e.target.closest(".wbar")&&!e.target.closest("button")&&free){
+    e.preventDefault();const d=$("#desktop").getBoundingClientRect(),x=e.clientX-w.offsetLeft,y=e.clientY-w.offsetTop;
+    return track(m=>{w.style.left=Math.max(90-w.offsetWidth,Math.min(d.width-70,m.clientX-x))+"px";w.style.top=Math.max(0,Math.min(d.height-40,m.clientY-y))+"px"});
+  }
+  if(!e.target.closest("#board")||e.target.closest(".veil"))return;
+  const port=e.target.closest(".port"),head=e.target.closest("[data-move]"),node=e.target.closest(".tnode");
+  if(node&&S.tables.some(t=>t.id===node.dataset.t)&&sel!==node.dataset.t){
+    sel=node.dataset.t;document.querySelectorAll(".tnode").forEach(n=>n.classList.toggle("sel",n.dataset.t===sel));
+    if(!port)setTimeout(render,0);
+  }
+  if(port){
+    e.preventDefault();const t=node.dataset.t,row=port.parentElement.dataset.row,start={x:e.clientX,y:e.clientY};
+    const a=anchor(t,row),right=port.classList.contains("pr"),x1=a.x+(right?W:0);
+    track(m=>{const p=toWorld(m);wires(`<path class="temp" d="M${x1} ${a.y}C${x1+(right?70:-70)} ${a.y} ${p.x} ${p.y} ${p.x} ${p.y}"/>`)},
+      u=>{if(u.type==="pointerup"&&Math.hypot(u.clientX-start.x,u.clientY-start.y)>20){
+        const hit=document.elementFromPoint(u.clientX,u.clientY);
+        if(hit?.closest("#board"))drop(t,row,hit.closest(".tnode")?.dataset.t,toWorld(u))}
+        save();render()});
+  }else if(head){
+    e.preventDefault();const o=allNodes().find(x=>x.id===head.dataset.move),p=toWorld(e),dx=p.x-o.x,dy=p.y-o.y;
+    track(m=>{const q=toWorld(m);o.x=Math.round(q.x-dx);o.y=Math.round(q.y-dy);node.style.left=o.x+"px";node.style.top=o.y+"px";wires()},()=>save());
+  }else if(!node){
+    e.preventDefault();const x=e.clientX-view.x,y=e.clientY-view.y;
+    track(m=>{view.x=m.clientX-x;view.y=m.clientY-y;applyView()});
+  }
+});
+document.addEventListener("dblclick",e=>{
+  if(e.target.closest(".wbar")&&!e.target.closest("button")){const w=e.target.closest(".window");w.classList.toggle("max");return}
+  if(!e.target.closest("#board")||e.target.closest(".tnode,.veil"))return;
+  const p=toWorld(e),t={...tbl("",[col("name","short",true)]),x:Math.round(p.x),y:Math.round(p.y)};
+  S.tables.push(t);sel=t.id;openWin("designer");save();render();
+});
+document.addEventListener("wheel",e=>{if(e.target.closest("#board")){e.preventDefault();zoom(e.deltaY<0?1.1:.9,e.clientX,e.clientY)}},{passive:false});
+document.addEventListener("click",e=>{
+  const o=e.target.closest("[data-open]");
+  if(o){const w=win(o.dataset.open);if(!w.hidden&&!w.classList.contains("min")&&w.classList.contains("foc")&&innerWidth>=900){w.classList.add("min");w.classList.remove("foc");return taskbar()}return openWin(o.dataset.open)}
+  const c=e.target.closest("[data-w]");if(!c)return;
+  const w=c.closest(".window"),k=c.dataset.w;
+  if(k==="close")w.hidden=true;else w.classList.toggle(k);
+  if(k==="max")focusWin(w.id.slice(4));taskbar();wires();
+});
+
+/* ---- live SQLite database in the browser ---- */
+const ident=n=>'"'+String(n).replace(/"/g,'""')+'"';
+function liveDb(){
+  const R=build({...S,dialect:"sqlite",fresh:false});
+  const db=new SQL.Database();
+  db.exec(R.sql.split("-- Check the result")[0]);
+  db.exec("PRAGMA foreign_keys = ON");
+  return {db,R};
+}
+function attack(){
+  const {db,R}=liveDb(),out=[];
+  const count=t=>db.exec(`SELECT COUNT(*) FROM ${ident(t.name)}`)[0].values[0][0];
+  const sample=c=>({int:1,dec:1.5,bool:1,date:"2026-01-01",time:"2026-01-01 10:00"})[c.type]??"zz"+Math.random().toString(36).slice(2,8);
+  const goodRow=t=>Object.fromEntries(t.cols.map(c=>[c.name,c.fk?db.exec(`SELECT MIN(id) FROM ${ident(t.refs.find(r=>r.col===c.name).to.name)}`)[0].values[0][0]:sample(c)]));
+  const insert=(t,o)=>{const k=Object.keys(o);db.run(k.length?`INSERT INTO ${ident(t.name)} (${k.map(ident).join(",")}) VALUES (${k.map(()=>"?").join(",")})`:`INSERT INTO ${ident(t.name)} DEFAULT VALUES`,k.map(x=>o[x]))};
+  function attempt(title,expect,run){
+    db.exec("SAVEPOINT a");
+    try{run();out.push({title,ok:false,note:"The database accepted it."})}
+    catch(e){const hit=expect.test(e.message);out.push({title,ok:hit?true:null,note:hit?"Refused: "+e.message:"Could not test this. Add sample rows to every table, then try again. ("+e.message+")"})}
+    db.exec("ROLLBACK TO a; RELEASE a");
+  }
+  R.tables.forEach(t=>{
+    t.cols.forEach(c=>{
+      if(c.req&&!c.def&&!(t.join))attempt(`Add a row to ${t.name} with no ${c.name}`,/NOT NULL/,()=>{const o=goodRow(t);delete o[c.name];insert(t,o)});
+      if(c.uni)attempt(`Use the same ${c.name} twice in ${t.name}`,/UNIQUE/,()=>{const o=goodRow(t);insert(t,o);insert(t,{...goodRow(t),[c.name]:o[c.name]})});
+      if(c.fk)attempt(`Point ${t.name}.${c.name} at a row that does not exist`,/FOREIGN KEY/,()=>insert(t,{...goodRow(t),[c.name]:999999}));
+      if(!c.fk&&(c.type==="int"||c.type==="dec"))attempt(`Type the word "banana" into ${t.name}.${c.name}`,/datatype|CHECK/,()=>insert(t,{...goodRow(t),[c.name]:"banana"}));
+    });
+    t.refs.forEach(r=>{
+      const hit=db.exec(`SELECT ${ident(r.col)} FROM ${ident(t.name)} WHERE ${ident(r.col)} IS NOT NULL LIMIT 1`);
+      const title=`Delete a row of ${r.to.name} that ${t.name} still points to`;
+      if(!hit.length)return out.push({title,ok:null,note:"Add linked sample rows to test this."});
+      db.exec("SAVEPOINT a");
+      const before=count(t);
+      try{db.run(`DELETE FROM ${ident(r.to.name)} WHERE id=?`,[hit[0].values[0][0]]);
+        const gone=before-count(t);
+        out.push({title,ok:true,note:gone?`Allowed, and ${gone} row(s) of ${t.name} were deleted with it.`:`Allowed, and the link in ${t.name} was emptied.`});
+      }catch(e){out.push({title,ok:true,note:"Refused, so nothing is left pointing at a missing row."})}
+      db.exec("ROLLBACK TO a; RELEASE a");
+    });
+  });
+  db.close();return out;
+}
+// A question builder: joins parent tables so links show names instead of numbers.
+function questionSQL(Q,R){
+  const t=R.tables.find(t=>t.key===Q.table)||R.tables[0];
+  const sel=[],joins=[],fields={};
+  if(!t.join){sel.push("t.id");fields.id="t.id"}
+  t.cols.forEach(c=>{
+    fields[c.name]="t."+ident(c.name);
+    const ref=c.fk&&t.refs.find(r=>r.col===c.name),label=ref&&ref.to.cols.find(x=>!x.fk&&x.type==="short");
+    if(label){const a="j"+joins.length;joins.push(`LEFT JOIN ${ident(ref.to.name)} AS ${a} ON ${a}.id = t.${ident(c.name)}`);let as=one(ref.to.name)+"_"+label.name;if(fields[as])as+="_"+joins.length;sel.push(`${a}.${ident(label.name)} AS ${ident(as)}`);fields[as]=`${a}.${ident(label.name)}`}
+    else sel.push("t."+ident(c.name));
+  });
+  let sql=`SELECT ${sel.join(", ")}\nFROM ${ident(t.name)} AS t`+(joins.length?"\n"+joins.join("\n"):"");
+  if(fields[Q.field]&&Q.value!==""){
+    const v="'"+Q.value.replace(/'/g,"''")+"'",num=/^-?\d+(\.\d+)?$/.test(Q.value)?Q.value:v;
+    sql+=`\nWHERE ${fields[Q.field]} `+(Q.op==="has"?`LIKE '%${Q.value.replace(/'/g,"''")}%'`:`${Q.op==="gt"?">":Q.op==="lt"?"<":"="} ${num}`);
+  }
+  if(fields[Q.sort])sql+=`\nORDER BY ${fields[Q.sort]}`;
+  return {sql:sql+";",fields:Object.keys(fields),table:t.key};
+}
+
+/* ---- explain one line of the script ---- */
+function explain(line){
+  const s=line.trim();
+  const rules=[[/^--/,"A comment. The database ignores it; it is a note for people."],[/^CREATE DATABASE|^IF DB_ID/,"Creates the database that will hold your tables."],[/^USE |^\\connect/,"Switches to that database."],[/^CREATE TABLE/,"Starts a new table. The lines inside are its columns and rules."],[/^CREATE UNIQUE INDEX/,"Stops filled-in values from repeating."],[/^CONSTRAINT|^ALTER TABLE .*FOREIGN/,"A link rule: this value must match an existing row in the other table."],[/^PRIMARY KEY/,"Each row is identified by this combination, so a pair cannot repeat."],[/^INSERT/,"Adds one row of sample data."],[/^SELECT/,"Shows what is in the table."],[/^DROP|DROP CONSTRAINT/,"Deletes something that already exists, along with its data."],[/^PRAGMA|^SET /,"A setting for the database program."],[/^GO$/,"Tells SQL Server to run the lines above before going on."],[/^\);?$/,"Ends the table."]];
+  const r=rules.find(r=>r[0].test(s));if(r)return r[1];
+  const m=s.match(/^["`\[]([^"`\]]+)["`\]] /);
+  if(!m)return s?"Part of the script's setup.":"An empty line, for readability.";
+  const parts=[`Column "${m[1]}".`];
+  if(/PRIMARY KEY/.test(s))parts.push("The row's ID number, filled in automatically.");
+  if(/NOT NULL/.test(s))parts.push("It must be filled in.");else if(/ NULL/.test(s))parts.push("It may be left empty.");
+  if(/UNIQUE/.test(s))parts.push("No two rows may share a value.");
+  if(/DEFAULT/.test(s))parts.push("If you give no value, the one after DEFAULT is used.");
+  return parts.join(" ");
+}
+
+/* ---- undo, redo and project files ---- */
+let past=[],future=[],last="",timer;
+function record(){const now=JSON.stringify(S);if(now!==last){if(last)past.push(last);if(past.length>60)past.shift();future=[];last=now}}
+function travel(from,to){record();if(!from.length)return;to.push(last);last=from.pop();S=JSON.parse(last);ask2=null;save(false);render()}
+// Project files can come from anyone, so rebuild them from known fields only.
+function normalize(p){
+  const num=v=>Number.isFinite(v)?Math.min(Math.max(v,0),20000):undefined;
+  const id=v=>{if(!/^\w{1,40}$/.test(v))throw 0;return v},text=v=>String(v??"").slice(0,500);
+  return {name:text(p.name),dialect:Object.hasOwn(DIALECTS,p.dialect)?p.dialect:"mysql",target:p.target==="terminal"?"terminal":"editor",fresh:!!p.fresh,
+    tables:p.tables.map(t=>({id:id(t.id),name:text(t.name),x:num(t.x),y:num(t.y),cols:t.cols.map(c=>({id:id(c.id),name:text(c.name),type:Object.hasOwn(TYPES,c.type)?c.type:"short",len:parseInt(c.len)||100,req:!!c.req,uni:!!c.uni,def:text(c.def)}))})),
+    links:p.links.map(l=>({id:id(l.id),kind:l.kind==="many"?"many":"one",a:id(l.a),b:id(l.b),col:text(l.col),req:!!l.req,del:!!l.del,one:!!l.one,x:num(l.x),y:num(l.y)})),
+    rows:Object.fromEntries(Object.entries(p.rows||{}).map(([k,v])=>[id(k),v.map(r=>Object.fromEntries(Object.entries(r).map(([c,x])=>[id(c),text(x)])))]))};
+}
+buildDesktop();record();render();fit();
+window.initSqlJs?.().then(x=>{SQL=x;render()});
+(async()=>{try{downloads=await window.claude?.use("downloads")??null}catch(e){}if($("#dl"))$("#dl").hidden=!downloads;$("#exp").hidden=!downloads})();
+</script>
+</body>
+</html>
