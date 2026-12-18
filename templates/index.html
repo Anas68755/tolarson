@@ -376,6 +376,15 @@
     </style>
 </head>
 <body>
+    <style>
+        .home-pill{position:fixed;top:14px;left:14px;z-index:50;display:inline-flex;align-items:center;gap:5px;
+            padding:8px 14px;border-radius:12px;background:rgba(18,18,43,.55);border:1px solid var(--glass-border);
+            color:var(--text);text-decoration:none;font-size:.85rem;font-weight:600;
+            backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+            box-shadow:0 4px 18px rgba(0,0,0,.35);transition:border-color .2s,color .2s}
+        .home-pill:hover{border-color:var(--accent-2);color:#fff}
+    </style>
+    <a class="home-pill" href="../index.html" title="Back to Gratool hub" aria-label="Back to Gratool hub">⌂ Hub</a>
     <div class="orb orb-1"></div>
     <div class="orb orb-2"></div>
     <div class="orb orb-3"></div>
