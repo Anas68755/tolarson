@@ -35,7 +35,6 @@ body{
     var(--room1);
   transition:background .7s ease, color .7s ease;
 }
-/* wallpaper pattern + floor */
 body::before{
   content:""; position:fixed; inset:0 0 26vh 0; z-index:0; pointer-events:none; opacity:.5;
   background-image:
@@ -56,7 +55,6 @@ body::after{
 .lamp-btn:hover{transform:translateY(-2px)}
 .lamp-btn:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
 
-/* ====== antenna ====== */
 .antenna{position:relative; z-index:2; width:min(92vw,720px); margin:34px auto -6px; height:92px}
 .antenna .rod{
   position:absolute; bottom:0; width:4px; height:86px; border-radius:3px;
@@ -73,7 +71,6 @@ body::after{
   box-shadow:0 2px 6px rgba(0,0,0,.4);
 }
 
-/* ====== TV set ====== */
 .tv-wrap{position:relative; z-index:2; display:flex; justify-content:center; padding:0 12px}
 .tv{
   width:min(94vw,720px);
@@ -96,7 +93,6 @@ body::after{
   background:var(--screenbg);
   box-shadow:inset 0 0 42px rgba(0,0,0,.85), inset 0 0 90px var(--glow);
 }
-/* screen glow onto the room */
 .screen::after{
   content:""; position:absolute; inset:0; pointer-events:none; z-index:9;
   background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.09), transparent 55%);
@@ -115,10 +111,15 @@ body::after{
   animation:flicker 4s steps(60) infinite;
 }
 @keyframes flicker{0%,100%{opacity:1}31%{opacity:.96}32%{opacity:1}64%{opacity:.94}65%{opacity:1}}
-/* power off: CRT collapse */
 .screen.off .screen-inner{animation:none; opacity:0; transform:scaleY(.004); filter:brightness(3)}
 .screen-inner{transition:opacity .34s ease, transform .34s cubic-bezier(.7,0,.9,.4), filter .34s ease}
-/* color bars on boot */
+
+.screen.off .ghost,
+.screen.off .scanlines,
+.screen.off .bars,
+.screen.off::after{opacity:0}
+.ghost,.scanlines,.screen::after{transition:opacity .25s ease}
+
 .bars{
   position:absolute; inset:0; z-index:6; display:grid; grid-template-columns:repeat(7,1fr);
 }
@@ -127,10 +128,8 @@ body::after{
 .bars i:nth-child(3){background:#00c8c8}.bars i:nth-child(4){background:#00c800}
 .bars i:nth-child(5){background:#c800c8}.bars i:nth-child(6){background:#c80000}
 .bars i:nth-child(7){background:#0000c8}
-/* static noise */
 #noise{position:absolute; inset:0; z-index:7; width:100%; height:100%; opacity:0; transition:opacity .12s ease; pointer-events:none}
 
-/* channel header on screen */
 .ch-head{display:flex; align-items:center; gap:10px; color:#e8e2d0; text-shadow:0 0 6px var(--ch-color)}
 .ch-num{font-weight:900; font-size:.95rem; letter-spacing:.14em; border:2px solid currentColor; border-radius:8px; padding:3px 9px}
 .ch-name{font-weight:800; font-size:clamp(1rem,3vw,1.25rem); color:var(--ch-color)}
@@ -145,7 +144,6 @@ body::after{
 .screen.off .onair .dot{background:#555; animation:none}
 @keyframes blink{50%{opacity:.15}}
 
-/* programs grid */
 .programs{
   flex:1; margin-top:12px; display:grid; gap:10px;
   grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
@@ -172,16 +170,14 @@ body::after{
 .prog .p-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
 .prog .p-tags span{font-size:.64rem; font-weight:700; color:var(--ch-color); border:1px dashed var(--ch-color); border-radius:999px; padding:1px 8px}
 
-/* ticker */
 .ticker{
   margin-top:10px; overflow:hidden; white-space:nowrap; border-top:1px solid rgba(255,255,255,.14);
   padding-top:7px; color:#d8d0ba; font-size:.74rem; direction:ltr;
 }
 .ticker b{color:var(--ch-color)}
 .ticker-inner{display:inline-block; animation:ticker 26s linear infinite}
-@keyframes ticker{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+@keyframes ticker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
 
-/* ====== control panel ====== */
 .panel{
   display:flex; align-items:center; gap:14px 20px; flex-wrap:wrap; justify-content:center;
   padding:16px 4px 4px;
@@ -222,7 +218,6 @@ body.lights-on .ch-btn.is-active{background:#2c2317; color:#ffe9b0}
 .hint{width:100%; text-align:center; font-size:.72rem; color:var(--ink2)}
 kbd{border:1px solid var(--ink2); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:.68rem}
 
-/* ====== TV guide ====== */
 .guide{position:relative; z-index:2; width:min(94vw,760px); margin:44px auto 0}
 .guide h2{
   text-align:center; font-size:1.15rem; margin-bottom:6px; letter-spacing:.03em;
@@ -267,6 +262,8 @@ footer .vhs{
 </style>
 </head>
 <body class="lights-off">
+
+<h1 class="sr-only">GRATOOL TV — قناة الأدوات</h1>
 
 <button class="lamp-btn" id="lamp" type="button" title="إضاءة الغرفة" aria-pressed="false">💡 إضاءة الغرفة</button>
 
@@ -350,7 +347,7 @@ footer .vhs{
     <div class="g-items">
       <a href="omega.html"><span>🛠️ Omega Neon OS</span><code>omega.html</code></a>
       <a href="Workbench_Studio.html"><span>🧰 Workbench Studio</span><code>Workbench_Studio.html</code></a>
-      <a href="Database Builder.html"><span>🗄️ Database Builder</span><code>Database Builder.html</code></a>
+      <a href="Database%20Builder.html"><span>🗄️ Database Builder</span><code>Database Builder.html</code></a>
       <a href="TimeBend.html"><span>⏳ TimeBend</span><code>TimeBend.html</code></a>
       <a href="unavaib.html"><span>📥 DownVid</span><code>unavaib.html</code></a>
     </div>
@@ -367,7 +364,6 @@ footer .vhs{
 (function(){
   "use strict";
 
-  /* ===== بيانات القنوات: كل برنامج رابط حقيقي ===== */
   var CHANNELS = [
     { num:"01", name:"تصميم", color:"#ff5c8a", progs:[
       {file:"mobile.html", title:"Neon Icon Forge", icon:"📱", slot:"10:00", desc:"استوديو صناعة الأيقونات من الإيموجي والنصوص والصور والطبقات، وصدّرها بضغطة واحدة.", tags:["أيقونات","تصميم"]},
@@ -386,74 +382,98 @@ footer .vhs{
     { num:"04", name:"أدوات", color:"#35d0a5", progs:[
       {file:"omega.html", title:"Omega Neon OS", icon:"🛠️", slot:"21:00", desc:"واجهة نظام نيون تجمع المهام والملاحظات والعادات والبومودورو وحزمة أدوات في مكان واحد.", tags:["إنتاجية"]},
       {file:"Workbench_Studio.html", title:"Workbench Studio", icon:"🧰", slot:"21:30", desc:"مساحة عمل محلية شاملة: عدّل الشيفرة والصور، واستعرض نماذج 3D وصدّرها GLB — ملفاتك تبقى على جهازك.", tags:["ملفات","3D"]},
-      {file:"Database Builder.html", title:"Database Builder", icon:"🗄️", slot:"22:00", desc:"اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة.", tags:["قواعد بيانات","SQL"]},
+      {file:"Database%20Builder.html", title:"Database Builder", icon:"🗄️", slot:"22:00", desc:"اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة.", tags:["قواعد بيانات","SQL"]},
       {file:"TimeBend.html", title:"TimeBend", icon:"⏳", slot:"22:30", desc:"عمرك بالثواني ومعنى الزمن: مقياس حياتك، والوقت المتبقي، ورحلتك عبر الفضاء.", tags:["زمن","حياة"]},
-      {file:"templates/index.html", title:"DownVid", icon:"📥", slot:"23:00", desc:"حمّل فيديوهات من يوتيوب وتيك توك وغيرها — عبر السكربت المحلي downvid.py أو خادمك على السحابة.", tags:["فيديو","تحميل"]}
+      {file:"unavaib.html", title:"DownVid", icon:"📥", slot:"23:00", desc:"حمّل فيديوهات من يوتيوب وتيك توك وغيرها — عبر السكربت المحلي downvid.py أو خادمك على السحابة.", tags:["فيديو","تحميل"]}
     ]}
   ];
 
   var $ = function(id){ return document.getElementById(id); };
-  var screen = $("screen"), inner = $("inner"), grid = $("programs"),
-      ticker = $("ticker"), ghost = $("ghost"), chNumEl = $("chNum"), chNameEl = $("chName"),
+  var screen = $("screen"), grid = $("programs"), ticker = $("ticker"),
+      ghost = $("ghost"), chNumEl = $("chNum"), chNameEl = $("chName"),
       knob = $("knob"), pw = $("pw"), snd = $("snd"), lamp = $("lamp"),
-      status = $("status");
+      status = $("status"), themeColor = document.querySelector('meta[name="theme-color"]');
   var ch = 0, powered = true, sound = true, navigating = false;
 
   function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
   function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 
-  /* ===== static noise ===== */
-  var noise = $("noise"), nctx = noise.getContext("2d"), noiseRAF = null, burstGen = 0;
-  function noiseBurst(ms, cb){
+  var noise = $("noise"), nctx = noise.getContext("2d"), burstGen = 0;
+
+  function noiseBurst(ms, cb, force){
     var gen = ++burstGen;
-    if(!powered){ if(cb)cb(); return; }
+    if(!powered && !force){ if(cb) cb(); return; }
     noise.style.opacity = "1";
-    var stop = Date.now() + (ms||300);
-    if(sound) blip(ms||300);
+    var stop = Date.now() + (ms || 300);
+    if(sound) blip(ms || 300);
     (function frame(){
-      if(gen !== burstGen){ return; } /* superseded by a newer burst: abort, never call cb */
+      if(gen !== burstGen) return;
       var w = noise.width, h = noise.height;
-      var img = nctx.createImageData(w,h), d = img.data;
-      for(var i=0;i<d.length;i+=4){
-        var v = (Math.random()*255)|0;
-        d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=255;
+      var img = nctx.createImageData(w, h), d = img.data;
+      for(var i = 0; i < d.length; i += 4){
+        var v = (Math.random() * 255) | 0;
+        d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = 255;
       }
-      nctx.putImageData(img,0,0);
-      if(Date.now() < stop){ noiseRAF = requestAnimationFrame(frame); }
+      nctx.putImageData(img, 0, 0);
+      if(Date.now() < stop){ requestAnimationFrame(frame); }
       else { noise.style.opacity = "0"; if(cb) cb(); }
     })();
   }
 
-  /* ===== tiny white-noise blip (WebAudio, after user gesture) ===== */
   var actx = null;
-  function blip(ms){
+  function unlockAudio(){
     try{
-      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
-      var len = Math.floor(actx.sampleRate * (ms/1000));
+      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if(actx.state === "suspended") actx.resume();
+    }catch(e){}
+  }
+  window.addEventListener("pointerdown", unlockAudio, {once:true});
+  window.addEventListener("keydown", unlockAudio, {once:true});
+
+  function blip(ms){
+    if(!actx) return;
+    try{
+      var len = Math.floor(actx.sampleRate * (ms / 1000));
       var buf = actx.createBuffer(1, len, actx.sampleRate);
       var data = buf.getChannelData(0);
-      for(var i=0;i<len;i++){ data[i] = (Math.random()*2-1) * (1 - i/len); }
+      for(var i = 0; i < len; i++){ data[i] = (Math.random() * 2 - 1) * (1 - i / len); }
       var src = actx.createBufferSource(); src.buffer = buf;
       var g = actx.createGain(); g.gain.value = 0.12;
       src.connect(g); g.connect(actx.destination); src.start();
     }catch(e){}
   }
 
-  /* ===== render a channel ===== */
+  function applyPower(){
+    screen.classList.toggle("off", !powered);
+    pw.classList.toggle("is-on", powered);
+    pw.setAttribute("aria-pressed", powered ? "true" : "false");
+    store("gratool_tv_pw", powered ? "1" : "0");
+  }
+
+  function power(){
+    powered = !powered;
+    navigating = false;
+    applyPower();
+    noiseBurst(160, null, true);
+    status.textContent = powered
+      ? "القناة " + CHANNELS[ch].num + " — " + CHANNELS[ch].name
+      : "التلفاز في وضع الاستعداد — اضغط زر التشغيل";
+  }
+
   function render(){
     var c = CHANNELS[ch];
     document.documentElement.style.setProperty("--ch-color", c.color);
+    themeColor.setAttribute("content", c.color);
     chNumEl.textContent = "CH " + c.num;
     chNameEl.textContent = c.name;
     ghost.textContent = c.num;
-    knob.style.setProperty("--deg", (ch*90) + "deg");
+    knob.style.setProperty("--deg", (ch * 90) + "deg");
 
     grid.innerHTML = "";
     c.progs.forEach(function(p){
       var a = document.createElement("a");
       a.className = "prog";
       a.href = p.file;
-      a.setAttribute("data-search", (p.title + " " + p.desc + " " + p.tags.join(" ") + " " + p.file).toLowerCase());
       var top = document.createElement("div"); top.className = "p-top";
       var ic = document.createElement("span"); ic.className = "p-icon"; ic.textContent = p.icon; ic.setAttribute("aria-hidden","true");
       var h = document.createElement("h2"); h.textContent = p.title;
@@ -461,7 +481,7 @@ footer .vhs{
       top.appendChild(ic); top.appendChild(h); top.appendChild(sl);
       var pd = document.createElement("p"); pd.textContent = p.desc;
       var tg = document.createElement("div"); tg.className = "p-tags";
-      p.tags.forEach(function(t){ var s=document.createElement("span"); s.textContent=t; tg.appendChild(s); });
+      p.tags.forEach(function(t){ var s = document.createElement("span"); s.textContent = t; tg.appendChild(s); });
       a.appendChild(top); a.appendChild(pd); a.appendChild(tg);
       a.addEventListener("click", function(ev){
         if(navigating || !powered){ ev.preventDefault(); return; }
@@ -469,14 +489,21 @@ footer .vhs{
         ev.preventDefault();
         var dest = a.href;
         noiseBurst(420, function(){
-          if(powered){ window.location.href = dest; } else { navigating = false; }
+          if(powered){ window.location.href = dest; }
+          else { navigating = false; }
         });
       });
       grid.appendChild(a);
     });
 
-    var names = c.progs.map(function(p){ return p.title; }).join("  •  ");
-    ticker.innerHTML = "<b>الآن على القناة:</b>&nbsp;&nbsp;" + names + "  •  GRATOOL TV بثّ لا يتوقف  •  ";
+    ticker.textContent = "الآن على القناة: " + c.progs.map(function(p){ return p.title; }).join("  •  ")
+      + "  •  GRATOOL TV بثّ لا يتوقف  •  ";
+    ticker.previousElementSibling;
+    var inner = ticker;
+    inner.innerHTML = "<b>الآن على القناة:</b>&nbsp;&nbsp;"
+      + c.progs.map(function(p){ return p.title; }).join("  •  ")
+      + "  •  GRATOOL TV بثّ لا يتوقف  •  ";
+
     document.querySelectorAll(".ch-btn").forEach(function(b){
       var on = (+b.dataset.ch === ch);
       b.classList.toggle("is-active", on);
@@ -486,34 +513,13 @@ footer .vhs{
     store("gratool_tv_ch", ch);
   }
 
-  function switchTo(i, small){
-    if(i === ch && small !== "force") { render(); return; }
+  function switchTo(i){
+    navigating = false;
     ch = (i + CHANNELS.length) % CHANNELS.length;
-    if(small){ noiseBurst(200, render); } else { render(); }
+    if(powered){ noiseBurst(200, render); }
+    else { render(); }
   }
 
-  /* ===== power ===== */
-  function power(){
-    powered = !powered;
-    pw.classList.toggle("is-on", powered);
-    pw.setAttribute("aria-pressed", powered ? "true" : "false");
-    if(powered){
-      noiseBurst(300);
-      screen.classList.remove("off");
-      inner.style.opacity = ""; inner.style.transform = ""; inner.style.filter = "";
-    } else {
-      noiseBurst(160, function(){
-        if(!powered){
-          screen.classList.add("off");
-          inner.style.opacity = "0"; inner.style.transform = "scaleY(.004)"; inner.style.filter = "brightness(3)";
-          status.textContent = "التلفاز في وضع الاستعداد — اضغط زر التشغيل";
-        }
-      });
-    }
-    store("gratool_tv_pw", powered ? "1" : "0");
-  }
-
-  /* ===== room light ===== */
   function setLights(on){
     document.body.classList.toggle("lights-on", on);
     document.body.classList.toggle("lights-off", !on);
@@ -521,10 +527,9 @@ footer .vhs{
     lamp.textContent = on ? "🌙 أطفئ الإضاءة" : "💡 إضاءة الغرفة";
     store("gratool_tv_lights", on ? "1" : "0");
   }
-  lamp.addEventListener("click", function(){ setLights(!document.body.classList.contains("lights-on")); });
 
-  /* ===== controls ===== */
-  knob.addEventListener("click", function(){ switchTo(ch+1, true); });
+  lamp.addEventListener("click", function(){ setLights(!document.body.classList.contains("lights-on")); });
+  knob.addEventListener("click", function(){ switchTo(ch + 1); });
   pw.addEventListener("click", power);
   snd.addEventListener("click", function(){
     sound = !sound;
@@ -534,35 +539,35 @@ footer .vhs{
     store("gratool_tv_snd", sound ? "1" : "0");
   });
   document.querySelectorAll(".ch-btn").forEach(function(b){
-    b.addEventListener("click", function(){ switchTo(+b.dataset.ch, true); });
+    b.addEventListener("click", function(){ switchTo(+b.dataset.ch); });
   });
   document.addEventListener("keydown", function(e){
     if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if(e.key >= "1" && e.key <= "4"){ switchTo(+e.key-1, true); }
-    else if(e.key === "ArrowLeft"){ switchTo(ch+1, true); }
-    else if(e.key === "ArrowRight"){ switchTo(ch-1, true); }
+    if(e.key >= "1" && e.key <= "4"){ switchTo(+e.key - 1); }
+    else if(e.key === "ArrowLeft"){ switchTo(ch + 1); }
+    else if(e.key === "ArrowRight"){ switchTo(ch - 1); }
     else if(e.key === "p" || e.key === "P"){ power(); }
     else if(e.key === "g" || e.key === "G"){ document.getElementById("guide").scrollIntoView({behavior:"smooth"}); }
   });
 
-  /* ===== restore prefs ===== */
   var savedCh = parseInt(read("gratool_tv_ch") || "0", 10);
   if(!isNaN(savedCh) && savedCh >= 0 && savedCh < CHANNELS.length) ch = savedCh;
-  var savedLights = read("gratool_tv_lights");
-  setLights(savedLights === "1");
-  var savedSnd = read("gratool_tv_snd");
-  sound = savedSnd !== "0";
+  setLights(read("gratool_tv_lights") === "1");
+  sound = read("gratool_tv_snd") !== "0";
   snd.classList.toggle("is-on", sound);
   snd.setAttribute("aria-pressed", sound ? "true" : "false");
   snd.textContent = sound ? "🔊" : "🔇";
 
+  powered = read("gratool_tv_pw") !== "0";
+  applyPower();
+
   $("year").textContent = new Date().getFullYear();
 
-  /* ===== boot: color bars → burst → channel ===== */
   render();
+  if(!powered) $("bars").hidden = true;
   window.addEventListener("load", function(){
     setTimeout(function(){
-      noiseBurst(360);
+      if(powered) noiseBurst(360);
       setTimeout(function(){ $("bars").hidden = true; }, 120);
     }, 750);
   });
