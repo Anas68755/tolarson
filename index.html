@@ -3,590 +3,571 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="ورشة GRATOOL — 13 أداة حقيقية معلّقة على حائط واحد: كل خطّاف يخبئ تطبيقًا كاملًا يعمل داخل متصفحك.">
-<meta name="theme-color" content="#f1e7cf">
-<title>ورشة GRATOOL — حائط الأدوات</title>
+<meta name="description" content="GRATOOL TV — قناة الأدوات: 13 برنامجاً حقيقياً على 4 قنوات. بدّل القناة بالمِفتاح الدوّار، شاهد الضجيج بين التبدیل، وادخل أي برنامج بضغطة.">
+<meta name="theme-color" content="#141216">
+<title>GRATOOL TV — قناة الأدوات</title>
 <style>
 :root{
-  --wall:#f1e7cf; --wall2:#e4d3ae; --peg:rgba(90,70,40,.16);
-  --paper:#fffdf4; --paper2:#f5eedb; --ink:#33291a; --ink2:#6b5b40;
-  --line:#d8c8a2; --rope:#8a6f4a;
-  --wood1:#a9713e; --wood2:#7c5228; --wood3:#5e3d1e;
-  --brass1:#ecd06f; --brass2:#c39a3a;
-  --design:#d97b1f; --audio:#7d55e0; --games:#d24f4f; --tools:#129e86;
-  --shadow:rgba(70,50,20,.28);
+  --room1:#141216; --room2:#1b1720; --floor:#0e0c11;
+  --tv1:#e8dcbf; --tv2:#d3c49d; --tv3:#a08c5e; --tvline:#8a744a;
+  --bezel:#221d1a; --bezel2:#141110;
+  --screenbg:#0d0b12; --glass:rgba(255,255,255,.05);
+  --ink:#f4ead2; --ink2:#b9ab8d;
+  --knob:#c9b98e;
+  --onair:#ff3b3b;
+  --ch-color:#ff5c8a;
+  --glow:rgba(255,120,170,.14);
 }
-body.night{
-  --wall:#191410; --wall2:#100c09; --peg:rgba(255,200,120,.10);
-  --paper:#262019; --paper2:#2e261b; --ink:#f3e6cd; --ink2:#c7b593;
-  --line:#4a3c28; --rope:#5c4b33;
-  --shadow:rgba(0,0,0,.55);
+body.lights-on{
+  --room1:#cfc2ad; --room2:#c0b098; --floor:#a08b6d;
+  --ink:#2c2317; --ink2:#6b5b40;
+  --glow:rgba(255,120,170,.05);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none !important}
+[hidden]{display:none!important}
 html{scroll-behavior:smooth}
 body{
-  font-family:"Segoe UI", Tahoma, "Noto Sans Arabic", "Noto Kufi Arabic", "Helvetica Neue", Arial, sans-serif;
+  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
+  min-height:100vh; overflow-x:hidden;
   color:var(--ink);
-  min-height:100vh;
-  overflow-x:hidden;
-  background-color:var(--wall);
-  transition:background-color .6s ease, color .6s ease;
+  background:
+    radial-gradient(1200px 500px at 50% 0%, var(--room2), var(--room1) 70%),
+    var(--room1);
+  transition:background .7s ease, color .7s ease;
 }
-/* perforated pegboard dots */
+/* wallpaper pattern + floor */
 body::before{
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background-image:radial-gradient(var(--peg) 1.4px, transparent 1.5px);
-  background-size:28px 28px;
+  content:""; position:fixed; inset:0 0 26vh 0; z-index:0; pointer-events:none; opacity:.5;
+  background-image:
+    repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 26px),
+    repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 26px);
 }
-/* gentle vertical shading */
 body::after{
-  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
-  background:linear-gradient(180deg, rgba(0,0,0,.06), transparent 30%, transparent 70%, rgba(0,0,0,.10));
+  content:""; position:fixed; inset:auto 0 0 0; height:26vh; z-index:0; pointer-events:none;
+  background:linear-gradient(180deg, transparent, rgba(0,0,0,.25)), var(--floor);
+  border-top:3px solid rgba(0,0,0,.35);
 }
-/* ===== lamp cone (night) ===== */
-.lightcone{
-  position:fixed; inset:0; z-index:2; pointer-events:none; opacity:0;
-  transition:opacity .7s ease;
-  background:radial-gradient(ellipse 72% 52% at 50% -12%, rgba(255,186,84,.30), rgba(255,186,84,0) 72%);
+.lamp-btn{
+  position:fixed; top:14px; inset-inline-start:14px; z-index:40;
+  border:1.5px solid var(--ink2); background:transparent; color:var(--ink);
+  border-radius:999px; padding:8px 14px; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
+  transition:transform .15s ease, color .3s ease;
 }
-body.night .lightcone{opacity:1}
-/* ===== pull-cord lamp switch ===== */
-#cord{
-  position:fixed; top:0; inset-inline-start:22px; z-index:6;
-  display:flex; flex-direction:column; align-items:center;
-  background:none; border:none; cursor:pointer; padding:0;
+.lamp-btn:hover{transform:translateY(-2px)}
+.lamp-btn:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
+
+/* ====== antenna ====== */
+.antenna{position:relative; z-index:2; width:min(92vw,720px); margin:34px auto -6px; height:92px}
+.antenna .rod{
+  position:absolute; bottom:0; width:4px; height:86px; border-radius:3px;
+  background:linear-gradient(180deg,#9c9c9c,#5d5d5d); transform-origin:bottom center;
 }
-#cord .rope-line{width:3px; height:72px; background:var(--rope); border-radius:2px; box-shadow:1px 1px 2px rgba(0,0,0,.25)}
-#cord .knob{
-  width:22px; height:22px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #ffe08a, #e0a93c 72%);
-  border:2px solid #9c7a22; box-shadow:0 2px 6px rgba(0,0,0,.35);
-  transition:transform .16s ease, box-shadow .5s ease;
+.antenna .rod .tip{position:absolute; top:-9px; inset-inline-start:-5px; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e4e4e4, #7a7a7a)}
+.antenna .rod.l{inset-inline-start:30%; transform:rotate(-24deg); animation:tremble 5s ease-in-out infinite}
+.antenna .rod.r{inset-inline-end:30%; transform:rotate(21deg); animation:tremble 5.6s ease-in-out infinite reverse}
+@keyframes tremble{0%,100%{rotate:0deg}50%{rotate:1.4deg}}
+.antenna .base{
+  position:absolute; bottom:-8px; inset-inline-start:50%; translate:-50% 0;
+  width:120px; height:16px; border-radius:6px 6px 0 0;
+  background:linear-gradient(180deg,var(--tv2),var(--tv3));
+  box-shadow:0 2px 6px rgba(0,0,0,.4);
 }
-body.night #cord .knob{box-shadow:0 0 16px 5px rgba(255,190,90,.55)}
-#cord:active .knob{transform:translateY(10px)}
-#cord:focus-visible{outline:3px solid var(--tools); outline-offset:4px; border-radius:50%}
-/* ===== hanging sign ===== */
-.masthead{position:relative; z-index:1; padding:74px 16px 10px; display:flex; justify-content:center}
-.sign{
-  position:relative; width:min(100%, 640px); text-align:center;
-  background:linear-gradient(160deg,#8a5a2e,#6e4220 55%,#5a3418);
-  border:3px solid #4a2c12; border-radius:14px;
-  padding:24px 34px 28px;
-  box-shadow:0 10px 24px var(--shadow), inset 0 2px 0 rgba(255,255,255,.18);
-  transform-origin:50% -72px;
-  animation:sway 7.5s ease-in-out infinite alternate;
-  transition:box-shadow .6s ease;
+
+/* ====== TV set ====== */
+.tv-wrap{position:relative; z-index:2; display:flex; justify-content:center; padding:0 12px}
+.tv{
+  width:min(94vw,720px);
+  background:linear-gradient(165deg, var(--tv1), var(--tv2) 58%, var(--tv3));
+  border:2px solid var(--tvline);
+  border-radius:26px;
+  padding:20px 20px 16px;
+  box-shadow:
+    0 22px 44px rgba(0,0,0,.5),
+    inset 0 2px 0 rgba(255,255,255,.55),
+    inset 0 -8px 18px rgba(0,0,0,.18);
 }
-body.night .sign{
-  box-shadow:0 12px 30px rgba(0,0,0,.6), 0 0 44px rgba(255,180,80,.16), inset 0 2px 0 rgba(255,255,255,.18);
+.bezel{
+  background:linear-gradient(180deg, var(--bezel), var(--bezel2));
+  border-radius:20px; padding:16px; border:1.5px solid #000;
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.05), inset 0 6px 16px rgba(0,0,0,.6);
 }
-.sign::before,.sign::after{
-  content:""; position:absolute; top:-72px; width:5px; height:74px;
-  background:linear-gradient(90deg,#a98a5c,#7c5f38); border-radius:3px;
-  box-shadow:1px 1px 2px rgba(0,0,0,.3);
+.screen{
+  position:relative; aspect-ratio:4/3; border-radius:18px/24px; overflow:hidden;
+  background:var(--screenbg);
+  box-shadow:inset 0 0 42px rgba(0,0,0,.85), inset 0 0 90px var(--glow);
 }
-.sign::before{inset-inline-start:18%; transform:rotate(7deg)}
-.sign::after{inset-inline-end:18%; transform:rotate(-7deg)}
-.screw{
-  position:absolute; width:10px; height:10px; border-radius:50%;
-  background:radial-gradient(circle at 35% 30%, #d8cfae, #8f846a);
-  box-shadow:inset 0 -1px 1px rgba(0,0,0,.4);
+/* screen glow onto the room */
+.screen::after{
+  content:""; position:absolute; inset:0; pointer-events:none; z-index:9;
+  background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.09), transparent 55%);
 }
-.screw.s1{top:10px; inset-inline-start:10px}
-.screw.s2{top:10px; inset-inline-end:10px}
-.sign h1{
-  font-size:clamp(2rem, 7vw, 3.4rem); letter-spacing:.08em; line-height:1.15;
-  color:#f7e9c8; text-shadow:0 2px 0 #3a230e;
+.scanlines{
+  position:absolute; inset:0; z-index:8; pointer-events:none; opacity:.55;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.34) 0 2px, transparent 2px 4px);
 }
-.sign .ar-name{
-  display:block; margin-top:2px;
-  font-size:clamp(1rem, 3vw, 1.35rem); font-weight:800; color:#ffd98a;
+.vignette{
+  position:absolute; inset:0; z-index:8; pointer-events:none;
+  background:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.55) 100%);
 }
-.sign .tagline{
-  margin-top:12px; line-height:1.8;
-  font-size:clamp(.85rem, 2.6vw, 1rem); color:#f2ddb5;
+.screen-inner{
+  position:absolute; inset:0; z-index:2; display:flex; flex-direction:column;
+  padding:14px 14px 10px; transition:filter .3s ease;
+  animation:flicker 4s steps(60) infinite;
 }
-@keyframes sway{from{transform:rotate(1.1deg)}to{transform:rotate(-1.1deg)}}
-/* ===== controls: catalog card + bin labels ===== */
-.controls{
-  position:relative; z-index:1;
-  display:flex; flex-wrap:wrap; gap:12px 16px; justify-content:center; align-items:stretch;
-  padding:26px 16px 4px;
+@keyframes flicker{0%,100%{opacity:1}31%{opacity:.96}32%{opacity:1}64%{opacity:.94}65%{opacity:1}}
+/* power off: CRT collapse */
+.screen.off .screen-inner{animation:none; opacity:0; transform:scaleY(.004); filter:brightness(3)}
+.screen-inner{transition:opacity .34s ease, transform .34s cubic-bezier(.7,0,.9,.4), filter .34s ease}
+/* color bars on boot */
+.bars{
+  position:absolute; inset:0; z-index:6; display:grid; grid-template-columns:repeat(7,1fr);
 }
-.search{
-  display:flex; align-items:center; gap:10px;
-  background:var(--paper); border:1px solid var(--line); border-radius:10px;
-  padding:10px 14px; box-shadow:0 4px 10px var(--shadow);
-  width:min(340px, 92vw);
-  transition:background-color .6s ease, border-color .6s ease;
+.bars i{display:block; height:100%}
+.bars i:nth-child(1){background:#c8c8c8}.bars i:nth-child(2){background:#c8c800}
+.bars i:nth-child(3){background:#00c8c8}.bars i:nth-child(4){background:#00c800}
+.bars i:nth-child(5){background:#c800c8}.bars i:nth-child(6){background:#c80000}
+.bars i:nth-child(7){background:#0000c8}
+/* static noise */
+#noise{position:absolute; inset:0; z-index:7; width:100%; height:100%; opacity:0; transition:opacity .12s ease; pointer-events:none}
+
+/* channel header on screen */
+.ch-head{display:flex; align-items:center; gap:10px; color:#e8e2d0; text-shadow:0 0 6px var(--ch-color)}
+.ch-num{font-weight:900; font-size:.95rem; letter-spacing:.14em; border:2px solid currentColor; border-radius:8px; padding:3px 9px}
+.ch-name{font-weight:800; font-size:clamp(1rem,3vw,1.25rem); color:var(--ch-color)}
+.ghost{
+  position:absolute; top:6px; inset-inline-end:14px; z-index:3; pointer-events:none;
+  font-size:clamp(2.6rem,9vw,4.6rem); font-weight:900; line-height:1;
+  color:transparent; -webkit-text-stroke:1.5px rgba(232,226,208,.16);
 }
-.search svg{width:18px; height:18px; stroke:var(--ink2); fill:none; stroke-width:2; flex-shrink:0}
-.search input{border:none; outline:none; background:transparent; color:var(--ink); font:inherit; width:100%}
-.search input::placeholder{color:var(--ink2)}
-.search kbd{
-  border:1px solid var(--line); border-bottom-width:2px; border-radius:6px;
-  padding:1px 8px; font-size:12px; color:var(--ink2); background:var(--paper2);
+.onair{display:inline-flex; align-items:center; gap:6px; margin-inline-start:auto; font-size:.72rem; font-weight:900; letter-spacing:.18em; color:var(--onair)}
+.onair .dot{width:9px; height:9px; border-radius:50%; background:var(--onair); animation:blink 1.6s steps(2) infinite}
+.screen.off .onair{color:#8a8a8a}
+.screen.off .onair .dot{background:#555; animation:none}
+@keyframes blink{50%{opacity:.15}}
+
+/* programs grid */
+.programs{
+  flex:1; margin-top:12px; display:grid; gap:10px;
+  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
+  align-content:start; overflow-y:auto; overflow-x:hidden;
+  scrollbar-width:none; -ms-overflow-style:none;
 }
-.search:focus-within{border-color:var(--tools)}
-.chips{display:flex; gap:8px; flex-wrap:wrap; align-items:center; justify-content:center}
-.chip{
-  display:inline-flex; align-items:center; gap:7px;
-  border:1.5px solid var(--line); background:var(--paper); color:var(--ink);
-  border-radius:999px; padding:8px 14px; font:inherit; font-size:.9rem; font-weight:700;
-  cursor:pointer; box-shadow:0 3px 6px var(--shadow);
-  transition:transform .15s ease, background-color .3s ease, color .3s ease;
+.programs::-webkit-scrollbar{display:none}
+.prog{
+  display:block; text-decoration:none; color:#efe8d4;
+  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
+  border:1.5px solid var(--ch-color); border-radius:12px; padding:10px 12px;
+  box-shadow:0 0 0 0 var(--ch-color);
+  transition:translate .16s ease, box-shadow .16s ease, background .16s ease;
 }
-.chip:hover{transform:translateY(-2px)}
-.chip .dot{width:10px; height:10px; border-radius:50%; flex-shrink:0}
-.chip[data-filter="all"] .dot{background:linear-gradient(135deg, var(--design), var(--audio), var(--games), var(--tools))}
-.chip[data-filter="design"] .dot{background:var(--design)}
-.chip[data-filter="audio"] .dot{background:var(--audio)}
-.chip[data-filter="games"] .dot{background:var(--games)}
-.chip[data-filter="tools"] .dot{background:var(--tools)}
-.chip.is-active{background:#33291a; color:#fff8e6; border-color:#33291a}
-body.night .chip.is-active{background:#f3e6cd; color:#241d15; border-color:#f3e6cd}
-.chip:focus-visible,#cord:focus-visible,.tool:focus-visible{outline:3px solid var(--tools); outline-offset:3px}
-/* ===== the pegboard rack ===== */
-.rack{
-  position:relative; z-index:1;
-  display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr));
-  gap:34px 20px; padding:36px clamp(16px, 4vw, 44px) 48px;
-  max-width:1280px; margin-inline:auto;
+.prog:hover,.prog:focus-visible{translate:0 -3px; box-shadow:0 6px 14px rgba(0,0,0,.5); background:rgba(255,255,255,.1); outline:none}
+.prog .p-top{display:flex; align-items:center; gap:9px}
+.prog .p-icon{
+  width:38px; height:38px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; font-size:19px;
+  background:rgba(255,255,255,.1); border:1px solid var(--ch-color);
 }
-.tool{display:block; text-decoration:none; color:inherit; position:relative}
-.t-holder{position:relative; display:block; transform-origin:50% -14px}
-.tool:nth-child(3n) .t-holder{rotate:.8deg}
-.tool:nth-child(3n+1) .t-holder{rotate:-.7deg}
-.tool:nth-child(5n+2) .t-holder{rotate:-1.2deg}
-.tool:nth-child(7n+3) .t-holder{rotate:1.4deg}
-.tool:hover .t-holder,.tool:focus-visible .t-holder{animation:swing 1.15s ease-in-out}
-.tool.pop .t-holder{animation:pop .4s ease both}
-@keyframes swing{
-  0%{transform:rotate(0deg)}20%{transform:rotate(2.6deg)}45%{transform:rotate(-2.2deg)}
-  70%{transform:rotate(1.3deg)}100%{transform:rotate(0deg)}
+.prog h2{font-size:.95rem; line-height:1.3}
+.prog .p-slot{margin-inline-start:auto; font-size:.68rem; color:#cfc7b0; direction:ltr; white-space:nowrap}
+.prog p{font-size:.78rem; line-height:1.65; color:#c9c1ac; margin-top:6px}
+.prog .p-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
+.prog .p-tags span{font-size:.64rem; font-weight:700; color:var(--ch-color); border:1px dashed var(--ch-color); border-radius:999px; padding:1px 8px}
+
+/* ticker */
+.ticker{
+  margin-top:10px; overflow:hidden; white-space:nowrap; border-top:1px solid rgba(255,255,255,.14);
+  padding-top:7px; color:#d8d0ba; font-size:.74rem; direction:ltr;
 }
-@keyframes pop{from{translate:0 10px; opacity:.35}to{translate:0 0; opacity:1}}
-.hook{
-  position:absolute; top:-12px; inset-inline-start:50%; translate:-50% 0;
-  width:20px; height:20px; border:3.5px solid #857a63; border-radius:50%;
-  border-top-color:transparent; box-shadow:0 2px 3px rgba(0,0,0,.25);
+.ticker b{color:var(--ch-color)}
+.ticker-inner{display:inline-block; animation:ticker 26s linear infinite}
+@keyframes ticker{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+
+/* ====== control panel ====== */
+.panel{
+  display:flex; align-items:center; gap:14px 20px; flex-wrap:wrap; justify-content:center;
+  padding:16px 4px 4px;
 }
-.t-card{
-  display:flex; flex-direction:column; align-items:center; gap:10px; text-align:center;
-  background:linear-gradient(180deg, var(--paper), var(--paper2));
-  border:1px solid var(--line); border-radius:12px;
-  padding:28px 16px 16px; min-height:196px;
-  box-shadow:0 8px 16px var(--shadow); position:relative;
-  transition:box-shadow .25s ease, background-color .6s ease, border-color .6s ease;
+.knob{
+  --deg:0deg;
+  width:76px; height:76px; border-radius:50%; flex-shrink:0; cursor:pointer; position:relative;
+  background:
+    radial-gradient(circle at 34% 30%, #f2e7c4, var(--knob) 58%, #8f7c52 100%);
+  border:2px solid var(--tvline);
+  box-shadow:0 5px 12px rgba(0,0,0,.4), inset 0 -4px 8px rgba(0,0,0,.2);
+  transition:transform .35s cubic-bezier(.6,0,.3,1.4);
+  transform:rotate(var(--deg));
 }
-.tool:hover .t-card{box-shadow:0 14px 26px var(--shadow)}
-.hole{
-  position:absolute; top:9px; inset-inline-start:50%; translate:-50% 0;
-  width:13px; height:13px; border-radius:50%; background:var(--wall2);
-  box-shadow:inset 0 1px 3px rgba(0,0,0,.4), 0 1px 0 rgba(255,255,255,.5);
+.knob .notch{position:absolute; top:6px; inset-inline-start:50%; translate:-50% 0; width:6px; height:16px; border-radius:4px; background:#5d4d2c}
+.knob:focus-visible{outline:3px solid var(--ch-color); outline-offset:4px}
+.knob-label{font-size:.7rem; font-weight:700; color:var(--ink2); text-align:center; margin-top:6px}
+.ch-btns{display:flex; gap:8px}
+.ch-btn{
+  width:44px; height:44px; border-radius:12px; font:inherit; font-weight:900; font-size:.9rem; cursor:pointer;
+  color:var(--ink); background:linear-gradient(180deg,var(--tv1),var(--tv2));
+  border:1.5px solid var(--tvline); box-shadow:0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
+  transition:transform .12s ease;
 }
-.tape{
-  position:absolute; top:16px; inset-inline-start:-8px;
-  width:70px; height:20px; border-radius:3px; rotate:-5deg; opacity:.94;
-  color:#fff; font-size:11px; font-weight:800;
-  display:grid; place-items:center; letter-spacing:.02em;
-  box-shadow:0 2px 4px rgba(0,0,0,.2);
+.ch-btn:hover{transform:translateY(-2px)}
+.ch-btn:active{transform:translateY(1px)}
+.ch-btn.is-active{background:#33291a; color:#ffe9b0; border-color:#1f180d}
+body.lights-on .ch-btn.is-active{background:#2c2317; color:#ffe9b0}
+.ch-btn:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
+.pw,.snd{
+  width:46px; height:46px; border-radius:50%; font:inherit; font-size:1.05rem; cursor:pointer;
+  color:var(--ink); background:radial-gradient(circle at 35% 30%, var(--tv1), var(--tv2) 70%);
+  border:1.5px solid var(--tvline); box-shadow:0 3px 8px rgba(0,0,0,.35);
 }
-.tool[data-cat="design"] .tape{background:var(--design)}
-.tool[data-cat="audio"] .tape{background:var(--audio)}
-.tool[data-cat="games"] .tape{background:var(--games)}
-.tool[data-cat="tools"] .tape{background:var(--tools)}
-.plate{
-  width:56px; height:56px; border-radius:16px; margin-top:6px;
-  background:linear-gradient(150deg, #efe9da, #cdc4ac);
-  border:1px solid #b7ac8d; font-size:28px;
-  display:grid; place-items:center;
-  box-shadow:inset 0 2px 3px rgba(255,255,255,.7), inset 0 -3px 5px rgba(0,0,0,.15), 0 3px 6px rgba(0,0,0,.15);
-  transition:background .6s ease;
+.pw.is-on{box-shadow:0 0 12px 2px rgba(255,60,60,.45); border-color:#a33}
+.snd.is-on{box-shadow:0 0 12px 2px rgba(120,220,140,.4); border-color:#4a6}
+.pw:focus-visible,.snd:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
+.hint{width:100%; text-align:center; font-size:.72rem; color:var(--ink2)}
+kbd{border:1px solid var(--ink2); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:.68rem}
+
+/* ====== TV guide ====== */
+.guide{position:relative; z-index:2; width:min(94vw,760px); margin:44px auto 0}
+.guide h2{
+  text-align:center; font-size:1.15rem; margin-bottom:6px; letter-spacing:.03em;
 }
-body.night .plate{
-  background:linear-gradient(150deg, #3a3226, #262017);
-  border-color:#4a3f2c;
+.guide .g-sub{text-align:center; color:var(--ink2); font-size:.8rem; margin-bottom:18px}
+.g-line{background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:14px 16px; margin-bottom:12px}
+body.lights-on .g-line{background:rgba(255,255,255,.35); border-color:rgba(0,0,0,.14)}
+.g-title{font-weight:900; font-size:.92rem; margin-bottom:10px; display:flex; align-items:center; gap:8px}
+.g-title .swatch{width:12px; height:12px; border-radius:3px; background:var(--ch-color); box-shadow:0 0 8px var(--ch-color)}
+.g-items{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
+.g-items a{
+  display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink);
+  background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.14); border-radius:9px;
+  padding:8px 10px; font-size:.82rem; transition:translate .14s ease, border-color .14s ease;
 }
-.t-card h2{font-size:clamp(1rem, 2.4vw, 1.15rem); font-weight:800; color:var(--ink)}
-.t-card p{font-size:.84rem; line-height:1.75; color:var(--ink2); flex:1}
-.t-tags{display:flex; gap:6px; flex-wrap:wrap; justify-content:center}
-.t-tags span{
-  font-size:11px; font-weight:700; color:var(--ink2);
-  border:1.5px dashed var(--line); padding:2px 9px; border-radius:999px;
+body.lights-on .g-items a{background:rgba(255,255,255,.55); border-color:rgba(0,0,0,.12)}
+.g-items a:hover,.g-items a:focus-visible{translate:0 -2px; border-color:var(--ch-color); outline:none}
+.g-items a code{font-size:.68rem; color:var(--ink2); margin-inline-start:auto; direction:ltr; unicode-bidi:embed}
+
+footer{position:relative; z-index:2; text-align:center; padding:34px 14px 44px; color:var(--ink2); font-size:.8rem}
+footer .vhs{
+  display:inline-block; background:linear-gradient(180deg,#2a2521,#1c1815); color:#d8d0ba;
+  border:1.5px solid #0c0a09; border-radius:8px; padding:10px 26px; letter-spacing:.05em;
+  box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
 }
-/* empty hook */
-.is-empty{pointer-events:none}
-.is-empty .t-card{
-  border-style:dashed; background:transparent; box-shadow:none;
-  min-height:176px; justify-content:center; color:var(--ink2);
-}
-.is-empty .blank-icon{font-size:30px; opacity:.75}
-.is-empty h2{font-size:1rem}
-.is-empty p{font-size:.8rem; flex:0}
-/* empty-result note */
-.empty{
-  position:relative; z-index:1; text-align:center; margin:0 auto 30px;
-  width:min(420px, 88vw); background:var(--paper); border:1px dashed var(--line);
-  border-radius:10px; padding:16px; color:var(--ink2); box-shadow:0 4px 10px var(--shadow);
-}
-.sr-only{
-  position:absolute; width:1px; height:1px; padding:0; margin:-1px;
-  overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0;
-}
-/* ===== workbench footer ===== */
-.bench{
-  position:relative; z-index:1; margin-top:30px; text-align:center;
-  background:linear-gradient(180deg, var(--wood1), var(--wood2) 55%, var(--wood3));
-  border-top:8px solid var(--wood3);
-  padding:22px 16px 28px;
-  box-shadow:inset 0 3px 0 rgba(255,255,255,.15);
-}
-.bench::before{
-  content:""; display:block; height:6px; max-width:760px; margin:0 auto 16px;
-  border-radius:4px; opacity:.45;
-  background:repeating-linear-gradient(90deg, rgba(0,0,0,.22) 0 3px, transparent 3px 84px);
-}
-.plate-brass{
-  display:inline-block;
-  background:linear-gradient(160deg, var(--brass1), var(--brass2));
-  color:#3a2a08; font-weight:800;
-  padding:10px 22px; border-radius:8px; border:1px solid #9a7726;
-  box-shadow:0 3px 8px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
-}
-/* ===== responsive ===== */
-@media (max-width:700px){
-  .masthead{padding-top:64px}
-  .sign{width:calc(100% - 88px); padding:18px 18px 20px}
-  .sign::before,.sign::after{top:-62px; height:64px}
-  .sign{transform-origin:50% -62px}
-  #cord{inset-inline-start:12px}
-  #cord .rope-line{height:54px}
-  .rack{grid-template-columns:repeat(auto-fill, minmax(158px,1fr)); gap:28px 14px; padding-top:30px}
-  .t-card{padding:26px 12px 14px; min-height:176px}
-  .t-card p{font-size:.8rem}
-  .tape{width:60px; height:18px; font-size:10px}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+@media (max-width:640px){
+  .antenna{height:70px; margin-top:22px}
+  .antenna .rod{height:66px}
+  .tv{padding:14px 12px 12px; border-radius:20px}
+  .bezel{padding:10px}
+  .screen-inner{padding:10px 10px 8px}
+  .programs{grid-template-columns:1fr; gap:8px}
+  .prog p{display:none}
+  .ghost{font-size:2.2rem}
 }
 @media (prefers-reduced-motion: reduce){
-  *{animation:none !important; transition:none !important}
+  *{animation:none!important; transition:none!important}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
-<body>
+<body class="lights-off">
 
-<button id="cord" type="button" aria-label="مصباح الورشة: تبديل الليل والنهار" title="اسحب لتغيير الإضاءة">
-  <span class="rope-line" aria-hidden="true"></span>
-  <span class="knob" aria-hidden="true"></span>
-</button>
-<div class="lightcone" aria-hidden="true"></div>
+<button class="lamp-btn" id="lamp" type="button" title="إضاءة الغرفة" aria-pressed="false">💡 إضاءة الغرفة</button>
 
-<header class="masthead">
-  <div class="sign">
-    <span class="screw s1" aria-hidden="true"></span>
-    <span class="screw s2" aria-hidden="true"></span>
-    <h1>GRATOOL</h1>
-    <span class="ar-name">ورشة الأدوات</span>
-    <p class="tagline">لا قوائم مملّة هنا — كل أداة معلّقة على خطّافها كما في ورشة حقيقية. مرّر فوقها لتتأرجح، وسِحب المصباح إن جرأت على الظلام.</p>
-  </div>
-</header>
+<div class="antenna" aria-hidden="true">
+  <span class="rod l"><span class="tip"></span></span>
+  <span class="rod r"><span class="tip"></span></span>
+  <span class="base"></span>
+</div>
 
-<div class="controls">
-  <div class="search">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.2-3.2"></path></svg>
-    <input id="search" type="search" placeholder="دوّر على أداة…" aria-label="ابحث عن أداة" autocomplete="off" spellcheck="false">
-    <kbd>/</kbd>
-  </div>
-  <div class="chips" role="group" aria-label="تصفية حسب التصنيف">
-    <button class="chip is-active" data-filter="all" aria-pressed="true"><span class="dot" aria-hidden="true"></span>الكل</button>
-    <button class="chip" data-filter="design" aria-pressed="false"><span class="dot" aria-hidden="true"></span>تصميم</button>
-    <button class="chip" data-filter="audio" aria-pressed="false"><span class="dot" aria-hidden="true"></span>صوت</button>
-    <button class="chip" data-filter="games" aria-pressed="false"><span class="dot" aria-hidden="true"></span>ألعاب</button>
-    <button class="chip" data-filter="tools" aria-pressed="false"><span class="dot" aria-hidden="true"></span>أدوات</button>
+<div class="tv-wrap">
+  <div class="tv">
+    <div class="bezel">
+      <div class="screen" id="screen">
+        <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        <canvas id="noise" width="180" height="135" aria-hidden="true"></canvas>
+        <div class="scanlines" aria-hidden="true"></div>
+        <div class="vignette" aria-hidden="true"></div>
+        <div class="ghost" id="ghost" aria-hidden="true">01</div>
+        <div class="screen-inner" id="inner">
+          <div class="ch-head">
+            <span class="ch-num" id="chNum">CH 01</span>
+            <span class="ch-name" id="chName">تصميم</span>
+            <span class="onair"><span class="dot"></span>ON AIR</span>
+          </div>
+          <div class="programs" id="programs"></div>
+          <div class="ticker"><span class="ticker-inner" id="ticker"></span></div>
+        </div>
+        <noscript><p style="position:absolute;inset:auto 0 0 0;z-index:10;color:#eee;background:#000;padding:10px;text-align:center;font-size:.85rem">JavaScript مطفأ — استعمل «دليل القنوات» أسفل الشاشة للوصول إلى كل البرامج.</p></noscript>
+      </div>
+    </div>
+    <div class="panel">
+      <div>
+        <button class="knob" id="knob" type="button" aria-label="المفتاح الدوّار: بدّل القناة" style="--deg:0deg"><span class="notch"></span></button>
+        <div class="knob-label">CH +</div>
+      </div>
+      <div class="ch-btns" role="group" aria-label="أزرار القنوات">
+        <button class="ch-btn is-active" data-ch="0" aria-pressed="true">1</button>
+        <button class="ch-btn" data-ch="1" aria-pressed="false">2</button>
+        <button class="ch-btn" data-ch="2" aria-pressed="false">3</button>
+        <button class="ch-btn" data-ch="3" aria-pressed="false">4</button>
+      </div>
+      <button class="pw is-on" id="pw" type="button" aria-label="تشغيل/إيقاف التلفاز" aria-pressed="true">⏻</button>
+      <button class="snd is-on" id="snd" type="button" aria-label="صوت الضجيج عند تبديل القناة" aria-pressed="true">🔊</button>
+      <p class="hint">الاختصارات: <kbd>1</kbd>–<kbd>4</kbd> قنوات • <kbd>→</kbd><kbd>←</kbd> تنقّل • <kbd>P</kbd> إيقاف • <kbd>G</kbd> الدليل</p>
+    </div>
   </div>
 </div>
 
-<main class="rack" id="tools" aria-label="حائط الأدوات">
+<section class="guide" id="guide" aria-label="دليل القنوات">
+  <h2>📻 دليل القنوات — كل ما يبثّه GRATOOL TV</h2>
+  <p class="g-sub">13 برنامجاً حقيقياً على 4 قنوات • كل بطاقة في الشاشة ورابطٌ هنا يقود إلى تطبيق كامل يعمل داخل المتصفح.</p>
 
-  <a class="tool" href="mobile.html" data-cat="design"
-     data-search="neon icon forge icon maker ايقونات أيقونات أيقونة ايموجي إيموجي نصوص صور طبقات layers تصميم موبايل mobile">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">تصميم</span>
-        <span class="plate" aria-hidden="true">📱</span>
-        <h2>Neon Icon Forge</h2>
-        <p>استوديو صناعة الأيقونات من الإيموجي والنصوص والصور والطبقات، وصدّرها بضغطة واحدة.</p>
-        <span class="t-tags"><span>تصميم</span><span>أيقونات</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="BatchPhotoEditor.html" data-cat="design"
-     data-search="batch photo editor ultra صور صورة تحرير دفعة قص تحجيم تدوير فلاتر علامة مائية watermark resize crop rename zip">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">تصميم</span>
-        <span class="plate" aria-hidden="true">🖼️</span>
-        <h2>Batch Photo Editor</h2>
-        <p>قص وتحجيم وتدوير وفلاتر وعلامة مائية وإعادة تسمية لمئات الصور دفعة واحدة — محليًا بالكامل.</p>
-        <span class="t-tags"><span>صور</span><span>دفعة واحدة</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="AudioStudioPro.html" data-cat="audio"
-     data-search="audio studio pro صوت صوتيات تحويل convert mp3 wav m4a ogg flac aac دمج merge normalize وسوم id3 zip">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">صوت</span>
-        <span class="plate" aria-hidden="true">🎙️</span>
-        <h2>Audio Studio Pro</h2>
-        <p>تحويل الصيغ الصوتية ودمجها وتطبيع مستواها مع وسوم ID3 وتصدير ZIP — MP3 وWAV وM4A وغيرها.</p>
-        <span class="t-tags"><span>صوت</span><span>تحويل</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="SpriteGridCutter.html" data-cat="design"
-     data-search="sprite cutter grid slicer سبرايت تقطيع أوراق إطارات frames شبكة grid ألعاب gamedev freeform">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">تصميم</span>
-        <span class="plate" aria-hidden="true">✂️</span>
-        <h2>Sprite Cutter</h2>
-        <p>تقطيع أوراق السبرايت إلى إطارات بشبكة مضبوطة أو تحديد حر، وتصديرها دفعة واحدة.</p>
-        <span class="t-tags"><span>تصميم</span><span>ألعاب</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="pc.html" data-cat="games"
-     data-search="أرشيف الالعاب الألعاب الشامل تصنيف pc games موثق موثّق معايير المحتوى">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">ألعاب</span>
-        <span class="plate" aria-hidden="true">🎮</span>
-        <h2>أرشيف الألعاب الشامل</h2>
-        <p>تصنيف الألعاب وفق معايير المحتوى والضوابط الشرعية — النسخة الموثّقة بعد التحقق من الإنترنت.</p>
-        <span class="t-tags"><span>ألعاب</span><span>تصنيف</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="omega.html" data-cat="tools"
-     data-search="omega neon os ادوات أدوات متقدمة مهام tasks ملاحظات notes عادات habits بومودورو pomodoro إنتاجية productivity">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">أدوات</span>
-        <span class="plate" aria-hidden="true">🛠️</span>
-        <h2>Omega Neon OS</h2>
-        <p>واجهة نظام نيون تجمع المهام والملاحظات والعادات ومؤقّت البومودورو وحزمة أدوات في مكان واحد.</p>
-        <span class="t-tags"><span>أدوات</span><span>إنتاجية</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="templates/index.html" data-cat="tools"
-     data-search="downvid multi video downloader تحميل فيديو تنزيل يوتيوب youtube tiktok pinterest منزّل خدمة downvid.py">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">أدوات</span>
-        <span class="plate" aria-hidden="true">📥</span>
-        <h2>DownVid</h2>
-        <p>حمّل فيديوهات من يوتيوب وتيك توك وغيرها — يعمل مع السكربت المحلي <bdi>downvid.py</bdi>.</p>
-        <span class="t-tags"><span>فيديو</span><span>تحميل</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="darb-al-harf.html" data-cat="design"
-     data-search="darb al harf ضرب الحرف ورشة نوع متجولة خط typography type foundry حروف خط عربي تصميم طباعة قلم حبر punch cutter">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">تصميم</span>
-        <span class="plate" aria-hidden="true">🖋️</span>
-        <h2>ضَرب الحَرف — Darb al-Ḥarf</h2>
-        <p>ورشة نوعٍ متجوّلة: اقطع حرفك كالمدرّبين القدماء — هيكل، قلم، حبرٌ يزهر، ثم عيّنة تطبعها.</p>
-        <span class="t-tags"><span>خطوط</span><span>طباعة</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="maqam.html" data-cat="audio"
-     data-search="maqam lab مختبر المقام موسيقى music مقامات شرقي عزف نغم melodies original الشرقية">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">صوت</span>
-        <span class="plate" aria-hidden="true">🪕</span>
-        <h2>مختبر المقام — Maqam Lab</h2>
-        <p>مختبر موسيقي تفاعلي للاستماع إلى المقامات الشرقية واستكشاف ألحانها الأصلية.</p>
-        <span class="t-tags"><span>موسيقى</span><span>مقام</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="mirrorseal.html" data-cat="games"
-     data-search="mirrorseal الختم المعكوس ختم شمع wax seal حفر نقش لعبة mirror انقش">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">ألعاب</span>
-        <span class="plate" aria-hidden="true">🪞</span>
-        <h2>الخَتم المعكوس — Mirrorseal</h2>
-        <p>انقش على الخَتم معكوس ما تريد قراءته، ليقرأ الشمع صدقها — لعبة حفر وأختام.</p>
-        <span class="t-tags"><span>ألعاب</span><span>حِرف</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="Workbench_Studio.html" data-cat="tools"
-     data-search="workbench studio creator suite ملفات مجلد folder code محرر editor 3d glb voxel textures studio محلي">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">أدوات</span>
-        <span class="plate" aria-hidden="true">🧰</span>
-        <h2>Workbench Studio</h2>
-        <p>مساحة عمل محلية شاملة: عدّل الشيفرة والصور، واستعرض نماذج 3D وصدّرها GLB — ملفاتك تبقى على جهازك.</p>
-        <span class="t-tags"><span>ملفات</span><span>3D</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="Database Builder.html" data-cat="tools"
-     data-search="database builder قاعدة بيانات جداول sql mysql postgres sqlite mssql علاقات relations schema جمل">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">أدوات</span>
-        <span class="plate" aria-hidden="true">🗄️</span>
-        <h2>Database Builder</h2>
-        <p>اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة.</p>
-        <span class="t-tags"><span>قواعد بيانات</span><span>SQL</span></span>
-      </span>
-    </span>
-  </a>
-
-  <a class="tool" href="TimeBend.html" data-cat="tools"
-     data-search="timebend عمر الزمن ثواني seconds age time حياة متبقي أهداف فضاء miles life">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="tape" aria-hidden="true">أدوات</span>
-        <span class="plate" aria-hidden="true">⏳</span>
-        <h2>TimeBend</h2>
-        <p>عمرك بالثواني ومعنى الزمن: مقياس حياتك، والوقت المتبقي، ورحلتك عبر الفضاء، وأهدافك.</p>
-        <span class="t-tags"><span>زمن</span><span>حياة</span></span>
-      </span>
-    </span>
-  </a>
-
-  <div class="tool is-empty">
-    <span class="t-holder">
-      <span class="hook" aria-hidden="true"></span>
-      <span class="t-card">
-        <span class="hole" aria-hidden="true"></span>
-        <span class="blank-icon" aria-hidden="true">🪝</span>
-        <h2>خُطّاف محجوز</h2>
-        <p>الأداة القادمة سُتعقّ هنا عند جهوزها.</p>
-      </span>
-    </span>
+  <div class="g-line" style="--ch-color:#ff5c8a">
+    <div class="g-title"><span class="swatch"></span>CH 01 — تصميم (4 برامج)</div>
+    <div class="g-items">
+      <a href="mobile.html"><span>📱 Neon Icon Forge</span><code>mobile.html</code></a>
+      <a href="BatchPhotoEditor.html"><span>🖼️ Batch Photo Editor Ultra</span><code>BatchPhotoEditor.html</code></a>
+      <a href="SpriteGridCutter.html"><span>✂️ Sprite Cutter</span><code>SpriteGridCutter.html</code></a>
+      <a href="darb-al-harf.html"><span>🖋️ ضَرب الحَرف</span><code>darb-al-harf.html</code></a>
+    </div>
   </div>
 
-</main>
+  <div class="g-line" style="--ch-color:#f7b32b">
+    <div class="g-title"><span class="swatch"></span>CH 02 — صوت (2 برامج)</div>
+    <div class="g-items">
+      <a href="AudioStudioPro.html"><span>🎙️ Audio Studio Pro</span><code>AudioStudioPro.html</code></a>
+      <a href="maqam.html"><span>🪕 مختبر المقام</span><code>maqam.html</code></a>
+    </div>
+  </div>
 
-<p id="empty" class="empty" hidden>لا توجد أداة مطابقة على هذا الحائط — جرّب كلمة أخرى.</p>
-<p id="status" class="sr-only" role="status" aria-live="polite"></p>
+  <div class="g-line" style="--ch-color:#ff4757">
+    <div class="g-title"><span class="swatch"></span>CH 03 — ألعاب (2 برامج)</div>
+    <div class="g-items">
+      <a href="pc.html"><span>🎮 أرشيف الألعاب الشامل</span><code>pc.html</code></a>
+      <a href="mirrorseal.html"><span>🪞 الخَتم المعكوس</span><code>mirrorseal.html</code></a>
+    </div>
+  </div>
 
-<footer class="bench">
-  <span class="plate-brass">ورشة GRATOOL • 13 أداة مترابطة • <span id="year">2026</span> • صُنع بعناية ⚡</span>
+  <div class="g-line" style="--ch-color:#35d0a5">
+    <div class="g-title"><span class="swatch"></span>CH 04 — أدوات (5 برامج)</div>
+    <div class="g-items">
+      <a href="omega.html"><span>🛠️ Omega Neon OS</span><code>omega.html</code></a>
+      <a href="Workbench_Studio.html"><span>🧰 Workbench Studio</span><code>Workbench_Studio.html</code></a>
+      <a href="Database Builder.html"><span>🗄️ Database Builder</span><code>Database Builder.html</code></a>
+      <a href="TimeBend.html"><span>⏳ TimeBend</span><code>TimeBend.html</code></a>
+      <a href="templates/index.html"><span>📥 DownVid</span><code>templates/index.html</code></a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <span class="vhs">GRATOOL TV • 13 برنامجاً على بثّ مباشر • <span id="year">2026</span> • شاهدوا القناة المسؤولة ⏵</span>
 </footer>
 
-<script>
-(function () {
-  var body = document.body;
-  var input = document.getElementById('search');
-  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
-  var tools = Array.prototype.slice.call(document.querySelectorAll('.tool:not(.is-empty)'));
-  var emptyMsg = document.getElementById('empty');
-  var status = document.getElementById('status');
-  var cat = 'all';
-  var firstRun = true;
+<p class="sr-only" role="status" aria-live="polite" id="status"></p>
 
-  function apply() {
-    var q = input.value.trim().toLowerCase();
-    var shown = 0;
-    tools.forEach(function (t) {
-      var okCat = (cat === 'all') || (t.dataset.cat === cat);
-      var hay = ((t.dataset.search || '') + ' ' + t.textContent).toLowerCase();
-      var okQ = !q || hay.indexOf(q) !== -1;
-      var show = okCat && okQ;
-      t.hidden = !show;
-      if (show && !firstRun) {
-        t.classList.remove('pop');
-        void t.offsetWidth; /* restart animation */
-        t.classList.add('pop');
+<script>
+(function(){
+  "use strict";
+
+  /* ===== بيانات القنوات: كل برنامج رابط حقيقي ===== */
+  var CHANNELS = [
+    { num:"01", name:"تصميم", color:"#ff5c8a", progs:[
+      {file:"mobile.html", title:"Neon Icon Forge", icon:"📱", slot:"10:00", desc:"استوديو صناعة الأيقونات من الإيموجي والنصوص والصور والطبقات، وصدّرها بضغطة واحدة.", tags:["أيقونات","تصميم"]},
+      {file:"BatchPhotoEditor.html", title:"Batch Photo Editor Ultra", icon:"🖼️", slot:"10:30", desc:"قص وتحجيم وتدوير وفلاتر وعلامة مائية لمئات الصور دفعة واحدة — محليًا بالكامل.", tags:["صور","دفعة واحدة"]},
+      {file:"SpriteGridCutter.html", title:"Sprite Cutter", icon:"✂️", slot:"11:00", desc:"تقطيع أوراق السبرايت إلى إطارات بشبكة مضبوطة أو تحديد حر، وتصديرها دفعة واحدة.", tags:["سبرايت","ألعاب"]},
+      {file:"darb-al-harf.html", title:"ضَرب الحَرف", icon:"🖋️", slot:"11:30", desc:"ورشة نوعٍ متجوّلة: اقطع حرفك كالمدرّبين القدماء — هيكل، قلم، حبرٌ يزهر.", tags:["خطوط","طباعة"]}
+    ]},
+    { num:"02", name:"صوت", color:"#f7b32b", progs:[
+      {file:"AudioStudioPro.html", title:"Audio Studio Pro", icon:"🎙️", slot:"12:00", desc:"تحويل الصيغ الصوتية ودمجها وتطبيع مستواها مع وسوم ID3 وتصدير ZIP.", tags:["صوت","تحويل"]},
+      {file:"maqam.html", title:"مختبر المقام", icon:"🪕", slot:"12:30", desc:"مختبر موسيقي تفاعلي للاستماع إلى المقامات الشرقية واستكشاف ألحانها الأصلية.", tags:["موسيقى","مقام"]}
+    ]},
+    { num:"03", name:"ألعاب", color:"#ff4757", progs:[
+      {file:"pc.html", title:"أرشيف الألعاب الشامل", icon:"🎮", slot:"20:00", desc:"تصنيف الألعاب وفق معايير المحتوى والضوابط الشرعية — النسخة الموثّقة بعد التحقق من الإنترنت.", tags:["ألعاب","تصنيف"]},
+      {file:"mirrorseal.html", title:"الخَتم المعكوس", icon:"🪞", slot:"20:45", desc:"انقش على الخَتم معكوس ما تريد قراءته، ليقرأ الشمع صدقها — لعبة حفر وأختام.", tags:["ألعاب","حِرف"]}
+    ]},
+    { num:"04", name:"أدوات", color:"#35d0a5", progs:[
+      {file:"omega.html", title:"Omega Neon OS", icon:"🛠️", slot:"21:00", desc:"واجهة نظام نيون تجمع المهام والملاحظات والعادات والبومودورو وحزمة أدوات في مكان واحد.", tags:["إنتاجية"]},
+      {file:"Workbench_Studio.html", title:"Workbench Studio", icon:"🧰", slot:"21:30", desc:"مساحة عمل محلية شاملة: عدّل الشيفرة والصور، واستعرض نماذج 3D وصدّرها GLB — ملفاتك تبقى على جهازك.", tags:["ملفات","3D"]},
+      {file:"Database Builder.html", title:"Database Builder", icon:"🗄️", slot:"22:00", desc:"اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة.", tags:["قواعد بيانات","SQL"]},
+      {file:"TimeBend.html", title:"TimeBend", icon:"⏳", slot:"22:30", desc:"عمرك بالثواني ومعنى الزمن: مقياس حياتك، والوقت المتبقي، ورحلتك عبر الفضاء.", tags:["زمن","حياة"]},
+      {file:"templates/index.html", title:"DownVid", icon:"📥", slot:"23:00", desc:"حمّل فيديوهات من يوتيوب وتيك توك وغيرها — عبر السكربت المحلي downvid.py أو خادمك على السحابة.", tags:["فيديو","تحميل"]}
+    ]}
+  ];
+
+  var $ = function(id){ return document.getElementById(id); };
+  var screen = $("screen"), inner = $("inner"), grid = $("programs"),
+      ticker = $("ticker"), ghost = $("ghost"), chNumEl = $("chNum"), chNameEl = $("chName"),
+      knob = $("knob"), pw = $("pw"), snd = $("snd"), lamp = $("lamp"),
+      status = $("status");
+  var ch = 0, powered = true, sound = true, navigating = false;
+
+  function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+  function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+
+  /* ===== static noise ===== */
+  var noise = $("noise"), nctx = noise.getContext("2d"), noiseRAF = null, burstGen = 0;
+  function noiseBurst(ms, cb){
+    var gen = ++burstGen;
+    if(!powered){ if(cb)cb(); return; }
+    noise.style.opacity = "1";
+    var stop = Date.now() + (ms||300);
+    if(sound) blip(ms||300);
+    (function frame(){
+      if(gen !== burstGen){ return; } /* superseded by a newer burst: abort, never call cb */
+      var w = noise.width, h = noise.height;
+      var img = nctx.createImageData(w,h), d = img.data;
+      for(var i=0;i<d.length;i+=4){
+        var v = (Math.random()*255)|0;
+        d[i]=v; d[i+1]=v; d[i+2]=v; d[i+3]=255;
       }
-      if (show) shown++;
-    });
-    emptyMsg.hidden = shown > 0;
-    status.textContent = shown ? ('عدد الأدوات المعروضة: ' + shown) : 'لا توجد أداة مطابقة';
-    firstRun = false;
+      nctx.putImageData(img,0,0);
+      if(Date.now() < stop){ noiseRAF = requestAnimationFrame(frame); }
+      else { noise.style.opacity = "0"; if(cb) cb(); }
+    })();
   }
 
-  chips.forEach(function (c) {
-    c.addEventListener('click', function () {
-      chips.forEach(function (x) {
-        var active = x === c;
-        x.classList.toggle('is-active', active);
-        x.setAttribute('aria-pressed', active ? 'true' : 'false');
+  /* ===== tiny white-noise blip (WebAudio, after user gesture) ===== */
+  var actx = null;
+  function blip(ms){
+    try{
+      actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+      var len = Math.floor(actx.sampleRate * (ms/1000));
+      var buf = actx.createBuffer(1, len, actx.sampleRate);
+      var data = buf.getChannelData(0);
+      for(var i=0;i<len;i++){ data[i] = (Math.random()*2-1) * (1 - i/len); }
+      var src = actx.createBufferSource(); src.buffer = buf;
+      var g = actx.createGain(); g.gain.value = 0.12;
+      src.connect(g); g.connect(actx.destination); src.start();
+    }catch(e){}
+  }
+
+  /* ===== render a channel ===== */
+  function render(){
+    var c = CHANNELS[ch];
+    document.documentElement.style.setProperty("--ch-color", c.color);
+    chNumEl.textContent = "CH " + c.num;
+    chNameEl.textContent = c.name;
+    ghost.textContent = c.num;
+    knob.style.setProperty("--deg", (ch*90) + "deg");
+
+    grid.innerHTML = "";
+    c.progs.forEach(function(p){
+      var a = document.createElement("a");
+      a.className = "prog";
+      a.href = p.file;
+      a.setAttribute("data-search", (p.title + " " + p.desc + " " + p.tags.join(" ") + " " + p.file).toLowerCase());
+      var top = document.createElement("div"); top.className = "p-top";
+      var ic = document.createElement("span"); ic.className = "p-icon"; ic.textContent = p.icon; ic.setAttribute("aria-hidden","true");
+      var h = document.createElement("h2"); h.textContent = p.title;
+      var sl = document.createElement("span"); sl.className = "p-slot"; sl.textContent = "اليوم " + p.slot;
+      top.appendChild(ic); top.appendChild(h); top.appendChild(sl);
+      var pd = document.createElement("p"); pd.textContent = p.desc;
+      var tg = document.createElement("div"); tg.className = "p-tags";
+      p.tags.forEach(function(t){ var s=document.createElement("span"); s.textContent=t; tg.appendChild(s); });
+      a.appendChild(top); a.appendChild(pd); a.appendChild(tg);
+      a.addEventListener("click", function(ev){
+        if(navigating || !powered){ ev.preventDefault(); return; }
+        navigating = true;
+        ev.preventDefault();
+        var dest = a.href;
+        noiseBurst(420, function(){
+          if(powered){ window.location.href = dest; } else { navigating = false; }
+        });
       });
-      cat = c.dataset.filter;
-      apply();
+      grid.appendChild(a);
     });
+
+    var names = c.progs.map(function(p){ return p.title; }).join("  •  ");
+    ticker.innerHTML = "<b>الآن على القناة:</b>&nbsp;&nbsp;" + names + "  •  GRATOOL TV بثّ لا يتوقف  •  ";
+    document.querySelectorAll(".ch-btn").forEach(function(b){
+      var on = (+b.dataset.ch === ch);
+      b.classList.toggle("is-active", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    status.textContent = "القناة " + c.num + " — " + c.name + " — " + c.progs.length + " برامج";
+    store("gratool_tv_ch", ch);
+  }
+
+  function switchTo(i, small){
+    if(i === ch && small !== "force") { render(); return; }
+    ch = (i + CHANNELS.length) % CHANNELS.length;
+    if(small){ noiseBurst(200, render); } else { render(); }
+  }
+
+  /* ===== power ===== */
+  function power(){
+    powered = !powered;
+    pw.classList.toggle("is-on", powered);
+    pw.setAttribute("aria-pressed", powered ? "true" : "false");
+    if(powered){
+      noiseBurst(300);
+      screen.classList.remove("off");
+      inner.style.opacity = ""; inner.style.transform = ""; inner.style.filter = "";
+    } else {
+      noiseBurst(160, function(){
+        if(!powered){
+          screen.classList.add("off");
+          inner.style.opacity = "0"; inner.style.transform = "scaleY(.004)"; inner.style.filter = "brightness(3)";
+          status.textContent = "التلفاز في وضع الاستعداد — اضغط زر التشغيل";
+        }
+      });
+    }
+    store("gratool_tv_pw", powered ? "1" : "0");
+  }
+
+  /* ===== room light ===== */
+  function setLights(on){
+    document.body.classList.toggle("lights-on", on);
+    document.body.classList.toggle("lights-off", !on);
+    lamp.setAttribute("aria-pressed", on ? "true" : "false");
+    lamp.textContent = on ? "🌙 أطفئ الإضاءة" : "💡 إضاءة الغرفة";
+    store("gratool_tv_lights", on ? "1" : "0");
+  }
+  lamp.addEventListener("click", function(){ setLights(!document.body.classList.contains("lights-on")); });
+
+  /* ===== controls ===== */
+  knob.addEventListener("click", function(){ switchTo(ch+1, true); });
+  pw.addEventListener("click", power);
+  snd.addEventListener("click", function(){
+    sound = !sound;
+    snd.classList.toggle("is-on", sound);
+    snd.setAttribute("aria-pressed", sound ? "true" : "false");
+    snd.textContent = sound ? "🔊" : "🔇";
+    store("gratool_tv_snd", sound ? "1" : "0");
+  });
+  document.querySelectorAll(".ch-btn").forEach(function(b){
+    b.addEventListener("click", function(){ switchTo(+b.dataset.ch, true); });
+  });
+  document.addEventListener("keydown", function(e){
+    if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if(e.key >= "1" && e.key <= "4"){ switchTo(+e.key-1, true); }
+    else if(e.key === "ArrowLeft"){ switchTo(ch+1, true); }
+    else if(e.key === "ArrowRight"){ switchTo(ch-1, true); }
+    else if(e.key === "p" || e.key === "P"){ power(); }
+    else if(e.key === "g" || e.key === "G"){ document.getElementById("guide").scrollIntoView({behavior:"smooth"}); }
   });
 
-  input.addEventListener('input', apply);
-  document.addEventListener('keydown', function (e) {
-    if (e.key === '/' && document.activeElement !== input) { e.preventDefault(); input.focus(); }
-    if (e.key === 'Escape' && document.activeElement === input) { input.value = ''; apply(); }
-  });
+  /* ===== restore prefs ===== */
+  var savedCh = parseInt(read("gratool_tv_ch") || "0", 10);
+  if(!isNaN(savedCh) && savedCh >= 0 && savedCh < CHANNELS.length) ch = savedCh;
+  var savedLights = read("gratool_tv_lights");
+  setLights(savedLights === "1");
+  var savedSnd = read("gratool_tv_snd");
+  sound = savedSnd !== "0";
+  snd.classList.toggle("is-on", sound);
+  snd.setAttribute("aria-pressed", sound ? "true" : "false");
+  snd.textContent = sound ? "🔊" : "🔇";
 
-  var cord = document.getElementById('cord');
-  try { if (localStorage.getItem('gratool_lamp') === 'night') body.classList.add('night'); } catch (e) {}
-  cord.addEventListener('click', function () {
-    body.classList.toggle('night');
-    try { localStorage.setItem('gratool_lamp', body.classList.contains('night') ? 'night' : 'day'); } catch (e) {}
-  });
+  $("year").textContent = new Date().getFullYear();
 
-  document.getElementById('year').textContent = new Date().getFullYear();
-  apply();
+  /* ===== boot: color bars → burst → channel ===== */
+  render();
+  window.addEventListener("load", function(){
+    setTimeout(function(){
+      noiseBurst(360);
+      setTimeout(function(){ $("bars").hidden = true; }, 120);
+    }, 750);
+  });
 })();
 </script>
 
 </body>
-</html> 
+</html>

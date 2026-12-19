@@ -8,7 +8,7 @@ Thirteen standalone, single-file web apps live in this repository. Each `*.html`
 
 | File | App | Description |
 |---|---|---|
-| `index.html` | **Gratool** | ورشة الأدوات — an interactive workshop tool-wall: every app hangs from its own hook, with a day/night lamp switch and live search. The hub page of the collection. |
+| `index.html` | **GRATOOL TV** | قناة الأدوات — the hub rebuilt as an old CRT television: the 13 apps are "programs" on 4 channels (تصميم / صوت / ألعاب / أدوات). Switch channels with the knob or keyboard (1–4, arrows, P, G), enjoy the static burst between switches, and find every link in the TV guide below the set. |
 | `pc.html` | **أرشيف الألعاب الشامل** | Comprehensive game archive — النسخة الموثّقة بعد التحقق من الإنترنت (the internet-verified edition). |
 | `mobile.html` | **Neon Icon Forge** | Icon maker studio — build icons from emoji, images, and layers. |
 | `omega.html` | **Omega Neon OS** | Omega Neon OS interface — tasks, notes, habits, pomodoro, and a toolbox in one neon dashboard. |
