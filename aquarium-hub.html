@@ -331,11 +331,14 @@ Promise.all(SHEETS.map(load)).then(sheets=>{
   requestAnimationFrame(loop);
 }).catch(()=>hud.textContent='The fish pictures could not load. Reload the page.');
 function pick(e){
+  for(const f of school){const t=f.tag; // tapping a name works too (at least 44px tall)
+    if(t&&Math.abs(e.clientX-t.px)<t.w/2&&Math.abs(e.clientY-t.top-t.h/2)<Math.max(22,t.h/2))return f;}
   for(let i=school.length-1;i>=0;i--){const f=school[i];
     if(Math.abs(e.clientX-f.x)<S*.4&&Math.abs(e.clientY-f.y)<S*.33)return f;}
   return null;
 }
 c.addEventListener('pointermove',e=>{hover=pick(e);c.style.cursor=hover&&hover.link?'pointer':'default';});
+c.addEventListener('pointerup',e=>{if(e.pointerType==='touch')setTimeout(()=>hover=null,900);});
 c.addEventListener('pointerleave',()=>hover=null);
 c.addEventListener('click',e=>{const f=pick(e);if(f&&f.link)location.href=f.link;});
 let last=performance.now();
@@ -349,17 +352,33 @@ function loop(now){
       if(f.x>W-S*.4)f.dir=-1;if(f.x<S*.4)f.dir=1;
     }
     f.x=Math.max(0,Math.min(W,f.x));f.y=Math.max(S*.5,Math.min(H-70-S*.2,f.y));
-    const s=f===hover?S*1.25:S;
+    const s=(f===hover?1.25:f.name.trim()&&Math.min(W,H)<600?1.2:1)*S;
     x.save();x.translate(f.x,f.y);x.scale(f.dir,1);x.drawImage(f.img,-s/2,-s/2,s,s);x.restore();
   }
   // names are drawn last, at full sharpness, so no fish covers them
   const low=x;
   if(PIXEL>1){main.imageSmoothingEnabled=true;main.drawImage(small,0,0,small.width*PIXEL,small.height*PIXEL);x=main;}
-  x.textAlign='center';x.lineWidth=4;x.strokeStyle='#021018';x.fillStyle='#e8f6ff';
-  for(const f of school){
-    x.font=(f===hover?'bold 17px':Math.max(14,S*.1)+'px')+' system-ui,sans-serif';
-    const y=f.y-S*.37;
-    x.strokeText(f.name,f.x,y);x.fillText(f.name,f.x,y);
+  // names: rounded labels that stay on screen, don't overlap, and are easy to tap
+  const phone=Math.min(W,H)<600,size=phone?15:14,lh=size+3;
+  x.font='600 '+size+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';
+  const placed=[];
+  for(const f of school)f.tag=null;
+  for(const f of school.filter(f=>f.name.trim()).sort((a,b)=>a.y-b.y)){
+    let lines=[f.name.trim()];
+    const max=Math.min(180,W*.42),words=lines[0].split(/\s+/);
+    if(x.measureText(lines[0]).width>max&&words.length>1){ // long name: two lines
+      const m=Math.ceil(words.length/2);lines=[words.slice(0,m).join(' '),words.slice(m).join(' ')];}
+    const w=Math.min(W-12,Math.max(...lines.map(l=>x.measureText(l).width))+18),h=lines.length*lh+8;
+    const px=Math.max(w/2+6,Math.min(W-w/2-6,f.x));
+    let top=Math.max(6,f.y-S*(phone?.45:.38)-h);
+    for(let n=0;n<8;n++){
+      const hit=placed.find(r=>Math.abs(r.px-px)<(r.w+w)/2+4&&top<r.top+r.h+3&&top+h+3>r.top);
+      if(!hit)break;top=hit.top+hit.h+4;
+    }
+    f.tag={px,top,w,h};placed.push(f.tag);
+    // no box behind the name: only outlined text, so nothing gets covered
+    x.lineJoin='round';x.lineWidth=4;x.strokeStyle='#061a30';x.fillStyle=f===hover?'#ffe45c':'#fff';
+    lines.forEach((l,i)=>{const y=top+4+lh*(i+.5);x.strokeText(l,px,y,w-10);x.fillText(l,px,y,w-10);});
   }
   x=low;
   requestAnimationFrame(loop);
