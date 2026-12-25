@@ -357,7 +357,7 @@ function loop(now){
   if(PIXEL>1){main.imageSmoothingEnabled=true;main.drawImage(small,0,0,small.width*PIXEL,small.height*PIXEL);x=main;}
   x.textAlign='center';x.lineWidth=4;x.strokeStyle='#021018';x.fillStyle='#e8f6ff';
   for(const f of school){
-    x.font=(f===hover?'bold 15px':Math.max(10,S*.1)+'px')+' system-ui,sans-serif';
+    x.font=(f===hover?'bold 15px':Math.max(13,S*.1)+'px')+' system-ui,sans-serif';
     const y=f.y-S*.37;
     x.strokeText(f.name,f.x,y);x.fillText(f.name,f.x,y);
   }
