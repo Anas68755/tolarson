@@ -1,544 +1,545 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="GRATOOL TV — قناة الأدوات: 13 برنامجاً حقيقياً على 4 قنوات. بدّل القناة بالمِفتاح الدوّار، شاهد الضجيج بين التبدیل، وادخل أي برنامج بضغطة.">
-<meta name="theme-color" content="#141216">
-<title>GRATOOL TV — قناة الأدوات</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Gallery — GRATOOL TV</title>
+<meta name="description" content="متحف GRATOOL TV: 15 أداة على 4 جدران، مع معاينة حية لكل لوحة.">
+<meta name="theme-color" content="#1a1410">
 <style>
-:root{
-  --room1:#141216; --room2:#1b1720; --floor:#0e0c11;
-  --tv1:#e8dcbf; --tv2:#d3c49d; --tv3:#a08c5e; --tvline:#8a744a;
-  --bezel:#221d1a; --bezel2:#141110;
-  --screenbg:#0d0b12; --glass:rgba(255,255,255,.05);
-  --ink:#f4ead2; --ink2:#b9ab8d;
-  --knob:#c9b98e;
-  --onair:#ff3b3b;
-  --ch-color:#ff5c8a;
-  --glow:rgba(255,120,170,.14);
-}
-body.lights-on{
-  --room1:#cfc2ad; --room2:#c0b098; --floor:#a08b6d;
-  --ink:#2c2317; --ink2:#6b5b40;
-  --glow:rgba(255,120,170,.05);
-}
-*{box-sizing:border-box;margin:0;padding:0}
-[hidden]{display:none!important}
+*{box-sizing:border-box}
 html{scroll-behavior:smooth}
+html,body{margin:0;min-height:100%}
 body{
-  font-family:"Segoe UI",Tahoma,"Noto Kufi Arabic","Noto Sans Arabic",Arial,sans-serif;
-  min-height:100vh; overflow-x:hidden;
+  --gold:#d8b25a; --gold2:#8b6914; --gold3:#5a3a10;
+  --ink:#e8dcc0; --ink-dim:#9a8a6a;
+  font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
   color:var(--ink);
   background:
-    radial-gradient(1200px 500px at 50% 0%, var(--room2), var(--room1) 70%),
-    var(--room1);
-  transition:background .7s ease, color .7s ease;
+    radial-gradient(1200px 700px at 50% -15%, #4a3428 0%, transparent 62%),
+    linear-gradient(180deg,#3a2820 0%,#2a1e18 55%,#1a1410 100%);
+  background-attachment:fixed;
+  min-height:100vh; overflow-x:hidden;
 }
 body::before{
-  content:""; position:fixed; inset:0 0 26vh 0; z-index:0; pointer-events:none; opacity:.5;
-  background-image:
-    repeating-linear-gradient(45deg, rgba(255,255,255,.025) 0 2px, transparent 2px 26px),
-    repeating-linear-gradient(-45deg, rgba(0,0,0,.05) 0 2px, transparent 2px 26px);
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:repeating-linear-gradient(90deg, rgba(0,0,0,.10) 0 1px, transparent 1px 3px);
 }
 body::after{
-  content:""; position:fixed; inset:auto 0 0 0; height:26vh; z-index:0; pointer-events:none;
-  background:linear-gradient(180deg, transparent, rgba(0,0,0,.25)), var(--floor);
-  border-top:3px solid rgba(0,0,0,.35);
+  content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+  background:radial-gradient(ellipse at 50% 22%, transparent 30%, rgba(0,0,0,.62) 100%);
 }
-.lamp-btn{
-  position:fixed; top:14px; inset-inline-start:14px; z-index:40;
-  border:1.5px solid var(--ink2); background:transparent; color:var(--ink);
-  border-radius:999px; padding:8px 14px; font:inherit; font-size:.85rem; font-weight:700; cursor:pointer;
-  transition:transform .15s ease, color .3s ease;
-}
-.lamp-btn:hover{transform:translateY(-2px)}
-.lamp-btn:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
+.topbar,.notice,#museum,.foot{position:relative; z-index:2}
 
-.antenna{position:relative; z-index:2; width:min(92vw,720px); margin:34px auto -6px; height:92px}
-.antenna .rod{
-  position:absolute; bottom:0; width:4px; height:86px; border-radius:3px;
-  background:linear-gradient(180deg,#9c9c9c,#5d5d5d); transform-origin:bottom center;
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  padding:12px 20px;
+  background:linear-gradient(180deg, rgba(26,20,16,.97), rgba(26,20,16,.75));
+  -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px);
+  border-bottom:1px solid rgba(216,178,90,.22);
 }
-.antenna .rod .tip{position:absolute; top:-9px; inset-inline-start:-5px; width:14px; height:14px; border-radius:50%; background:radial-gradient(circle at 35% 30%, #e4e4e4, #7a7a7a)}
-.antenna .rod.l{inset-inline-start:30%; transform:rotate(-24deg); animation:tremble 5s ease-in-out infinite}
-.antenna .rod.r{inset-inline-end:30%; transform:rotate(21deg); animation:tremble 5.6s ease-in-out infinite reverse}
-@keyframes tremble{0%,100%{rotate:0deg}50%{rotate:1.4deg}}
-.antenna .base{
-  position:absolute; bottom:-8px; inset-inline-start:50%; translate:-50% 0;
-  width:120px; height:16px; border-radius:6px 6px 0 0;
-  background:linear-gradient(180deg,var(--tv2),var(--tv3));
-  box-shadow:0 2px 6px rgba(0,0,0,.4);
+.brand{display:flex; align-items:center; gap:12px; margin-inline-end:auto}
+.brand-mark{font-size:22px; color:var(--gold); text-shadow:0 0 14px rgba(216,178,90,.55)}
+.brand h1{font:900 16px/1.2 Georgia,"Times New Roman",serif; letter-spacing:.28em; color:#ffd166; margin:0}
+.brand p{margin:3px 0 0; font-size:10.5px; color:var(--ink-dim); letter-spacing:.04em}
+.tools{display:flex; align-items:center; gap:9px; flex-wrap:wrap}
+.tools input{
+  background:rgba(0,0,0,.38); border:1px solid rgba(216,178,90,.28);
+  color:var(--ink); padding:8px 12px; border-radius:8px;
+  font:inherit; font-size:11.5px; width:180px;
+  transition:border-color .18s, box-shadow .18s;
+}
+.tools input::placeholder{color:#7b6d55}
+.tools input:focus{outline:none; border-color:var(--gold); box-shadow:0 0 0 3px rgba(216,178,90,.15)}
+.btn{
+  background:linear-gradient(180deg,#3a2a1e,#241a13); color:var(--gold);
+  border:1px solid rgba(216,178,90,.35); border-radius:8px;
+  padding:8px 13px; font:inherit; font-size:11.5px; font-weight:700;
+  cursor:pointer; text-decoration:none; white-space:nowrap;
+  transition:transform .16s ease, border-color .16s ease, box-shadow .16s ease, opacity .16s ease;
+}
+.btn:hover{transform:translateY(-1px); border-color:var(--gold); box-shadow:0 5px 14px rgba(0,0,0,.55)}
+.btn:focus-visible{outline:2px solid var(--gold); outline-offset:3px}
+.btn[aria-pressed="false"]{opacity:.5; color:var(--ink-dim)}
+
+/* ---------- notice ---------- */
+.notice{
+  max-width:1180px; margin:14px auto 0; padding:10px 16px;
+  background:rgba(255,180,60,.08); border:1px solid rgba(255,180,60,.3);
+  border-radius:10px; font-size:11px; color:#ffd9a0; line-height:2;
+}
+.notice code{
+  background:rgba(0,0,0,.42); padding:1px 6px; border-radius:4px;
+  direction:ltr; display:inline-block; unicode-bidi:embed;
 }
 
-.tv-wrap{position:relative; z-index:2; display:flex; justify-content:center; padding:0 12px}
-.tv{
-  width:min(94vw,720px);
-  background:linear-gradient(165deg, var(--tv1), var(--tv2) 58%, var(--tv3));
-  border:2px solid var(--tvline);
-  border-radius:26px;
-  padding:20px 20px 16px;
+/* ---------- rooms ---------- */
+.room{max-width:1180px; margin:0 auto; padding:30px 20px 4px}
+.room-head{
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:32px; padding-bottom:10px;
+  border-bottom:1px dashed rgba(216,178,90,.2);
+}
+.room-num{
+  font-size:10px; font-weight:900; letter-spacing:.2em; color:var(--c);
+  border:1.5px solid var(--c); border-radius:6px; padding:2px 8px;
+  box-shadow:0 0 12px -4px var(--c);
+}
+.room-head h2{margin:0; font:900 15px/1 Georgia,serif; letter-spacing:.12em; color:#ffd166}
+.room-count{margin-inline-start:auto; font-size:10.5px; color:var(--ink-dim)}
+
+/* ---------- wall ---------- */
+.wall{
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(215px, 1fr));
+  gap:18px 22px;
+  padding-bottom:26px;
+}
+
+/* ---------- frame ---------- */
+.frame{
+  position:relative; display:grid; grid-template-rows:1fr;
+  aspect-ratio:4/3; padding:8px; border-radius:3px;
+  margin-bottom:30px;
+  background:linear-gradient(150deg,#a07c1e 0%,#6b4c14 45%,#3e2a0c 100%);
   box-shadow:
-    0 22px 44px rgba(0,0,0,.5),
-    inset 0 2px 0 rgba(255,255,255,.55),
-    inset 0 -8px 18px rgba(0,0,0,.18);
+    0 10px 22px rgba(0,0,0,.6),
+    0 0 0 1px rgba(0,0,0,.65),
+    inset 0 2px 5px rgba(255,220,150,.18),
+    inset 0 -3px 8px rgba(0,0,0,.5);
+  text-decoration:none; color:inherit;
+  transition:transform .22s cubic-bezier(.2,.8,.3,1.25), box-shadow .22s ease;
+  -webkit-tap-highlight-color:transparent;
 }
-.bezel{
-  background:linear-gradient(180deg, var(--bezel), var(--bezel2));
-  border-radius:20px; padding:16px; border:1.5px solid #000;
-  box-shadow:inset 0 0 0 2px rgba(255,255,255,.05), inset 0 6px 16px rgba(0,0,0,.6);
+.frame:hover{
+  transform:translateY(-6px) scale(1.025);
+  box-shadow:
+    0 18px 34px rgba(0,0,0,.74),
+    0 0 28px -4px var(--c),
+    0 0 0 1px rgba(0,0,0,.65),
+    inset 0 2px 5px rgba(255,220,150,.25);
 }
-.screen{
-  position:relative; aspect-ratio:4/3; border-radius:18px/24px; overflow:hidden;
-  background:var(--screenbg);
-  box-shadow:inset 0 0 42px rgba(0,0,0,.85), inset 0 0 90px var(--glow);
+.frame:focus-visible{outline:2px solid var(--c); outline-offset:5px}
+.frame.is-visited::after{
+  content:"✓";
+  position:absolute; top:-9px; inset-inline-start:-9px; z-index:8;
+  width:22px; height:22px; border-radius:50%;
+  display:grid; place-items:center;
+  background:#1e5c3a; color:#9effc4; font-size:11px; font-weight:900;
+  border:1px solid #2e8a58; box-shadow:0 2px 7px rgba(0,0,0,.6);
 }
-.screen::after{
-  content:""; position:absolute; inset:0; pointer-events:none; z-index:9;
-  background:radial-gradient(ellipse at 50% 40%, rgba(255,255,255,.09), transparent 55%);
-}
-.scanlines{
-  position:absolute; inset:0; z-index:8; pointer-events:none; opacity:.55;
-  background:repeating-linear-gradient(180deg, rgba(0,0,0,.34) 0 2px, transparent 2px 4px);
-}
-.vignette{
-  position:absolute; inset:0; z-index:8; pointer-events:none;
-  background:radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.55) 100%);
-}
-.screen-inner{
-  position:absolute; inset:0; z-index:2; display:flex; flex-direction:column;
-  padding:14px 14px 10px; transition:filter .3s ease;
-  animation:flicker 4s steps(60) infinite;
-}
-@keyframes flicker{0%,100%{opacity:1}31%{opacity:.96}32%{opacity:1}64%{opacity:.94}65%{opacity:1}}
-.screen.off .screen-inner{animation:none; opacity:0; transform:scaleY(.004); filter:brightness(3)}
-.screen-inner{transition:opacity .34s ease, transform .34s cubic-bezier(.7,0,.9,.4), filter .34s ease}
 
-.screen.off .ghost,
-.screen.off .scanlines,
-.screen.off .bars,
-.screen.off::after{opacity:0}
-.ghost,.scanlines,.screen::after{transition:opacity .25s ease}
+.canvas{
+  position:relative; display:block; overflow:hidden; border-radius:2px;
+  background:#0d0b12;
+  box-shadow:inset 0 3px 14px rgba(0,0,0,.78);
+}
 
-.bars{
-  position:absolute; inset:0; z-index:6; display:grid; grid-template-columns:repeat(7,1fr);
-}
-.bars i{display:block; height:100%}
-.bars i:nth-child(1){background:#c8c8c8}.bars i:nth-child(2){background:#c8c800}
-.bars i:nth-child(3){background:#00c8c8}.bars i:nth-child(4){background:#00c800}
-.bars i:nth-child(5){background:#c800c8}.bars i:nth-child(6){background:#c80000}
-.bars i:nth-child(7){background:#0000c8}
-#noise{position:absolute; inset:0; z-index:7; width:100%; height:100%; opacity:0; transition:opacity .12s ease; pointer-events:none}
-
-.ch-head{display:flex; align-items:center; gap:10px; color:#e8e2d0; text-shadow:0 0 6px var(--ch-color)}
-.ch-num{font-weight:900; font-size:.95rem; letter-spacing:.14em; border:2px solid currentColor; border-radius:8px; padding:3px 9px}
-.ch-name{font-weight:800; font-size:clamp(1rem,3vw,1.25rem); color:var(--ch-color)}
-.ghost{
-  position:absolute; top:6px; inset-inline-end:14px; z-index:3; pointer-events:none;
-  font-size:clamp(2.6rem,9vw,4.6rem); font-weight:900; line-height:1;
-  color:transparent; -webkit-text-stroke:1.5px rgba(232,226,208,.16);
-}
-.onair{display:inline-flex; align-items:center; gap:6px; margin-inline-start:auto; font-size:.72rem; font-weight:900; letter-spacing:.18em; color:var(--onair)}
-.onair .dot{width:9px; height:9px; border-radius:50%; background:var(--onair); animation:blink 1.6s steps(2) infinite}
-.screen.off .onair{color:#8a8a8a}
-.screen.off .onair .dot{background:#555; animation:none}
-@keyframes blink{50%{opacity:.15}}
-
-.programs{
-  flex:1; margin-top:12px; display:grid; gap:10px;
-  grid-template-columns:repeat(auto-fill,minmax(200px,1fr));
-  align-content:start; overflow-y:auto; overflow-x:hidden;
-  scrollbar-width:none; -ms-overflow-style:none;
-}
-.programs::-webkit-scrollbar{display:none}
-.prog{
-  display:block; text-decoration:none; color:#efe8d4;
-  background:linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.02));
-  border:1.5px solid var(--ch-color); border-radius:12px; padding:10px 12px;
-  box-shadow:0 0 0 0 var(--ch-color);
-  transition:translate .16s ease, box-shadow .16s ease, background .16s ease;
-}
-.prog:hover,.prog:focus-visible{translate:0 -3px; box-shadow:0 6px 14px rgba(0,0,0,.5); background:rgba(255,255,255,.1); outline:none}
-.prog .p-top{display:flex; align-items:center; gap:9px}
-.prog .p-icon{
-  width:38px; height:38px; flex-shrink:0; border-radius:10px; display:grid; place-items:center; font-size:19px;
-  background:rgba(255,255,255,.1); border:1px solid var(--ch-color);
-}
-.prog h2{font-size:.95rem; line-height:1.3}
-.prog .p-slot{margin-inline-start:auto; font-size:.68rem; color:#cfc7b0; direction:ltr; white-space:nowrap}
-.prog p{font-size:.78rem; line-height:1.65; color:#c9c1ac; margin-top:6px}
-.prog .p-tags{display:flex; gap:6px; flex-wrap:wrap; margin-top:7px}
-.prog .p-tags span{font-size:.64rem; font-weight:700; color:var(--ch-color); border:1px dashed var(--ch-color); border-radius:999px; padding:1px 8px}
-
-.ticker{
-  margin-top:10px; overflow:hidden; white-space:nowrap; border-top:1px solid rgba(255,255,255,.14);
-  padding-top:7px; color:#d8d0ba; font-size:.74rem; direction:ltr;
-}
-.ticker b{color:var(--ch-color)}
-.ticker-inner{display:inline-block; animation:ticker 26s linear infinite}
-@keyframes ticker{from{transform:translateX(100%)}to{transform:translateX(-100%)}}
-
-.panel{
-  display:flex; align-items:center; gap:14px 20px; flex-wrap:wrap; justify-content:center;
-  padding:16px 4px 4px;
-}
-.knob{
-  --deg:0deg;
-  width:76px; height:76px; border-radius:50%; flex-shrink:0; cursor:pointer; position:relative;
+/* --- static poster (fallback / before live loads) --- */
+.poster{
+  position:absolute; inset:0; display:grid; place-items:center;
   background:
-    radial-gradient(circle at 34% 30%, #f2e7c4, var(--knob) 58%, #8f7c52 100%);
-  border:2px solid var(--tvline);
-  box-shadow:0 5px 12px rgba(0,0,0,.4), inset 0 -4px 8px rgba(0,0,0,.2);
-  transition:transform .35s cubic-bezier(.6,0,.3,1.4);
-  transform:rotate(var(--deg));
+    radial-gradient(circle at 45% 35%, var(--c) 0%, transparent 66%),
+    linear-gradient(160deg,#1b1626 0%,#0b0910 100%);
+  font-size:clamp(30px, 8vw, 46px);
+  transition:opacity .55s ease;
 }
-.knob .notch{position:absolute; top:6px; inset-inline-start:50%; translate:-50% 0; width:6px; height:16px; border-radius:4px; background:#5d4d2c}
-.knob:focus-visible{outline:3px solid var(--ch-color); outline-offset:4px}
-.knob-label{font-size:.7rem; font-weight:700; color:var(--ink2); text-align:center; margin-top:6px}
-.ch-btns{display:flex; gap:8px}
-.ch-btn{
-  width:44px; height:44px; border-radius:12px; font:inherit; font-weight:900; font-size:.9rem; cursor:pointer;
-  color:var(--ink); background:linear-gradient(180deg,var(--tv1),var(--tv2));
-  border:1.5px solid var(--tvline); box-shadow:0 3px 6px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.6);
-  transition:transform .12s ease;
+.poster::after{
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(45deg, rgba(255,255,255,.035) 0 6px, transparent 6px 12px);
 }
-.ch-btn:hover{transform:translateY(-2px)}
-.ch-btn:active{transform:translateY(1px)}
-.ch-btn.is-active{background:#33291a; color:#ffe9b0; border-color:#1f180d}
-body.lights-on .ch-btn.is-active{background:#2c2317; color:#ffe9b0}
-.ch-btn:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
-.pw,.snd{
-  width:46px; height:46px; border-radius:50%; font:inherit; font-size:1.05rem; cursor:pointer;
-  color:var(--ink); background:radial-gradient(circle at 35% 30%, var(--tv1), var(--tv2) 70%);
-  border:1.5px solid var(--tvline); box-shadow:0 3px 8px rgba(0,0,0,.35);
-}
-.pw.is-on{box-shadow:0 0 12px 2px rgba(255,60,60,.45); border-color:#a33}
-.snd.is-on{box-shadow:0 0 12px 2px rgba(120,220,140,.4); border-color:#4a6}
-.pw:focus-visible,.snd:focus-visible{outline:3px solid var(--ch-color); outline-offset:3px}
-.hint{width:100%; text-align:center; font-size:.72rem; color:var(--ink2)}
-kbd{border:1px solid var(--ink2); border-bottom-width:2px; border-radius:5px; padding:0 5px; font-size:.68rem}
+.poster-ic{position:relative; z-index:1; filter:drop-shadow(0 5px 12px rgba(0,0,0,.65))}
 
-.guide{position:relative; z-index:2; width:min(94vw,760px); margin:44px auto 0}
-.guide h2{
-  text-align:center; font-size:1.15rem; margin-bottom:6px; letter-spacing:.03em;
+/* --- live website preview --- */
+.live{
+  position:absolute; top:0; left:0;
+  width:1280px; height:960px;
+  border:0; transform-origin:0 0;
+  pointer-events:none;
+  opacity:0; background:#0d0b12;
+  transition:opacity .55s ease;
+  display:block;
 }
-.guide .g-sub{text-align:center; color:var(--ink2); font-size:.8rem; margin-bottom:18px}
-.g-line{background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.12); border-radius:14px; padding:14px 16px; margin-bottom:12px}
-body.lights-on .g-line{background:rgba(255,255,255,.35); border-color:rgba(0,0,0,.14)}
-.g-title{font-weight:900; font-size:.92rem; margin-bottom:10px; display:flex; align-items:center; gap:8px}
-.g-title .swatch{width:12px; height:12px; border-radius:3px; background:var(--ch-color); box-shadow:0 0 8px var(--ch-color)}
-.g-items{display:grid; gap:8px; grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.g-items a{
-  display:flex; align-items:center; gap:8px; text-decoration:none; color:var(--ink);
-  background:rgba(0,0,0,.22); border:1px solid rgba(255,255,255,.14); border-radius:9px;
-  padding:8px 10px; font-size:.82rem; transition:translate .14s ease, border-color .14s ease;
-}
-body.lights-on .g-items a{background:rgba(255,255,255,.55); border-color:rgba(0,0,0,.12)}
-.g-items a:hover,.g-items a:focus-visible{translate:0 -2px; border-color:var(--ch-color); outline:none}
-.g-items a code{font-size:.68rem; color:var(--ink2); margin-inline-start:auto; direction:ltr; unicode-bidi:embed}
+.frame.is-live .live{opacity:1}
+.frame.is-live .poster{opacity:0}
+body.previews-off .live{display:none}
 
-footer{position:relative; z-index:2; text-align:center; padding:34px 14px 44px; color:var(--ink2); font-size:.8rem}
-footer .vhs{
-  display:inline-block; background:linear-gradient(180deg,#2a2521,#1c1815); color:#d8d0ba;
-  border:1.5px solid #0c0a09; border-radius:8px; padding:10px 26px; letter-spacing:.05em;
-  box-shadow:0 6px 14px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.08);
+/* --- glass / scanline overlays --- */
+.canvas::before{
+  content:""; position:absolute; inset:0; z-index:4; pointer-events:none;
+  background:linear-gradient(115deg,
+    rgba(255,255,255,.16) 0%,
+    rgba(255,255,255,0) 32%,
+    rgba(255,255,255,0) 68%,
+    rgba(255,255,255,.05) 100%);
+  opacity:0; transition:opacity .35s ease;
 }
-.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.frame:hover .canvas::before,
+.frame:focus-visible .canvas::before{opacity:1}
 
-@media (max-width:640px){
-  .antenna{height:70px; margin-top:22px}
-  .antenna .rod{height:66px}
-  .tv{padding:14px 12px 12px; border-radius:20px}
-  .bezel{padding:10px}
-  .screen-inner{padding:10px 10px 8px}
-  .programs{grid-template-columns:1fr; gap:8px}
-  .prog p{display:none}
-  .ghost{font-size:2.2rem}
+.canvas::after{
+  content:""; position:absolute; inset:0; z-index:3; pointer-events:none;
+  background:repeating-linear-gradient(180deg, rgba(0,0,0,.22) 0 1px, transparent 1px 3px);
+  opacity:.3;
 }
+
+.go{
+  position:absolute; z-index:5; inset-inline-end:9px; bottom:9px;
+  width:34px; height:34px; border-radius:50%;
+  display:grid; place-items:center;
+  background:rgba(8,6,10,.82); color:var(--c);
+  border:1.5px solid var(--c); font-size:11px;
+  box-shadow:0 0 14px -2px var(--c);
+  opacity:0; transform:translateY(8px) scale(.85);
+  transition:opacity .22s ease, transform .22s ease;
+}
+.frame:hover .go,
+.frame:focus-visible .go{opacity:1; transform:none}
+
+/* --- brass plate --- */
+.plate{
+  position:absolute; left:50%; bottom:-25px; transform:translateX(-50%);
+  max-width:98%; padding:3px 10px; border-radius:3px;
+  background:linear-gradient(180deg,#2a1e18,#1a1310);
+  color:#ffd166; font-size:9px; font-weight:900; letter-spacing:.04em;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  border:1px solid var(--gold3);
+  box-shadow:0 3px 9px rgba(0,0,0,.55);
+  pointer-events:none;
+}
+
+/* ---------- footer ---------- */
+.foot{
+  text-align:center; padding:34px 16px 56px;
+  color:var(--ink-dim); font-size:10.5px; letter-spacing:.08em;
+}
+
+/* ---------- responsive ---------- */
+@media (max-width:720px){
+  .topbar{padding:10px 14px; gap:10px}
+  .brand h1{font-size:13px; letter-spacing:.2em}
+  .tools input{width:130px}
+  .room{padding:22px 14px 2px}
+  .wall{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:14px 14px}
+  .frame{padding:6px; margin-bottom:26px}
+  .plate{font-size:8px; bottom:-22px; padding:2px 7px}
+  .go{width:28px; height:28px; font-size:9px}
+}
+
 @media (prefers-reduced-motion: reduce){
   *{animation:none!important; transition:none!important}
   html{scroll-behavior:auto}
 }
 </style>
 </head>
-<body class="lights-off">
+<body>
 
-<h1 class="sr-only">GRATOOL TV — قناة الأدوات</h1>
-
-<button class="lamp-btn" id="lamp" type="button" title="إضاءة الغرفة" aria-pressed="false">💡 إضاءة الغرفة</button>
-
-<div class="antenna" aria-hidden="true">
-  <span class="rod l"><span class="tip"></span></span>
-  <span class="rod r"><span class="tip"></span></span>
-  <span class="base"></span>
-</div>
-
-<div class="tv-wrap">
-  <div class="tv">
-    <div class="bezel">
-      <div class="screen" id="screen">
-        <div class="bars" id="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-        <canvas id="noise" width="180" height="135" aria-hidden="true"></canvas>
-        <div class="scanlines" aria-hidden="true"></div>
-        <div class="vignette" aria-hidden="true"></div>
-        <div class="ghost" id="ghost" aria-hidden="true">01</div>
-        <div class="screen-inner" id="inner">
-          <div class="ch-head">
-            <span class="ch-num" id="chNum">CH 01</span>
-            <span class="ch-name" id="chName">تصميم</span>
-            <span class="onair"><span class="dot"></span>ON AIR</span>
-          </div>
-          <div class="programs" id="programs"></div>
-          <div class="ticker"><span class="ticker-inner" id="ticker"></span></div>
-        </div>
-        <noscript><p style="position:absolute;inset:auto 0 0 0;z-index:10;color:#eee;background:#000;padding:10px;text-align:center;font-size:.85rem">JavaScript مطفأ — استعمل «دليل القنوات» أسفل الشاشة للوصول إلى كل البرامج.</p></noscript>
-      </div>
-    </div>
-    <div class="panel">
-      <div>
-        <button class="knob" id="knob" type="button" aria-label="المفتاح الدوّار: بدّل القناة" style="--deg:0deg"><span class="notch"></span></button>
-        <div class="knob-label">CH +</div>
-      </div>
-      <div class="ch-btns" role="group" aria-label="أزرار القنوات">
-        <button class="ch-btn is-active" data-ch="0" aria-pressed="true">1</button>
-        <button class="ch-btn" data-ch="1" aria-pressed="false">2</button>
-        <button class="ch-btn" data-ch="2" aria-pressed="false">3</button>
-        <button class="ch-btn" data-ch="3" aria-pressed="false">4</button>
-      </div>
-      <button class="pw is-on" id="pw" type="button" aria-label="تشغيل/إيقاف التلفاز" aria-pressed="true">⏻</button>
-      <button class="snd is-on" id="snd" type="button" aria-label="صوت الضجيج عند تبديل القناة" aria-pressed="true">🔊</button>
-      <p class="hint">الاختصارات: <kbd>1</kbd>–<kbd>4</kbd> قنوات • <kbd>→</kbd><kbd>←</kbd> تنقّل • <kbd>P</kbd> إيقاف • <kbd>G</kbd> الدليل</p>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true">▣</span>
+    <div>
+      <h1>THE GALLERY</h1>
+      <p>GRATOOL TV · متحف الأدوات — <span id="count">15</span> لوحة على 4 جدران</p>
     </div>
   </div>
+  <div class="tools">
+    <input id="q" type="search" placeholder="ابحث…" aria-label="بحث في المعروضات" autocomplete="off">
+    <button class="btn" id="togglePreview" type="button" aria-pressed="true"
+            title="تشغيل/إيقاف المعاينات الحية داخل الإطارات">👁 المعاينات الحية</button>
+    <!-- عدّل الاسم إن كان ملف الشاشة الرئيسية باسم مختلف -->
+    <a class="btn" href="index.html" title="العودة إلى شاشة GRATOOL TV">📺 الشاشة</a>
+  </div>
+</header>
+
+<div class="notice" id="notice" hidden>
+  ⚠️ الصفحة مفتوحة من <code>file://</code> — بعض المتصفحات تمنع تحميل المعاينات الحية.
+  شغّل خادمًا محليًا: <code>python3 -m http.server</code> ثم افتح
+  <code>http://localhost:8000/museum-wall-hub.html</code>
 </div>
 
-/*here was a section*/
+<main id="museum"></main>
 
-<footer>
-  <span class="vhs">GRATOOL TV • 13 برنامجاً على بثّ مباشر • <span id="year">2026</span> • شاهدوا القناة المسؤولة ⏵</span>
+<footer class="foot">
+  <span>GRATOOL TV • The Gallery • <span id="year"></span> • <span id="hint">اضغط على أي لوحة لفتحها</span></span>
 </footer>
-
-<p class="sr-only" role="status" aria-live="polite" id="status"></p>
 
 <script>
 (function(){
   "use strict";
 
-  var CHANNELS = [
-    { num:"01", name:"تصميم", color:"#ff5c8a", progs:[
-      {file:"image-covert.html", title:"Image Format Converter", icon:"📱", slot:"9:30", desc:"تغيير فورمات جميع الصور في ملف مضغوط إلى فورمات آخر.", tags:["دفعة واحدة","صور"]},
-      {file:"mobile.html", title:"Neon Icon Forge", icon:"📱", slot:"10:00", desc:"استوديو صناعة الأيقونات من الإيموجي والنصوص والصور والطبقات، وصدّرها بضغطة واحدة.", tags:["أيقونات","تصميم"]},
-      {file:"BatchPhotoEditor.html", title:"Batch Photo Editor Ultra", icon:"🖼️", slot:"10:30", desc:"قص وتحجيم وتدوير وفلاتر وعلامة مائية لمئات الصور دفعة واحدة — محليًا بالكامل.", tags:["صور","دفعة واحدة"]},
-      {file:"SpriteGridCutter.html", title:"Sprite Cutter", icon:"✂️", slot:"11:00", desc:"تقطيع أوراق السبرايت إلى إطارات بشبكة مضبوطة أو تحديد حر، وتصديرها دفعة واحدة.", tags:["سبرايت","ألعاب"]},
-      {file:"darb-al-harf.html", title:"ضَرب الحَرف", icon:"🖋️", slot:"11:30", desc:"ورشة نوعٍ متجوّلة: اقطع حرفك كالمدرّبين القدماء — هيكل، قلم، حبرٌ يزهر.", tags:["خطوط","طباعة"]}
+  /* =========================================================
+     بيانات المعرض — مطابقة تمامًا لبرامج شاشة GRATOOL TV
+     ========================================================= */
+  var ROOMS = [
+    { num:"01", name:"تصميم", color:"#ff5c8a", items:[
+      { t:"Image Format Converter", f:"image-covert.html", ic:"📱", slot:"9:30",
+        d:"تغيير فورمات جميع الصور في ملف مضغوط إلى فورمات آخر." },
+      { t:"Neon Icon Forge", f:"mobile.html", ic:"📱", slot:"10:00",
+        d:"استوديو صناعة الأيقونات من الإيموجي والنصوص والصور والطبقات، وصدّرها بضغطة واحدة." },
+      { t:"Batch Photo Editor Ultra", f:"BatchPhotoEditor.html", ic:"🖼️", slot:"10:30",
+        d:"قص وتحجيم وتدوير وفلاتر وعلامة مائية لمئات الصور دفعة واحدة — محليًا بالكامل." },
+      { t:"Sprite Cutter", f:"SpriteGridCutter.html", ic:"✂️", slot:"11:00",
+        d:"تقطيع أوراق السبرايت إلى إطارات بشبكة مضبوطة أو تحديد حر، وتصديرها دفعة واحدة." },
+      { t:"ضَرب الحَرف", f:"darb-al-harf.html", ic:"🖋️", slot:"11:30",
+        d:"ورشة نوعٍ متجوّلة: اقطع حرفك كالمدرّبين القدماء — هيكل، قلم، حبرٌ يزهر." }
     ]},
-    { num:"02", name:"صوت", color:"#f7b32b", progs:[
-      {file:"AudioStudioPro.html", title:"Audio Studio Pro", icon:"🎙️", slot:"12:00", desc:"تحويل الصيغ الصوتية ودمجها وتطبيع مستواها مع وسوم ID3 وتصدير ZIP.", tags:["صوت","تحويل"]},
-      {file:"maqam.html", title:"مختبر المقام", icon:"🪕", slot:"12:30", desc:"مختبر موسيقي تفاعلي للاستماع إلى المقامات الشرقية واستكشاف ألحانها الأصلية.", tags:["موسيقى","مقام"]}
+    { num:"02", name:"صوت", color:"#f7b32b", items:[
+      { t:"Audio Studio Pro", f:"AudioStudioPro.html", ic:"🎙️", slot:"12:00",
+        d:"تحويل الصيغ الصوتية ودمجها وتطبيع مستواها مع وسوم ID3 وتصدير ZIP." },
+      { t:"مختبر المقام", f:"maqam.html", ic:"🪕", slot:"12:30",
+        d:"مختبر موسيقي تفاعلي للاستماع إلى المقامات الشرقية واستكشاف ألحانها الأصلية." }
     ]},
-    { num:"03", name:"ألعاب", color:"#ff4757", progs:[
-      {file:"aquarium-hub.html", title:"Aquarium Hub", icon:"🐠", slot:"19:35", desc:"حوض اسماك يحتوي كمية كبيرة من الاسماك التي يضيف لها المطور اسمك عند الطلب.", tags:["ألعاب","سمك"]},
-      {file:"pc.html", title:"أرشيف الألعاب الشامل", icon:"🎮", slot:"20:00", desc:"تصنيف الألعاب وفق معايير المحتوى والضوابط الشرعية — النسخة الموثّقة بعد التحقق من الإنترنت.", tags:["ألعاب","تصنيف"]},
-      {file:"mirrorseal.html", title:"الخَتم المعكوس", icon:"🪞", slot:"20:45", desc:"انقش على الخَتم معكوس ما تريد قراءته، ليقرأ الشمع صدقها — لعبة حفر وأختام.", tags:["ألعاب","حِرف"]}
+    { num:"03", name:"ألعاب", color:"#ff4757", items:[
+      { t:"Aquarium Hub", f:"aquarium-hub.html", ic:"🐠", slot:"19:35",
+        d:"حوض أسماك يحتوي كمية كبيرة من الأسماك التي يضيف لها المطور اسمك عند الطلب." },
+      { t:"أرشيف الألعاب الشامل", f:"pc.html", ic:"🎮", slot:"20:00",
+        d:"تصنيف الألعاب وفق معايير المحتوى والضوابط الشرعية — النسخة الموثّقة بعد التحقق من الإنترنت." },
+      { t:"الخَتم المعكوس", f:"mirrorseal.html", ic:"🪞", slot:"20:45",
+        d:"انقش على الخَتم معكوس ما تريد قراءته، ليقرأ الشمع صدقها — لعبة حفر وأختام." }
     ]},
-    { num:"04", name:"أدوات", color:"#35d0a5", progs:[
-      {file:"omega.html", title:"Omega Neon OS", icon:"🛠️", slot:"21:00", desc:"واجهة نظام نيون تجمع المهام والملاحظات والعادات والبومودورو وحزمة أدوات في مكان واحد.", tags:["إنتاجية"]},
-      {file:"Workbench_Studio.html", title:"Workbench Studio", icon:"🧰", slot:"21:30", desc:"مساحة عمل محلية شاملة: عدّل الشيفرة والصور، واستعرض نماذج 3D وصدّرها GLB — ملفاتك تبقى على جهازك.", tags:["ملفات","3D"]},
-      {file:"Database%20Builder.html", title:"Database Builder", icon:"🗄️", slot:"22:00", desc:"اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة.", tags:["قواعد بيانات","SQL"]},
-      {file:"TimeBend.html", title:"TimeBend", icon:"⏳", slot:"22:30", desc:"عمرك بالثواني ومعنى الزمن: مقياس حياتك، والوقت المتبقي، ورحلتك عبر الفضاء.", tags:["زمن","حياة"]},
-      {file:"unavaib.html", title:"DownVid", icon:"📥", slot:"23:00", desc:"حمّل فيديوهات من يوتيوب وتيك توك وغيرها — عبر السكربت المحلي downvid.py أو خادمك على السحابة.", tags:["فيديو","تحميل"]}
+    { num:"04", name:"أدوات", color:"#35d0a5", items:[
+      { t:"Omega Neon OS", f:"omega.html", ic:"🛠️", slot:"21:00",
+        d:"واجهة نظام نيون تجمع المهام والملاحظات والعادات والبومودورو وحزمة أدوات في مكان واحد." },
+      { t:"Workbench Studio", f:"Workbench_Studio.html", ic:"🧰", slot:"21:30",
+        d:"مساحة عمل محلية شاملة: عدّل الشيفرة والصور، واستعرض نماذج 3D وصدّرها GLB." },
+      { t:"Database Builder", f:"Database%20Builder.html", ic:"🗄️", slot:"22:00",
+        d:"اصنع قاعدة بيانات من جمل بسيطة: جداول وعلاقات، ثم صدّر SQL لعدة أنظمة." },
+      { t:"TimeBend", f:"TimeBend.html", ic:"⏳", slot:"22:30",
+        d:"عمرك بالثواني ومعنى الزمن: مقياس حياتك، والوقت المتبقي، ورحلتك عبر الفضاء." },
+      { t:"DownVid", f:"unavaib.html", ic:"📥", slot:"23:00",
+        d:"حمّل فيديوهات من يوتيوب وتيك توك وغيرها — عبر السكربت المحلي downvid.py أو خادمك على السحابة." }
     ]}
   ];
 
+  /* أبعاد العرض الافتراضية التي تُصوَّر بها الصفحات داخل الإطارات */
+  var PREVIEW_W = 1280;
+  var PREVIEW_H = 960;
+
+  /* =========================================================
+     أدوات مساعدة
+     ========================================================= */
   var $ = function(id){ return document.getElementById(id); };
-  var screen = $("screen"), grid = $("programs"), ticker = $("ticker"),
-      ghost = $("ghost"), chNumEl = $("chNum"), chNameEl = $("chName"),
-      knob = $("knob"), pw = $("pw"), snd = $("snd"), lamp = $("lamp"),
-      status = $("status"), themeColor = document.querySelector('meta[name="theme-color"]');
-  var ch = 0, powered = true, sound = true, navigating = false;
+  function readPref(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  function writePref(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
 
-  function store(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
-  function read(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+  var visited = (function(){
+    try{ return new Set(JSON.parse(localStorage.getItem("museum.visited") || "[]")); }
+    catch(e){ return new Set(); }
+  })();
+  function saveVisited(){
+    try{ localStorage.setItem("museum.visited", JSON.stringify(Array.from(visited))); }catch(e){}
+  }
 
-  var noise = $("noise"), nctx = noise.getContext("2d"), burstGen = 0;
+  /* =========================================================
+     بناء الجدران
+     ========================================================= */
+  var museum = $("museum");
 
-  function noiseBurst(ms, cb, force){
-    var gen = ++burstGen;
-    if(!powered && !force){ if(cb) cb(); return; }
-    noise.style.opacity = "1";
-    var stop = Date.now() + (ms || 300);
-    if(sound) blip(ms || 300);
-    (function frame(){
-      if(gen !== burstGen) return;
-      var w = noise.width, h = noise.height;
-      var img = nctx.createImageData(w, h), d = img.data;
-      for(var i = 0; i < d.length; i += 4){
-        var v = (Math.random() * 255) | 0;
-        d[i] = v; d[i+1] = v; d[i+2] = v; d[i+3] = 255;
+  function makeFrame(it, color){
+    var a = document.createElement("a");
+    a.className = "frame" + (visited.has(it.f) ? " is-visited" : "");
+    a.href = it.f;
+    a.style.setProperty("--c", color);
+    a.dataset.file = it.f;
+    a.dataset.search = (it.t + " " + it.d + " " + it.f).toLowerCase();
+    a.title = it.t + " — " + it.d;
+    a.setAttribute("aria-label", it.t + " — " + it.d);
+
+    var canvas = document.createElement("span");
+    canvas.className = "canvas";
+
+    var poster = document.createElement("span");
+    poster.className = "poster";
+    poster.setAttribute("aria-hidden", "true");
+    poster.innerHTML = '<span class="poster-ic">' + it.ic + '</span>';
+
+    var live = document.createElement("iframe");
+    live.className = "live";
+    live.dataset.src = it.f;
+    live.dataset.state = "idle";
+    live.setAttribute("tabindex", "-1");
+    live.setAttribute("aria-hidden", "true");
+    live.setAttribute("referrerpolicy", "no-referrer");
+    live.setAttribute("title", it.t);
+
+    live.addEventListener("load", function(){
+      if(live.dataset.state !== "loading") return;
+      live.dataset.state = "live";
+      var fr = live.closest(".frame");
+      if(fr) fr.classList.add("is-live");
+    });
+
+    var go = document.createElement("span");
+    go.className = "go";
+    go.setAttribute("aria-hidden", "true");
+    go.textContent = "▶";
+
+    canvas.appendChild(poster);
+    canvas.appendChild(live);
+    canvas.appendChild(go);
+
+    var plate = document.createElement("span");
+    plate.className = "plate";
+    plate.dir = "auto";
+    plate.textContent = it.t;
+
+    a.appendChild(canvas);
+    a.appendChild(plate);
+
+    a.addEventListener("click", function(){
+      if(!visited.has(it.f)){
+        visited.add(it.f);
+        saveVisited();
+        a.classList.add("is-visited");
       }
-      nctx.putImageData(img, 0, 0);
-      if(Date.now() < stop){ requestAnimationFrame(frame); }
-      else { noise.style.opacity = "0"; if(cb) cb(); }
-    })();
-  }
-
-  var actx = null;
-  function unlockAudio(){
-    try{
-      if(!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
-      if(actx.state === "suspended") actx.resume();
-    }catch(e){}
-  }
-  window.addEventListener("pointerdown", unlockAudio, {once:true});
-  window.addEventListener("keydown", unlockAudio, {once:true});
-
-  function blip(ms){
-    if(!actx) return;
-    try{
-      if(actx.state === "suspended") actx.resume();
-      var len = Math.floor(actx.sampleRate * (ms / 1000));
-      var buf = actx.createBuffer(1, len, actx.sampleRate);
-      var data = buf.getChannelData(0);
-      for(var i = 0; i < len; i++){ data[i] = (Math.random() * 2 - 1) * (1 - i / len); }
-      var src = actx.createBufferSource(); src.buffer = buf;
-      var g = actx.createGain(); g.gain.value = 0.12;
-      src.connect(g); g.connect(actx.destination); src.start();
-    }catch(e){}
-  }
-
-  function applyPower(){
-    screen.classList.toggle("off", !powered);
-    pw.classList.toggle("is-on", powered);
-    pw.setAttribute("aria-pressed", powered ? "true" : "false");
-    store("gratool_tv_pw", powered ? "1" : "0");
-  }
-
-  function power(){
-    powered = !powered;
-    navigating = false;
-    applyPower();
-    noiseBurst(160, null, true);
-    status.textContent = powered
-      ? "القناة " + CHANNELS[ch].num + " — " + CHANNELS[ch].name
-      : "التلفاز في وضع الاستعداد — اضغط زر التشغيل";
-  }
-
-  function render(){
-    var c = CHANNELS[ch];
-    document.documentElement.style.setProperty("--ch-color", c.color);
-    themeColor.setAttribute("content", c.color);
-    chNumEl.textContent = "CH " + c.num;
-    chNameEl.textContent = c.name;
-    ghost.textContent = c.num;
-    knob.style.setProperty("--deg", (ch * 90) + "deg");
-
-    grid.innerHTML = "";
-    c.progs.forEach(function(p){
-      var a = document.createElement("a");
-      a.className = "prog";
-      a.href = p.file;
-      var top = document.createElement("div"); top.className = "p-top";
-      var ic = document.createElement("span"); ic.className = "p-icon"; ic.textContent = p.icon; ic.setAttribute("aria-hidden","true");
-      var h = document.createElement("h2"); h.textContent = p.title;
-      var sl = document.createElement("span"); sl.className = "p-slot"; sl.textContent = "اليوم " + p.slot;
-      top.appendChild(ic); top.appendChild(h); top.appendChild(sl);
-      var pd = document.createElement("p"); pd.textContent = p.desc;
-      var tg = document.createElement("div"); tg.className = "p-tags";
-      p.tags.forEach(function(t){ var s = document.createElement("span"); s.textContent = t; tg.appendChild(s); });
-      a.appendChild(top); a.appendChild(pd); a.appendChild(tg);
-      a.addEventListener("click", function(ev){
-        if(navigating || !powered){ ev.preventDefault(); return; }
-        navigating = true;
-        ev.preventDefault();
-        var dest = a.href;
-        setTimeout(function(){ navigating = false; }, 4000);
-        noiseBurst(420, function(){
-          if(powered){ window.location.href = dest; }
-          else { navigating = false; }
-        });
-      });
-      grid.appendChild(a);
     });
 
-    ticker.innerHTML = "<b>الآن على القناة:</b>&nbsp;&nbsp;"
-      + c.progs.map(function(p){ return p.title; }).join("  •  ")
-      + "  •  GRATOOL TV بثّ لا يتوقف  •  ";
+    return a;
+  }
 
-    document.querySelectorAll(".ch-btn").forEach(function(b){
-      var on = (+b.dataset.ch === ch);
-      b.classList.toggle("is-active", on);
-      b.setAttribute("aria-pressed", on ? "true" : "false");
+  ROOMS.forEach(function(room){
+    var sec = document.createElement("section");
+    sec.className = "room";
+    sec.style.setProperty("--c", room.color);
+
+    var head = document.createElement("div");
+    head.className = "room-head";
+    head.innerHTML =
+      '<span class="room-num">CH ' + room.num + '</span>' +
+      '<h2>' + room.name + '</h2>' +
+      '<span class="room-count">' + room.items.length + ' أعمال</span>';
+    sec.appendChild(head);
+
+    var wallEl = document.createElement("div");
+    wallEl.className = "wall";
+    room.items.forEach(function(it){
+      wallEl.appendChild(makeFrame(it, room.color));
     });
-    status.textContent = "القناة " + c.num + " — " + c.name + " — " + c.progs.length + " برامج";
-    store("gratool_tv_ch", ch);
-  }
+    sec.appendChild(wallEl);
 
-  function switchTo(i){
-    navigating = false;
-    ch = (i + CHANNELS.length) % CHANNELS.length;
-    if(powered){ noiseBurst(200, render); }
-    else { render(); }
-  }
-
-  function setLights(on){
-    document.body.classList.toggle("lights-on", on);
-    document.body.classList.toggle("lights-off", !on);
-    lamp.setAttribute("aria-pressed", on ? "true" : "false");
-    lamp.textContent = on ? "🌙 أطفئ الإضاءة" : "💡 إضاءة الغرفة";
-    store("gratool_tv_lights", on ? "1" : "0");
-  }
-
-  lamp.addEventListener("click", function(){ setLights(!document.body.classList.contains("lights-on")); });
-  knob.addEventListener("click", function(){ switchTo(ch + 1); });
-  pw.addEventListener("click", power);
-  snd.addEventListener("click", function(){
-    sound = !sound;
-    snd.classList.toggle("is-on", sound);
-    snd.setAttribute("aria-pressed", sound ? "true" : "false");
-    snd.textContent = sound ? "🔊" : "🔇";
-    store("gratool_tv_snd", sound ? "1" : "0");
-  });
-  document.querySelectorAll(".ch-btn").forEach(function(b){
-    b.addEventListener("click", function(){ switchTo(+b.dataset.ch); });
-  });
-  document.addEventListener("keydown", function(e){
-    if(e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
-    if(e.key >= "1" && e.key <= "4"){ switchTo(+e.key - 1); }
-    else if(e.key === "ArrowLeft"){ switchTo(ch + 1); }
-    else if(e.key === "ArrowRight"){ switchTo(ch - 1); }
-    else if(e.key === "p" || e.key === "P"){ power(); }
-    else if(e.key === "g" || e.key === "G"){ document.getElementById("guide").scrollIntoView({behavior:"smooth"}); }
+    museum.appendChild(sec);
   });
 
-  window.addEventListener("pageshow", function(){
-    navigating = false;
-    burstGen++;
-    noise.style.opacity = "0";
-  });
-
-  var savedCh = parseInt(read("gratool_tv_ch") || "0", 10);
-  if(!isNaN(savedCh) && savedCh >= 0 && savedCh < CHANNELS.length) ch = savedCh;
-  setLights(read("gratool_tv_lights") === "1");
-  sound = read("gratool_tv_snd") !== "0";
-  snd.classList.toggle("is-on", sound);
-  snd.setAttribute("aria-pressed", sound ? "true" : "false");
-  snd.textContent = sound ? "🔊" : "🔇";
-
-  powered = read("gratool_tv_pw") !== "0";
-  applyPower();
-
+  var frames = Array.prototype.slice.call(document.querySelectorAll(".frame"));
+  $("count").textContent = frames.length;
   $("year").textContent = new Date().getFullYear();
 
-  render();
-  if(!powered) $("bars").hidden = true;
-  window.addEventListener("load", function(){
-    setTimeout(function(){
-      if(powered) noiseBurst(360);
-      setTimeout(function(){ $("bars").hidden = true; }, 120);
-    }, 750);
+  /* =========================================================
+     المعاينات الحية (Lazy + Auto-unload)
+     ========================================================= */
+  var previewsOn = readPref("museum.previews") !== "0";
+
+  function loadPreview(frame){
+    if(!previewsOn) return;
+    var ifr = frame.querySelector(".live");
+    if(!ifr || ifr.dataset.state !== "idle") return;
+    ifr.dataset.state = "loading";
+    ifr.src = ifr.dataset.src;
+  }
+
+  function unloadPreview(frame){
+    var ifr = frame.querySelector(".live");
+    if(!ifr || ifr.dataset.state === "idle") return;
+    ifr.dataset.state = "idle";
+    ifr.src = "about:blank";
+    frame.classList.remove("is-live");
+  }
+
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      var frame = en.target;
+      if(en.isIntersecting){
+        clearTimeout(frame._unloadT);
+        loadPreview(frame);
+      } else {
+        clearTimeout(frame._unloadT);
+        frame._unloadT = setTimeout(function(){ unloadPreview(frame); }, 700);
+      }
+    });
+  }, { rootMargin: "300px 0px" });
+
+  frames.forEach(function(f){ io.observe(f); });
+
+  /* ---- مقياس العرض: 1280×960 → حجم الإطار ---- */
+  var ro = new ResizeObserver(function(entries){
+    entries.forEach(function(en){
+      var canvas = en.target;
+      var w = canvas.clientWidth;
+      if(!w) return;
+      var s = w / PREVIEW_W;
+      var ifr = canvas.querySelector(".live");
+      if(ifr) ifr.style.transform = "scale(" + s.toFixed(4) + ")";
+    });
+  });
+  document.querySelectorAll(".canvas").forEach(function(c){ ro.observe(c); });
+
+  /* =========================================================
+     زر تشغيل/إيقاف المعاينات
+     ========================================================= */
+  var toggleBtn = $("togglePreview");
+
+  function applyPreviewPref(){
+    toggleBtn.setAttribute("aria-pressed", previewsOn ? "true" : "false");
+    toggleBtn.textContent = previewsOn ? "👁 المعاينات الحية" : "🚫 المعاينات موقوفة";
+    document.body.classList.toggle("previews-off", !previewsOn);
+
+    if(!previewsOn){
+      frames.forEach(unloadPreview);
+    } else {
+      frames.forEach(function(f){
+        var r = f.getBoundingClientRect();
+        if(r.bottom > -300 && r.top < window.innerHeight + 300) loadPreview(f);
+      });
+    }
+  }
+
+  toggleBtn.addEventListener("click", function(){
+    previewsOn = !previewsOn;
+    writePref("museum.previews", previewsOn ? "1" : "0");
+    applyPreviewPref();
+  });
+
+  /* =========================================================
+     البحث / التصفية
+     ========================================================= */
+  var qEl = $("q");
+  qEl.addEventListener("input", function(){
+    var v = qEl.value.trim().toLowerCase();
+    frames.forEach(function(f){
+      var hit = !v || f.dataset.search.indexOf(v) !== -1;
+      f.style.display = hit ? "" : "none";
+      if(!hit) unloadPreview(f);
+    });
+    document.querySelectorAll(".room").forEach(function(r){
+      var any = Array.prototype.some.call(
+        r.querySelectorAll(".frame"),
+        function(f){ return f.style.display !== "none"; }
+      );
+      r.style.display = any ? "" : "none";
+    });
+  });
+
+  /* =========================================================
+     تهيئة
+     ========================================================= */
+  if(location.protocol === "file:"){
+    $("notice").hidden = false;
+  }
+
+  applyPreviewPref();
+
+  /* إعادة المحاولة عند العودة من صفحة أخرى (bfcache) */
+  window.addEventListener("pageshow", function(){
+    if(previewsOn){
+      frames.forEach(function(f){
+        var r = f.getBoundingClientRect();
+        if(r.bottom > -300 && r.top < window.innerHeight + 300) loadPreview(f);
+      });
+    }
   });
 })();
 </script>
-
 </body>
 </html>
