@@ -78,7 +78,6 @@ body::after{
 /* ---------- rooms ---------- */
 .room{
   max-width:1180px; margin:0 auto; padding:30px 20px 4px;
-  /* يمنع المتصفح من رسم الغرف خارج الشاشة → تمرير أخف */
   content-visibility:auto;
   contain-intrinsic-size:auto 620px;
 }
@@ -318,7 +317,7 @@ body.previews-off .live{display:none}
     ]}
   ];
 
-  /* أبعاد العرض التي تُصوَّر بها الصفحات داخل الإطارات (أخف من 1280×960) */
+  /* أبعاد العرض التي تُصوَّر بها الصفحات داخل الإطارات */
   var PREVIEW_W = 960;
   var PREVIEW_H = 720;
 
@@ -437,8 +436,9 @@ body.previews-off .live{display:none}
      ========================================================= */
   var previewsOn = readPref("museum.previews") !== "0";
 
-  /* عدد الإطارات الحية في وقت واحد — خفّضه لو التمرير ما زال ثقيلاً */
-  var MAX_LIVE = window.matchMedia("(max-width: 720px)").matches ? 2 : 4;
+  /* سقف الإطارات الحية في وقت واحد — تم رفعه لتحميل معاينات أكثر
+     عدّله بحرية: 4 = خفيف جدًا · 10 = متوازن · 15 = الكل حيّ */
+  var MAX_LIVE = window.matchMedia("(max-width: 720px)").matches ? 5 : 10;
 
   /* طابور FIFO: الأقدم يُخلَّى عند تجاوز السقف */
   var liveQueue = [];
@@ -480,7 +480,7 @@ body.previews-off .live{display:none}
 
   frames.forEach(function(f){ io.observe(f); });
 
-  /* تحميل أولوية: الأبعد عن مركز الشاشة أولاً حتى تبقى الأقرب هي الحيّة */
+  /* تحميل أولوية: الأقرب إلى مركز الشاشة أولاً */
   function loadVisible(){
     if(!previewsOn) return;
     var vh = window.innerHeight, mid = vh / 2;
@@ -494,8 +494,8 @@ body.previews-off .live{display:none}
         var r = f.getBoundingClientRect();
         return { f: f, d: Math.abs((r.top + r.bottom) / 2 - mid) };
       })
-      .sort(function(a, b){ return b.d - a.d; }) /* الأبعد أولاً */
-      .slice(0, MAX_LIVE);                        /* لا نحتاج أكثر من السقف */
+      .sort(function(a, b){ return a.d - b.d; }) /* الأقرب أولاً */
+      .slice(0, MAX_LIVE);
 
     vis.forEach(function(o){ loadPreview(o.f); });
   }
@@ -554,7 +554,6 @@ body.previews-off .live{display:none}
       );
       r.style.display = any ? "" : "none";
     });
-    /* بعد التصفية: أعد ترتيب الأولوية */
     loadVisible();
   });
 
@@ -567,7 +566,6 @@ body.previews-off .live{display:none}
 
   applyPreviewPref();
 
-  /* إعادة المحاولة عند العودة من صفحة أخرى (bfcache) */
   window.addEventListener("pageshow", function(){
     if(previewsOn) loadVisible();
   });
