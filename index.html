@@ -76,7 +76,12 @@ body::after{
 }
 
 /* ---------- rooms ---------- */
-.room{max-width:1180px; margin:0 auto; padding:30px 20px 4px}
+.room{
+  max-width:1180px; margin:0 auto; padding:30px 20px 4px;
+  /* يمنع المتصفح من رسم الغرف خارج الشاشة → تمرير أخف */
+  content-visibility:auto;
+  contain-intrinsic-size:auto 620px;
+}
 .room-head{
   display:flex; align-items:center; gap:12px;
   margin-bottom:32px; padding-bottom:10px;
@@ -155,7 +160,7 @@ body::after{
 /* --- live website preview --- */
 .live{
   position:absolute; top:0; left:0;
-  width:1280px; height:960px;
+  width:960px; height:720px;
   border:0; transform-origin:0 0;
   pointer-events:none;
   opacity:0; background:#0d0b12;
@@ -313,9 +318,9 @@ body.previews-off .live{display:none}
     ]}
   ];
 
-  /* أبعاد العرض الافتراضية التي تُصوَّر بها الصفحات داخل الإطارات */
-  var PREVIEW_W = 1280;
-  var PREVIEW_H = 960;
+  /* أبعاد العرض التي تُصوَّر بها الصفحات داخل الإطارات (أخف من 1280×960) */
+  var PREVIEW_W = 960;
+  var PREVIEW_H = 720;
 
   /* =========================================================
      أدوات مساعدة
@@ -363,6 +368,7 @@ body.previews-off .live{display:none}
     live.setAttribute("aria-hidden", "true");
     live.setAttribute("referrerpolicy", "no-referrer");
     live.setAttribute("title", it.t);
+    live.setAttribute("loading", "lazy");
 
     live.addEventListener("load", function(){
       if(live.dataset.state !== "loading") return;
@@ -427,16 +433,31 @@ body.previews-off .live{display:none}
   $("year").textContent = new Date().getFullYear();
 
   /* =========================================================
-     المعاينات الحية (Lazy + Auto-unload)
+     المعاينات الحية — Lazy + سقف للعدد + إخلاء FIFO
      ========================================================= */
   var previewsOn = readPref("museum.previews") !== "0";
+
+  /* عدد الإطارات الحية في وقت واحد — خفّضه لو التمرير ما زال ثقيلاً */
+  var MAX_LIVE = window.matchMedia("(max-width: 720px)").matches ? 2 : 4;
+
+  /* طابور FIFO: الأقدم يُخلَّى عند تجاوز السقف */
+  var liveQueue = [];
 
   function loadPreview(frame){
     if(!previewsOn) return;
     var ifr = frame.querySelector(".live");
     if(!ifr || ifr.dataset.state !== "idle") return;
+
+    /* أخلِ أقدم المعاينات قبل تحميل واحدة جديدة */
+    while(liveQueue.length >= MAX_LIVE){
+      var victim = liveQueue[0];
+      unloadPreview(victim);
+      if(liveQueue[0] === victim) liveQueue.shift(); /* حماية من حلقة لا نهائية */
+    }
+
     ifr.dataset.state = "loading";
     ifr.src = ifr.dataset.src;
+    liveQueue.push(frame);
   }
 
   function unloadPreview(frame){
@@ -445,24 +466,41 @@ body.previews-off .live{display:none}
     ifr.dataset.state = "idle";
     ifr.src = "about:blank";
     frame.classList.remove("is-live");
+    var i = liveQueue.indexOf(frame);
+    if(i !== -1) liveQueue.splice(i, 1);
   }
 
+  /* عند الدخول إلى الشاشة: حمّل · عند الخروج: أخلِ فورًا */
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      var frame = en.target;
-      if(en.isIntersecting){
-        clearTimeout(frame._unloadT);
-        loadPreview(frame);
-      } else {
-        clearTimeout(frame._unloadT);
-        frame._unloadT = setTimeout(function(){ unloadPreview(frame); }, 700);
-      }
+      if(en.isIntersecting) loadPreview(en.target);
+      else unloadPreview(en.target);
     });
-  }, { rootMargin: "300px 0px" });
+  }, { rootMargin: "0px", threshold: 0.01 });
 
   frames.forEach(function(f){ io.observe(f); });
 
-  /* ---- مقياس العرض: 1280×960 → حجم الإطار ---- */
+  /* تحميل أولوية: الأبعد عن مركز الشاشة أولاً حتى تبقى الأقرب هي الحيّة */
+  function loadVisible(){
+    if(!previewsOn) return;
+    var vh = window.innerHeight, mid = vh / 2;
+    var vis = frames
+      .filter(function(f){
+        if(f.style.display === "none") return false;
+        var r = f.getBoundingClientRect();
+        return r.bottom > 0 && r.top < vh;
+      })
+      .map(function(f){
+        var r = f.getBoundingClientRect();
+        return { f: f, d: Math.abs((r.top + r.bottom) / 2 - mid) };
+      })
+      .sort(function(a, b){ return b.d - a.d; }) /* الأبعد أولاً */
+      .slice(0, MAX_LIVE);                        /* لا نحتاج أكثر من السقف */
+
+    vis.forEach(function(o){ loadPreview(o.f); });
+  }
+
+  /* ---- مقياس العرض: 960×720 → حجم الإطار ---- */
   var ro = new ResizeObserver(function(entries){
     entries.forEach(function(en){
       var canvas = en.target;
@@ -488,10 +526,7 @@ body.previews-off .live{display:none}
     if(!previewsOn){
       frames.forEach(unloadPreview);
     } else {
-      frames.forEach(function(f){
-        var r = f.getBoundingClientRect();
-        if(r.bottom > -300 && r.top < window.innerHeight + 300) loadPreview(f);
-      });
+      loadVisible();
     }
   }
 
@@ -519,6 +554,8 @@ body.previews-off .live{display:none}
       );
       r.style.display = any ? "" : "none";
     });
+    /* بعد التصفية: أعد ترتيب الأولوية */
+    loadVisible();
   });
 
   /* =========================================================
@@ -532,12 +569,7 @@ body.previews-off .live{display:none}
 
   /* إعادة المحاولة عند العودة من صفحة أخرى (bfcache) */
   window.addEventListener("pageshow", function(){
-    if(previewsOn){
-      frames.forEach(function(f){
-        var r = f.getBoundingClientRect();
-        if(r.bottom > -300 && r.top < window.innerHeight + 300) loadPreview(f);
-      });
-    }
+    if(previewsOn) loadVisible();
   });
 })();
 </script>
