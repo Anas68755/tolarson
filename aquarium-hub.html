@@ -18,7 +18,7 @@ canvas{display:block;position:fixed;inset:0;touch-action:none}
 // Delete a line to remove a fish, or copy one to add a fish.
 const FISH = [
   [ 1, 'Anas', ''],
-  [ 2, 'Bouchra', ''],
+  [ 2, '', ''],
   [ 3, '', ''],
   [ 4, '', ''],
   [ 5, '', ''],
@@ -37,7 +37,7 @@ const FISH = [
   [18, '', ''],
   [19, '', ''],
   [20, '', ''],
-  [21, '', ''],
+  [21, 'Bouchra', ''],
   [22, '', ''],
   [23, '', ''],
   [24, '', ''],
@@ -327,7 +327,7 @@ Promise.all(SHEETS.map(load)).then(sheets=>{
     img:paint(sources[i],pic,look),pic,name,link,
     x:Math.random()*W,y:80+Math.random()*Math.max(1,H-140),
     dir:Math.random()<.5?-1:1,v:18+Math.random()*30,ph:Math.random()*6.28}));
-  hud.textContent='Tap or click a fish to open it';
+  hud.textContent='🅰️🐠RELOAD THE PAGE TO SEE NEW UPDATES🐠🅱️';
   requestAnimationFrame(loop);
 }).catch(()=>hud.textContent='The fish pictures could not load. Reload the page.');
 function pick(e){
